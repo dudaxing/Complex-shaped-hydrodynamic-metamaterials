@@ -1,1 +1,62 @@
-# Complex-shaped-hydrodynamic-metamaterials
+# Complex-Shaped Hydrodynamic Metamaterials — Numerical Reproduction
+
+Complete, self-contained Python numerical reproduction of all simulations, microstructure homogenization databases, and figures in:
+
+> X. Zhu, W. Sha, X. Huang, Z. Zhou, W. Ma, H. Zhang, *"Design of complex-shaped hydrodynamic metamaterials based on functional unit assembly"*, **International Journal of Heat and Mass Transfer** 269 (2026) 129131.
+
+## Repository Structure
+
+```text
+.
+├── README.md
+├── AGENTS.md
+├── .gitignore
+└── reproduction/
+    ├── __init__.py
+    ├── geometry.py          # Polar boundaries R1(θ), R2(θ), R3(θ) (Eqs. 11–12)
+    ├── transforms.py        # Coordinate-transformation permeability tensors (all 6 devices)
+    ├── homogenization.py    # 50×50 2D periodic Stokes database (2,500 units) & unit matching
+    ├── continuum_solver.py  # 2D anisotropic Darcy Q1 FEM solver (Figs. 2, 4a–c, 5m–o, 7d–f, j–l)
+    ├── em_solver.py         # Full-domain 1000×1000 2D Stokes MAC cut-cell solver (Figs. 4, 5, 7)
+    ├── plotting.py          # Publication-quality reproduction of Figs. 1(g) and 2–7
+    ├── run_all.py           # End-to-end driver script
+    ├── README.md            # Detailed technical notes & findings
+    ├── data/
+    │   ├── stokes_database_50x50.npz   # Cached 2,500-entry periodic Stokes homogenization DB
+    │   └── summary_metrics.json        # Machine-readable quantitative benchmark results
+    └── figures/
+        ├── fig1g_cloak_schematic.png
+        ├── fig2_continuum_simulations.png
+        ├── fig3_database_and_errors.png
+        ├── fig4_functional_unit_validation.png
+        ├── fig5_circular_metadevices.png
+        ├── fig6_complex_structures.png
+        └── fig7_complex_omnidirectional.png
+```
+
+## Quick Start
+
+Install dependencies (`numpy`, `scipy`, `matplotlib`, `pypardiso`) and run from the repository root:
+
+```bash
+python -m reproduction.run_all
+```
+
+The pipeline reproduces:
+1. **2D Periodic Stokes Homogenization Database** ($50 \times 50 = 2500$ rectangular microstructures) and permeability coverage (**Fig. 3b**).
+2. **Functional Unit Matching & Error Analysis** for all 6 devices (**Fig. 3c–d**, **Fig. 1g**).
+3. **Functional Unit Validation** ($\kappa_1, \kappa_2, \kappa_3$, Continuum Darcy vs. $50 \times 50$ EM Stokes — **Fig. 4**).
+4. **Continuum Darcy FEM & Full-Domain EM Stokes** ($1000 \times 1000$ MAC cut-cell grid, ~2M DOFs, relative residual $\sim 10^{-10}$) for all 9 flow cases (**Figs. 2, 5, 6, 7**).
+
+## Key Quantitative Benchmarks
+
+| Device | Avg Unit Error $\sigma$ (Ours / Paper) | Continuum Core Ratio / Rot (Paper) | EM Core Grad Ratio / Rot |
+| :--- | :---: | :---: | :---: |
+| Circular Cloak (L→R) | 3.49% / 3.56% | `0.371` (`0.368`) | `0.594` (paper `0.578`) |
+| Circular Concentrator (L→R) | 3.62% / 3.71% | `1.497` (`1.498`) | `1.305` (paper `1.373`) |
+| Circular Rotator (L→R) | 7.37% / 6.43% | `+59.8°` (`60°`) | `+33.8°` |
+| Complex Cloak (L→R / T→B) | 3.56% / 3.63% | `0.372` / `0.371` | `0.622` / `0.619` |
+| Complex Concentrator (L→R / T→B) | 3.41% / 3.50% | `1.642` / `1.642` | `1.392` / `1.394` |
+| Complex Rotator (L→R / T→B) | 3.42% / 3.35% | `+23.4°` / `+23.4°` | `+14.9°` / `+14.2°` |
+
+For detailed numerical and physical notes (including the non-singular exponential radial coordinate transformation verified against $\kappa_1, \kappa_2, \kappa_3$ to $\le 6 \times 10^{-5}$), see [`reproduction/README.md`](reproduction/README.md) and [`reproduction/data/summary_metrics.json`](reproduction/data/summary_metrics.json).
