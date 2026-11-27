@@ -117,6 +117,18 @@ def build_rotated_periodic_lattice_sdf(w_norm, h_norm, theta, M_cell=20,
     return dx, eval_pts(XC, YC), eval_pts(XU, YU), eval_pts(XV, YV)
 
 
+def _cutcell_alpha(d0, d1, alpha_min):
+    """Exact 1D wall-crossing fraction alpha in [alpha_min, 1] along a grid link.
+
+    When the deactivated neighbor face lies inside solid (d1 < 0), linearly interpolate
+    to the exact sdf = 0 zero-crossing. When d1 >= 0 (neighbor face is in fluid and
+    deactivated only because an adjacent pressure cell is solid), the solid surface has
+    not crossed the segment, so enforce zero velocity at the deactivated face (alpha = 1).
+    """
+    raw = np.where(d1 < 0.0, d0 / np.maximum(d0 - d1, 1e-12), 1.0)
+    return np.clip(raw, alpha_min, 1.0)
+
+
 def solve_stokes_mac(dx, sdf_p, sdf_u, sdf_v, direction="LR", mu=MU_WATER, dP=DP_APPLIED,
                      use_cutcell=True, alpha_min=0.05, eps_p=1e-11, L_dom=DOMAIN_SIZE_MM):
     """Solve 2D incompressible Stokes flow on an N x N MAC grid with exact SDF walls.
@@ -198,7 +210,7 @@ def solve_stokes_mac(dx, sdf_p, sdf_u, sdf_v, direction="LR", mu=MU_WATER, dP=DP
         if use_cutcell and (~m).any():
             d0 = sdf_u[ii_m[~m], jj_m[~m]]
             d1 = sdf_u[ni[~m], jj_m[~m]]
-            alpha = np.clip(d0 / np.maximum(d0 - d1, 1e-12), alpha_min, 1.0)
+            alpha = _cutcell_alpha(d0, d1, alpha_min)
             diag_u[idx_iu[~m]] += (1.0 / alpha - 1.0)
 
     for dj in (-1, 1):
@@ -212,7 +224,7 @@ def solve_stokes_mac(dx, sdf_p, sdf_u, sdf_v, direction="LR", mu=MU_WATER, dP=DP
         if use_cutcell and (~m).any():
             d0 = sdf_u[ii_i[~m], jj_i[~m]]
             d1 = sdf_u[ii_i[~m], nj_i[~m]]
-            alpha = np.clip(d0 / np.maximum(d0 - d1, 1e-12), alpha_min, 1.0)
+            alpha = _cutcell_alpha(d0, d1, alpha_min)
             diag_u[idx_iu[in_d][~m]] += (1.0 / alpha - 1.0)
         elif not use_cutcell:
             diag_u[idx_iu[in_d][~m]] += 1.0
@@ -257,7 +269,7 @@ def solve_stokes_mac(dx, sdf_p, sdf_u, sdf_v, direction="LR", mu=MU_WATER, dP=DP
         if use_cutcell and (~m).any():
             d0 = sdf_v[ii_m[~m], jj_m[~m]]
             d1 = sdf_v[ii_m[~m], nj[~m]]
-            alpha = np.clip(d0 / np.maximum(d0 - d1, 1e-12), alpha_min, 1.0)
+            alpha = _cutcell_alpha(d0, d1, alpha_min)
             diag_v[idx_iv[~m]] += (1.0 / alpha - 1.0)
 
     for di in (-1, 1):
@@ -271,7 +283,7 @@ def solve_stokes_mac(dx, sdf_p, sdf_u, sdf_v, direction="LR", mu=MU_WATER, dP=DP
         if use_cutcell and (~m).any():
             d0 = sdf_v[ii_i[~m], jj_i[~m]]
             d1 = sdf_v[ni_i[~m], jj_i[~m]]
-            alpha = np.clip(d0 / np.maximum(d0 - d1, 1e-12), alpha_min, 1.0)
+            alpha = _cutcell_alpha(d0, d1, alpha_min)
             diag_v[idx_iv[in_d][~m]] += (1.0 / alpha - 1.0)
         elif not use_cutcell:
             diag_v[idx_iv[in_d][~m]] += 1.0
@@ -369,9 +381,9 @@ def solve_device_em(design, direction="LR", M_cell=20, use_cutcell=True):
         v_b_darcy = abs(float(np.mean(res["vc"][bg_in])))
         v_b_pore = float(np.mean(res["vmag"][bg_in & res["fluid"]]))
 
-    # In Figs 5(j-l) & 7(a-c, g-i), background pore velocity peaks near ~1.2-1.4 v_b and mean pore ~1.0!
-    # Wait: check ratio v_b_pore / v_b_darcy (~1.5 because porosity ~ 0.69!).
-    # Using superficial v_b = Q / A_total gives peak ~2.2-2.5; using pore-mean v_b_pore gives ~1.8 peak.
+    # Normalize pore-scale speed by background pore-averaged speed v_b_pore (for colorbar parity
+    # with Figs. 5j-l and 7a-c, g-i, where pore peaks reach ~1.8-2.0); superficial Darcy velocity
+    # v_b_darcy = Q / A_total is retained separately for macroscopic core_vel_ratio metrics.
     res["v_b_darcy"] = v_b_darcy
     res["v_b_pore"] = v_b_pore
     res["vmag_n"] = res["vmag"] / max(v_b_pore, 1e-30)
@@ -438,8 +450,13 @@ def extract_em_observation_line(res, device_key, n_samples=25):
         j0, j1 = N // 2 - half_strip, N // 2 + half_strip
         p_strip = np.nanmean(P[:, j0:j1], axis=1)
         L_full = xc + 0.5 * DOMAIN_SIZE_MM
+    elif direction == "LR" and is_rot:
+        # Vertical midline x = 0, L from 0 (bottom, y = -2) to 4 mm (top, y = +2), matching Figs. 5o & 7f
+        i0, i1 = N // 2 - half_strip, N // 2 + half_strip
+        p_strip = np.nanmean(P[i0:i1, :], axis=0)
+        L_full = yc + 0.5 * DOMAIN_SIZE_MM
     else:
-        # Vertical midline x = 0, L from 0 (top, y = +2) to 4 mm (bottom, y = -2)
+        # Vertical midline x = 0, L from 0 (top, y = +2) to 4 mm (bottom, y = -2), matching Figs. 7j-k
         i0, i1 = N // 2 - half_strip, N // 2 + half_strip
         p_strip = np.nanmean(P[i0:i1, :], axis=0)[::-1]
         L_full = 0.5 * DOMAIN_SIZE_MM - yc[::-1]

@@ -57,11 +57,15 @@ def main():
         "comp_cloak": 3.63, "comp_conc": 3.50, "comp_rot": 3.35,
     }
     designs = {}
+    designs_rel = {}
     for key in device_keys:
-        des = design_device_units(key, db, mode="paper")
+        des = design_device_units(key, db, mode="paper", match_metric="euclidean")
+        des_rel = design_device_units(key, db, mode="paper", match_metric="relative")
         designs[key] = des
+        designs_rel[key] = des_rel
         print(f"  {key:11s}: shell_units={des['n_shell_units']:4d}, "
-              f"avg_sigma={100*des['avg_sigma']:5.2f}% (paper: {paper_avg_err[key]:5.2f}%), "
+              f"avg_sigma={100*des['avg_sigma']:5.2f}% (paper: {paper_avg_err[key]:5.2f}%, "
+              f"rel_opt: {100*des_rel['avg_sigma']:5.2f}%), "
               f"max_sigma={100*des['max_sigma']:5.2f}%")
 
     # 3. Fig. 4: Functional unit validation (kappa_1, kappa_2, kappa_3)
@@ -111,21 +115,26 @@ def main():
         em_results[(key, direction)] = e_res
         cm, em = c_res["metrics"], e_res["metrics"]
 
-        # Performance error per Section 3.2.1
+        # Performance error: paper Section 3.2.1 reports |ratio_EM - ratio_cont| * 100% for
+        # cloak/concentrator (20.98%, 12.43%); also retain relative difference for completeness.
         if "cloak" in key or "conc" in key:
-            perf_err_pct = 100.0 * abs(em["core_grad_ratio"] - cm["core_grad_ratio"]) / max(cm["core_grad_ratio"], 1e-9)
+            paper_perf_err_pct = 100.0 * abs(em["core_grad_ratio"] - cm["core_grad_ratio"])
+            rel_perf_err_pct = 100.0 * abs(em["core_grad_ratio"] - cm["core_grad_ratio"]) / max(cm["core_grad_ratio"], 1e-9)
         else:
-            perf_err_pct = 100.0 * abs(em["core_rot_deg"] - cm["core_rot_deg"]) / max(abs(cm["core_rot_deg"]), 1e-9)
+            paper_perf_err_pct = 100.0 * abs(em["core_rot_deg"] - cm["core_rot_deg"]) / max(abs(cm["core_rot_deg"]), 1e-9)
+            rel_perf_err_pct = paper_perf_err_pct
 
         device_summary[f"{key}_{direction}"] = {
             "avg_unit_error_pct": 100.0 * designs[key]["avg_sigma"],
+            "avg_unit_error_rel_opt_pct": 100.0 * designs_rel[key]["avg_sigma"],
             "paper_avg_unit_error_pct": paper_avg_err[key],
             "continuum": cm,
             "em": em,
             "em_ndof": e_res["ndof"],
             "em_solve_s": e_res["t_sol"],
             "em_rel_res": e_res["rel_res"],
-            "relative_perf_diff_pct": perf_err_pct,
+            "paper_perf_error_pct": paper_perf_err_pct,
+            "relative_perf_diff_pct": rel_perf_err_pct,
         }
         print(f"  {key:10s} ({direction}) | "
               f"Cont: grad={cm['core_grad_ratio']:.3f}, rot={cm['core_rot_deg']:+5.1f} deg, ext={cm['ext_p_rms']:.4f} | "

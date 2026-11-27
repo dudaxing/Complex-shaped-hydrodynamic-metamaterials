@@ -478,15 +478,11 @@ def _plot_em_row(axes_row, device_key, direction, cont_res, em_res,
     cb_p = plt.colorbar(im_p, ax=ax_p, fraction=0.046, pad=0.03)
     cb_p.set_ticks([0.0, 1.0]); cb_p.set_ticklabels(["0", "1 Pa"]); cb_p.ax.tick_params(labelsize=7.5)
 
-    # 2. EM Velocity field zoomed to 1 quadrant ([-2, 0] x [-2, 0] for LR, [0, 2] x [-2, 0] or [-2, 0] x [0, 2] for TB)
+    # 2. EM Velocity field zoomed to bottom-left quadrant [-2, 0] x [-2, 0] (matching Figs. 5j-l & 7a-c, g-i)
     N = em_res["N"]
     Nh = N // 2
-    if direction == "LR":
-        q_sl = (slice(0, Nh), slice(0, Nh))
-        q_ext = [-2.0, 0.0, -2.0, 0.0]
-    else:
-        q_sl = (slice(0, Nh), slice(0, Nh))
-        q_ext = [-2.0, 0.0, -2.0, 0.0]
+    q_sl = (slice(0, Nh), slice(0, Nh))
+    q_ext = [-2.0, 0.0, -2.0, 0.0]
 
     V_q = np.ma.masked_where(em_res["solid"][q_sl], em_res["vmag_n"][q_sl])
     cmap_v = WAVELIGHT_CMAP.copy()
@@ -530,8 +526,12 @@ def _plot_em_row(axes_row, device_key, direction, cont_res, em_res,
         # Line goes from (-2, 0) [theta=pi] to (+2, 0) [theta=0]
         l_sh1, l_c1 = 2.0 - float(r2_fn(np.pi)), 2.0 - float(r1_fn(np.pi))
         l_c2, l_sh2 = 2.0 + float(r1_fn(0.0)),   2.0 + float(r2_fn(0.0))
+    elif direction == "LR" and is_rot:
+        # Line goes bottom-to-top from (0, -2) [theta=-pi/2] to (0, +2) [theta=+pi/2] (Figs. 5o & 7f)
+        l_sh1, l_c1 = 2.0 - float(r2_fn(-0.5 * np.pi)), 2.0 - float(r1_fn(-0.5 * np.pi))
+        l_c2, l_sh2 = 2.0 + float(r1_fn(0.5 * np.pi)),  2.0 + float(r2_fn(0.5 * np.pi))
     else:
-        # Line goes from (0, +2) [theta=pi/2] to (0, -2) [theta=-pi/2]
+        # Line goes top-to-bottom from (0, +2) [theta=+pi/2] to (0, -2) [theta=-pi/2] (Figs. 7j-k)
         l_sh1, l_c1 = 2.0 - float(r2_fn(0.5 * np.pi)),  2.0 - float(r1_fn(0.5 * np.pi))
         l_c2, l_sh2 = 2.0 + float(r1_fn(-0.5 * np.pi)), 2.0 + float(r2_fn(-0.5 * np.pi))
 
@@ -555,10 +555,7 @@ def _plot_em_row(axes_row, device_key, direction, cont_res, em_res,
         ax_c.set_ylim(-0.05, 1.05)
     ax_c.set_xlabel("L (mm)", fontsize=9, fontweight="bold")
     ax_c.set_ylabel("Pressure (Pa)", fontsize=9, fontweight="bold")
-    if is_rot and direction == "LR":
-        leg_loc = "lower right"
-        ins_rect = [0.05, 0.63, 0.25, 0.31]
-    elif is_rot and direction == "TB":
+    if is_rot:
         leg_loc = "upper right"
         ins_rect = [0.05, 0.06, 0.25, 0.31]
     else:

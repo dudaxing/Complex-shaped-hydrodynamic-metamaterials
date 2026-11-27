@@ -167,7 +167,28 @@ def build_or_load_database(cache_path, N=50, n_workers=16, force_rebuild=False):
     }
 
 
-def match_single_tensor(K_norm, db):
+def _match_score(kpx, kpy, kx_f, ky_f, match_metric="euclidean"):
+    """Compute matching objective between target principal permeabilities (kpx, kpy)
+    and database entries (kx_f, ky_f).
+
+    Supported match_metric values:
+      - 'euclidean': paper Section 3.1 criterion (kpx - kx)^2 + (kpy - ky)^2
+      - 'relative' : directly minimizes relative error sigma = 0.5*(|dkx|/kpx + |dky|/kpy)
+      - 'log'      : scale-balanced log-space distance (log(kpx/kx))^2 + (log(kpy/ky))^2
+    """
+    if match_metric == "euclidean":
+        return (kpx - kx_f) ** 2 + (kpy - ky_f) ** 2
+    if match_metric == "relative":
+        return 0.5 * (np.abs(kpx - kx_f) / kpx + np.abs(kpy - ky_f) / kpy)
+    if match_metric == "log":
+        kx_pos = np.where(kx_f > 0.0, kx_f, np.nan)
+        ky_pos = np.where(ky_f > 0.0, ky_f, np.nan)
+        score = np.log(kpx / kx_pos) ** 2 + np.log(kpy / ky_pos) ** 2
+        return np.where(np.isfinite(score), score, np.inf)
+    raise ValueError(f"Unknown match_metric: {match_metric!r}")
+
+
+def match_single_tensor(K_norm, db, match_metric="euclidean"):
     """Diagonalize a 2x2 dimensionless tensor K_norm = kappa' / kappa_0, find the optimal
     microstructure (nx, ny) in the database, and return rotation angle theta and error sigma.
 
@@ -188,8 +209,8 @@ def match_single_tensor(K_norm, db):
 
     kx_f = db["kx_norm"].ravel()
     ky_f = db["ky_norm"].ravel()
-    dist2 = (kx_f - kpx) ** 2 + (ky_f - kpy) ** 2
-    idx = int(np.argmin(dist2))
+    score = _match_score(kpx, kpy, kx_f, ky_f, match_metric=match_metric)
+    idx = int(np.argmin(score))
     N = db["N"]
     ix, iy = np.unravel_index(idx, (N, N))
     mx = float(kx_f[idx])
@@ -206,10 +227,12 @@ def match_single_tensor(K_norm, db):
         "mx": mx,
         "my": my,
         "sigma": float(sigma),
+        "match_metric": match_metric,
     }
 
 
-def design_device_units(device_key, db, mode="paper", rotator_exact_inverse=False):
+def design_device_units(device_key, db, mode="paper", rotator_exact_inverse=False,
+                        match_metric="euclidean"):
     """Discretize a hydrodynamic meta-device into 50 x 50 functional units and retrieve
     the optimal rotated rectangular micropillar for every unit cell from the database.
 
@@ -242,9 +265,8 @@ def design_device_units(device_key, db, mode="paper", rotator_exact_inverse=Fals
     kpy = 0.5 * (tr - disc)
     theta_s = 0.5 * np.arctan2(2.0 * kxy_s, kxx_s - kyy_s)
 
-    dx = kpx[:, None] - kx_f[None, :]
-    dy = kpy[:, None] - ky_f[None, :]
-    best_idx = np.argmin(dx * dx + dy * dy, axis=1)
+    score = _match_score(kpx[:, None], kpy[:, None], kx_f[None, :], ky_f[None, :], match_metric=match_metric)
+    best_idx = np.argmin(score, axis=1)
     ix, iy = np.unravel_index(best_idx, (N_db, N_db))
     mx = kx_f[best_idx]
     my = ky_f[best_idx]
@@ -259,6 +281,7 @@ def design_device_units(device_key, db, mode="paper", rotator_exact_inverse=Fals
 
     return {
         "device_key": device_key,
+        "match_metric": match_metric,
         "X": X, "Y": Y,
         "core_mask": core, "shell_mask": shell, "bg_mask": bg,
         "Kxx": Kxx, "Kxy": Kxy, "Kyy": Kyy,

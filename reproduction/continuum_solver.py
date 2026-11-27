@@ -195,11 +195,11 @@ def compute_continuum_metrics(res, device_key):
 def extract_observation_line(res, device_key):
     """Extract pressure along the paper's observation line (Figs. 5m-o, 7d-f, 7j-l).
 
-    Convention from the inset red lines in Figs. 5(m-o) and 7(d-f, j-l):
-      - Cloak / Concentrator, LR: horizontal midline y = 0, L in [0, 4] mm (left -> right)
-      - Cloak / Concentrator, TB: vertical   midline x = 0, L in [0, 4] mm (top  -> bottom)
-      - Rotator,              LR: vertical   midline x = 0, L in [0, 4] mm (top  -> bottom)
-      - Rotator,              TB: horizontal midline y = 0, L in [0, 4] mm (left -> right)
+    Convention matching the inset red lines and profile directions in Figs. 5(m-o) & 7(d-f, j-l):
+      - Cloak / Concentrator, LR: horizontal midline y = 0, L in [0, 4] mm (left   -> right,  x: -2 -> +2)
+      - Cloak / Concentrator, TB: vertical   midline x = 0, L in [0, 4] mm (top    -> bottom, y: +2 -> -2)
+      - Rotator,              LR: vertical   midline x = 0, L in [0, 4] mm (bottom -> top,    y: -2 -> +2)
+      - Rotator,              TB: horizontal midline y = 0, L in [0, 4] mm (left   -> right,  x: -2 -> +2)
     Returns (L_mm, P_line, P_bg_line).
     """
     xs, ys, P = res["xs"], res["ys"], res["P"]
@@ -209,14 +209,19 @@ def extract_observation_line(res, device_key):
     mid_y = len(ys) // 2
 
     if (direction == "LR" and not is_rot) or (direction == "TB" and is_rot):
-        # Horizontal midline y = 0 from x = -2 to +2 mm
+        # Horizontal midline y = 0 from x = -2 (L=0) to +2 mm (L=4)
         L_mm = xs + 0.5 * DOMAIN_SIZE_MM
         P_line = P[:, mid_y]
         P_bg = (1.0 - L_mm / DOMAIN_SIZE_MM) if direction == "LR" else np.full_like(L_mm, 0.5)
+    elif direction == "LR" and is_rot:
+        # Vertical midline x = 0 from y = -2 (bottom, L=0) to y = +2 (top, L=4)
+        L_mm = ys + 0.5 * DOMAIN_SIZE_MM
+        P_line = P[mid_x, :]
+        P_bg = np.full_like(L_mm, 0.5)
     else:
         # Vertical midline x = 0 from y = +2 (top, L=0) to y = -2 (bottom, L=4)
         L_mm = 0.5 * DOMAIN_SIZE_MM - ys[::-1]
         P_line = P[mid_x, ::-1]
-        P_bg = (1.0 - L_mm / DOMAIN_SIZE_MM) if direction == "TB" else np.full_like(L_mm, 0.5)
+        P_bg = 1.0 - L_mm / DOMAIN_SIZE_MM
 
     return L_mm, P_line, P_bg

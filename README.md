@@ -50,13 +50,13 @@ The pipeline reproduces:
 
 ## Key Quantitative Benchmarks
 
-| Device | Avg Unit Error $\sigma$ (Ours / Paper) | Continuum Core Ratio / Rot (Paper) | EM Core Grad Ratio / Rot |
-| :--- | :---: | :---: | :---: |
-| Circular Cloak (L→R) | 3.49% / 3.56% | `0.371` (`0.368`) | `0.594` (paper `0.578`) |
-| Circular Concentrator (L→R) | 3.62% / 3.71% | `1.497` (`1.498`) | `1.305` (paper `1.373`) |
-| Circular Rotator (L→R) | 7.37% / 6.43% | `+59.8°` (`60°`) | `+33.8°` |
-| Complex Cloak (L→R / T→B) | 3.56% / 3.63% | `0.372` / `0.371` | `0.622` / `0.619` |
-| Complex Concentrator (L→R / T→B) | 3.41% / 3.50% | `1.642` / `1.642` | `1.392` / `1.394` |
-| Complex Rotator (L→R / T→B) | 3.42% / 3.35% | `+23.4°` / `+23.4°` | `+14.9°` / `+14.2°` |
+| Device | Avg Unit Error $\sigma$ (Euclid / Rel-Opt / Paper) | Continuum Core Ratio / Rot (Paper) | EM Core Grad Ratio / Rot | Paper Perf Err (Paper) |
+| :--- | :---: | :---: | :---: | :---: |
+| Circular Cloak (L→R) | 3.49% / 3.34% / 3.56% | `0.371` (`0.368`) | `0.594` (paper `0.578`) | `22.3%` (`20.98%`) |
+| Circular Concentrator (L→R) | 3.62% / 3.25% / 3.71% | `1.497` (`1.498`) | `1.305` (paper `1.373`) | `19.3%` (`12.43%`) |
+| Circular Rotator (L→R) | 7.37% / 3.61% / 6.43% | `+59.8°` (`60°`) | `+33.8°` (`+34.4°` at $M_{\text{cell}}=30$) | — |
+| Complex Cloak (L→R / T→B) | 3.56% / 3.30% / 3.63% | `0.372` / `0.371` | `0.622` / `0.619` | `25.0%` / `24.7%` |
+| Complex Concentrator (L→R / T→B) | 3.41% / 3.24% / 3.50% | `1.642` / `1.642` | `1.392` / `1.394` | `25.0%` / `24.9%` |
+| Complex Rotator (L→R / T→B) | 3.42% / 3.27% / 3.35% | `+23.4°` / `+23.4°` | `+14.9°` / `+14.2°` | — |
 
-For detailed numerical and physical notes (including the non-singular exponential radial coordinate transformation verified against $\kappa_1, \kappa_2, \kappa_3$ to $\le 6 \times 10^{-5}$), see [`reproduction/README.md`](reproduction/README.md) and [`reproduction/data/summary_metrics.json`](reproduction/data/summary_metrics.json).
+For detailed numerical and physical notes (including the non-singular exponential radial coordinate transformation verified against $\kappa_1, \kappa_2, \kappa_3$ to $\le 6 \times 10^{-5}$, the `match_metric` option in `homogenization.py`, and $M_{\text{cell}}=20\text{ vs }30$ grid convergence), see [`reproduction/README.md`](reproduction/README.md) and [`reproduction/data/summary_metrics.json`](reproduction/data/summary_metrics.json).
