@@ -11,27 +11,37 @@ Complete, self-contained Python numerical reproduction of all simulations, micro
 ├── README.md
 ├── AGENTS.md
 ├── .gitignore
-└── reproduction/
+├── reproduction/
+│   ├── __init__.py
+│   ├── geometry.py          # Polar boundaries R1(θ), R2(θ), R3(θ) (Eqs. 11–12)
+│   ├── transforms.py        # Coordinate-transformation permeability tensors (all 6 devices)
+│   ├── homogenization.py    # 50×50 2D periodic Stokes database (2,500 units) & unit matching
+│   ├── continuum_solver.py  # 2D anisotropic Darcy Q1 FEM solver (Figs. 2, 4a–c, 5m–o, 7d–f, j–l)
+│   ├── em_solver.py         # Full-domain 1000×1000 2D Stokes MAC cut-cell solver (Figs. 4, 5, 7)
+│   ├── plotting.py          # Publication-quality reproduction of Figs. 1(g) and 2–7
+│   ├── run_all.py           # End-to-end driver script
+│   ├── README.md            # Detailed technical notes & findings
+│   ├── data/
+│   │   ├── stokes_database_50x50.npz   # Cached 2,500-entry periodic Stokes homogenization DB
+│   │   └── summary_metrics.json        # Machine-readable quantitative benchmark results
+│   └── figures/
+│       ├── fig1g_cloak_schematic.png
+│       ├── fig2_continuum_simulations.png
+│       ├── fig3_database_and_errors.png
+│       ├── fig4_functional_unit_validation.png
+│       ├── fig5_circular_metadevices.png
+│       ├── fig6_complex_structures.png
+│       └── fig7_complex_omnidirectional.png
+└── verification/
     ├── __init__.py
-    ├── geometry.py          # Polar boundaries R1(θ), R2(θ), R3(θ) (Eqs. 11–12)
-    ├── transforms.py        # Coordinate-transformation permeability tensors (all 6 devices)
-    ├── homogenization.py    # 50×50 2D periodic Stokes database (2,500 units) & unit matching
-    ├── continuum_solver.py  # 2D anisotropic Darcy Q1 FEM solver (Figs. 2, 4a–c, 5m–o, 7d–f, j–l)
-    ├── em_solver.py         # Full-domain 1000×1000 2D Stokes MAC cut-cell solver (Figs. 4, 5, 7)
-    ├── plotting.py          # Publication-quality reproduction of Figs. 1(g) and 2–7
-    ├── run_all.py           # End-to-end driver script
-    ├── README.md            # Detailed technical notes & findings
-    ├── data/
-    │   ├── stokes_database_50x50.npz   # Cached 2,500-entry periodic Stokes homogenization DB
-    │   └── summary_metrics.json        # Machine-readable quantitative benchmark results
-    └── figures/
-        ├── fig1g_cloak_schematic.png
-        ├── fig2_continuum_simulations.png
-        ├── fig3_database_and_errors.png
-        ├── fig4_functional_unit_validation.png
-        ├── fig5_circular_metadevices.png
-        ├── fig6_complex_structures.png
-        └── fig7_complex_omnidirectional.png
+    ├── study_theory.py      # 8.1 Eq.(5) typo, 8.2 regularization vs exp, 8.3 DB audit, 8.7 rotator boundary
+    ├── study_microscale.py  # 8.4–8.5 scale & pillar convergence, 8.6 3D K_true(w,h,θ) DB, 8.8 SPD metric
+    ├── study_macro.py       # 8.9 6-metric Fig.4 & Brinkman, 8.6+8.8 EM upgrade, 8.10 360° omnidirectional
+    ├── plot_verification.py # Publication figures Fig. V1 – Fig. V6
+    ├── run_verification.py  # End-to-end 10-point verification driver
+    ├── REPORT.md            # Detailed quantitative report for Sections 8.1–8.10
+    ├── data/                # stokes_full_tensor_3d_N40.npz & verification_results.json
+    └── figures/             # figV1–figV6 PNGs
 ```
 
 ## Quick Start
