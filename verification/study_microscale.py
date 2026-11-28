@@ -325,8 +325,11 @@ def spd_distance_2x2(K_cand_xx, K_cand_xy, K_cand_yy, K_targ_xx, K_targ_xy, K_ta
         d_SPD(K, K*) = || log( (K*)^{-1/2} K (K*)^{-1/2} ) ||_F
                      = sqrt( (ln mu_1)^2 + (ln mu_2)^2 )
     where mu_1 >= mu_2 > 0 are the generalized eigenvalues of (K*)^{-1} K.
-    Uses cancellation-free formula mu_1 = (t + sqrt(t^2 - 4d))/2, mu_2 = d / mu_1
-    so high-anisotropy tensors remain accurate to full float64 precision.
+    Uses cancellation-free formula mu_1 = (t + sqrt(t^2 - 4d))/2, mu_2 = d / mu_1,
+    which preserves full float64 precision across physically relevant hydrodynamic
+    anisotropy ratios (<= 1e4, err ~ 1e-13); note that for extreme synthetic ratios
+    (lam_max/lam_min ~ 1e12), determinant subtraction Kxx*Kyy - Kxy^2 still limits
+    accuracy to ~2e-3 (use eigvalsh if extreme conditioning > 1e8 is required).
     """
     det_t = K_targ_xx * K_targ_yy - K_targ_xy * K_targ_xy
     det_c = K_cand_xx * K_cand_yy - K_cand_xy * K_cand_xy

@@ -38,13 +38,16 @@ Complete, self-contained Python numerical reproduction of all simulations, micro
     ├── study_microscale.py  # 8.4–8.5 scale & pillar convergence, 8.6 3D K_true(w,h,θ) DB, 8.8 SPD metric
     ├── study_macro.py       # 8.9 6-metric Fig.4 & Brinkman, 8.6+8.8 EM upgrade, 8.10 360° omnidirectional
     ├── study_v2.py          # V2 audit: P0-2 mtype=11 check, 4-way ablation, xi_max(psi), 2-basis 1000×1000 EM
+    ├── study_v3.py          # V3 realizability expansion: extended rectangle DB, 1000/1250 EM, tau-Pareto, 4-theta'
     ├── plot_verification.py # Publication figures Fig. V1 – Fig. V6 (V1 baseline)
     ├── plot_v2.py           # Publication figures Fig. V7 – Fig. V9 (V2 high-fidelity)
+    ├── plot_v3.py           # Publication figures Fig. V10 – Fig. V12 (V3 extended DB & co-design)
     ├── run_verification.py  # End-to-end V1 verification driver
     ├── run_v2.py            # End-to-end V2 verification driver
-    ├── REPORT.md            # Detailed quantitative report (V1 & V2)
-    ├── data/                # stokes_full_tensor_3d_N40.npz, verification_results.json, verification_v2_results.json
-    └── figures/             # figV1–figV9 PNGs
+    ├── run_v3.py            # End-to-end V3 extended-DB & co-design driver
+    ├── REPORT.md            # Detailed quantitative report (V1, V2 & V3)
+    ├── data/                # V1/V2/V3 periodic Stokes DBs & verification JSON archives
+    └── figures/             # figV1–figV12 PNGs
 ```
 
 ## Quick Start

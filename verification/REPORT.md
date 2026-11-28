@@ -12,12 +12,18 @@ python -m verification.run_verification
 
 # V2 high-fidelity audit, 4-way ablation, directional envelope & 3-gen 1000x1000 continuous EM
 python -m verification.run_v2
+
+# V3 extended rectangle DB (max_box <= 0.95a), full 1000x1000/1250x1250 EM, tau-Pareto & 4-theta' co-design
+python -m verification.run_v3
 ```
 
 Outputs:
 - V1 baseline dataset & figures: [`data/verification_results.json`](data/verification_results.json), [`figures/figV1`](figures/figV1_theory_8_1_to_8_3.png)–[`figV6`](figures/figV6_omnidirectional_8_10.png)
 - V2 high-fidelity dataset & figures: [`data/verification_v2_results.json`](data/verification_v2_results.json), [`figures/figV7`](figures/figV7_v2_ablation_and_envelope.png)–[`figV9`](figures/figV9_v2_convergence_and_pareto.png)
-- Cached three-parameter 2D periodic full-tensor Stokes DB $(w,h,\theta)$: [`data/stokes_full_tensor_3d_N40.npz`](data/stokes_full_tensor_3d_N40.npz) (`2,485` base cut-cell Stokes solves $\to$ `8,860` $D_4$-expanded entries)
+- V3 extended-DB & co-design dataset & figures: [`data/verification_v3_results.json`](data/verification_v3_results.json), [`figures/figV10`](figures/figV10_v3_extended_envelope.png)–[`figV12`](figures/figV12_v3_tau_and_harmonic4.png)
+- Cached three-parameter 2D periodic full-tensor Stokes DBs $(w,h,\theta)$:
+  - V2 baseline (`w <= 0.94a`): [`data/stokes_full_tensor_3d_N40.npz`](data/stokes_full_tensor_3d_N40.npz) (`2,485` base solves $\to$ `8,860` $D_4$-expanded entries)
+  - V3 extended (`max_box <= 0.95a`, 2.5° refinement): [`data/stokes_full_tensor_v3_extended_N40.npz`](data/stokes_full_tensor_v3_extended_N40.npz) (`+847` base solves $\to$ `11,928` $D_4$-expanded entries)
 
 ---
 
@@ -41,10 +47,10 @@ Outputs:
 
 ### 8.4 & 8.5 Dimensional Consistency & $80\,\mu\text{m}/44.8\,\mu\text{m}$ Pillar Homogenization (`figV2a–b`)
 - **Poiseuille Upper Bound**: $K_x \le g^3/(12w) = \mathbf{8.113\times 10^{-11}\text{ m}^2}$ ($a=80\,\mu\text{m}, w=44.8\,\mu\text{m}, g=35.2\,\mu\text{m}, \phi=0.6864$).
-- **Mesh-Converged 2D Periodic Stokes** ($N = 25, 50, 100, 200, 300$, Richardson extrapolation):
-  - Dimensionless $\tilde{k}_0 = 0.008563$ $\implies$ **$K_{\text{exact}} = 5.481\times 10^{-11}\text{ m}^2$** (**67.6%** of the analytical upper bound, strictly satisfying $K_{\text{exact}} < g^3/(12w)$).
+- **Mesh-Converged 2D Periodic Stokes**:
+  - *(Note: The V1 cached value `5.481e-11 m²` below suffered from a periodic PARDISO `mtype=-2` pivot-perturbation drift at $N=200/300$ and is **superseded by V2 Section 1**, which fixes the periodic backend to `mtype=11`, matches SciPy to 16 digits, and establishes the converged reference **$K_{0,\text{ref}} \approx 5.52\times 10^{-11}\text{ m}^2$**, $\widehat{K}_0 \approx 0.00863$, i.e. 68.0% of the analytical upper bound.)*
 - **Scale Reconciliation**:
-  - Paper stated $\kappa_0 = 9.50\times 10^{-9}\text{ m}^2$ is **117.1× above the upper bound** and **173.3× above converged 2D Stokes**, corresponding to a homogenization unit pitch of **$a \approx 1.053\text{ mm}$** (matching Fig. 3b's $\sim 2.7\times 10^{-7}\text{ m}^2$ scale).
+  - Paper stated $\kappa_0 = 9.50\times 10^{-9}\text{ m}^2$ is **117.1× above the upper bound** and **~172× above converged 2D Stokes**, corresponding to an equivalent 2D Stokes pitch of **$a_{\text{eq}} \approx 1.05\text{ mm}$** (a dimensional scaling hypothesis rather than proof of unpublished author code).
   - Paper Darcy $U_0 = (\kappa_0/\mu)(\Delta P/L) = 2.375\times 10^{-3}\text{ m/s}$ is **95.0×** higher than Fig. 2 caption $v_b = 2.50\times 10^{-5}\text{ m/s}$ (which implies $K_0 = 1.00\times 10^{-10}\text{ m}^2$). By comparison, the true $80\,\mu\text{m}$ pillar gives superficial Darcy speed $1.370\times 10^{-5}\text{ m/s}$ and pore-averaged speed $1.996\times 10^{-5}\text{ m/s}$ (order-consistent with $2.5\times 10^{-5}\text{ m/s}$).
 
 ### 8.6 Lattice-Rotation Coupling $\Delta\mathbf{K}_{\text{lattice}}(\theta)$ & Direct 3D $\mathbf{K}_{\text{true}}(w,h,\theta)$ Breakthrough (`figV3a–c`, `figV5c–d`)
@@ -108,9 +114,9 @@ Following independent peer review, V1 archives were preserved intact and a V2 ve
   - Switching analytical rotation $\to$ true fixed-lattice tensors (A $\to$ C) cuts local true $d_{\text{SPD}}$ by **58–75%** and external scattering by **28–88%** on 5/6 devices.
   - Adding Riemannian $d_{\text{SPD}}$ (C $\to$ D) cuts external scattering across **all 6/6 devices** (especially `circ_rot`: `23.48 → 13.13 mPa`), while confirming $\min d_{\text{SPD}} \ne \min J_{\text{macro}}$ on core gain.
 
-### 3. Multi-Fidelity Candidate Audit (`P1-2`, `figV9b`) & Directional Envelope $\xi_{\max}(\psi)$ (`P2-1`, `figV7c`)
-- Re-evaluating the **top 5 most heavily used shell units** (`287×–525×` occurrences) at $N=40, 100, 150$ confirms $N=40$ agrees with $N=150$ to **1–2% in anisotropy**, $d_{\text{SPD}}(40,150) = 0.021\text{–}0.052$, and $|\Delta\psi| \le 0.76^\circ$.
-- **Smoking Gun for the Circular 60° Rotator Bottleneck**: Under near-unit determinant $|m| \le 0.15$, fixed Cartesian square-lattice realizability collapses **27.6×** between axis-aligned and diagonal directions: $\xi_{\max}(0^\circ) = 2.137$ (anisotropy `71.8`) vs $\xi_{\max}(45^\circ) = 0.473$ (anisotropy `2.6`), with steep $\psi(\theta)$ transition gaps near $\pm 38^\circ / \pm 52^\circ$.
+### 3. Multi-Fidelity Candidate Audit (`P1-2`, `figV9b`) & Sampled Directional Envelope $\xi_{\max}^{\text{sampled}}(\psi)$ (`P2-1`, `figV7c`)
+- Re-evaluating the **top 5 most heavily used shell units** (`2,189 / 4,526 = 48.4%` of all Gen 3 shell units) at $N=40, 100, 150$ confirms $N=40$ agrees with $N=150$ to **≤2.1% in anisotropy**, $d_{\text{SPD}}(40,150) = 0.021\text{–}0.052$, and $|\Delta\psi| \le 0.76^\circ$.
+- **Sampled Directional Envelope ($\varepsilon_m = 0.15$, V2 truncated DB $w \le 0.94a$)**: Under the V2 database's $w \le 0.94a$ limit, the sampled realizable anisotropy drops by ~25–28× between axis-aligned ($\xi_{\max}(0^\circ) = 2.137$) and diagonal ($\xi_{\max}(45^\circ) = 0.523$ exact diagonal / `0.473` in `[40°,45°)` bin), with rapid principal-axis locking jumps near $\pm 38^\circ / \pm 52^\circ$. *(See V3 below for how removing the artificial $w \le 0.94a$ truncation transforms this envelope!)*
 
 ### 4. Exact 2-Basis Continuous $1000\times 1000$ Omnidirectional EM & Minimum-Distortion Maps (`P2-2`, `P2-3`, `figV8`, `figV9c`)
 - Using zero-mean open-perimeter BCs ($P^{(x)}=-Gx, P^{(y)}=-Gy$) sharing one PARDISO factorization (`45°` superposition linearity verified to **`9.66e-12`**!), we evaluated **3 generations** at full **$1000\times 1000$ ($M_{\text{cell}}=20$)** resolution via exact continuous generalized Rayleigh quotient $E_{\text{worst}} = \sqrt{\lambda_{\max}(\mathbf{A},\mathbf{B})}$ and polar-decomposed Core Response Matrix $\mathbf{C} = \mathbf{R}_C \mathbf{S}_C$:
@@ -124,4 +130,42 @@ Following independent peer review, V1 archives were preserved intact and a V2 ve
 | Complex Concentrator | `0.0849` / `0.326` | **`0.0285`** / `0.143` | `0.0422` / **`0.111`** | **`1.549`** / `+0.2°` |
 | Complex Rotator ($22.5^\circ$) | `0.0945` / `0.161` | `0.0471` / **`0.032`** | **`0.0322`** / `0.035` | **`1.001`** / **`+21.0°`** |
 
-- **Counter-Intuitive Discovery**: Although the power-law radial map lowers peak scalar anisotropy (`2.31` vs `2.85` for cloaks), spreading constant $\xi=0.838$ out to the large-area outer ring increases the fraction of units exceeding the diagonal square-lattice envelope $\xi_{\max}(\psi)$ (`77.0%` vs `67.7%`), giving slightly higher external $E_{\text{worst}}$ than exponential (while improving concentrator core gain `1.511 → 1.549`). By contrast, the **Logarithmic Closed-Form Inverse (Model C)** rotator wins decisively on both rotators (dropping `comp_rot` $E_{\text{worst}}$ another **32%** to **`0.0322`** with gain `1.001` and rotation **`+21.0°`**!).
+- **Counter-Intuitive Discovery & Trade-off**: Under the V2 truncated DB ($w \le 0.94a$), although the power-law radial map lowers peak scalar anisotropy (`2.31` vs `2.85` for cloaks), spreading constant $\xi=0.838$ out to the large-area outer ring increases average tensor matching distance (`0.283` vs `0.233`), giving slightly higher external $E_{\text{worst}}$ than exponential (while improving concentrator core gain `1.511 → 1.549`). For the complex rotator, the **Logarithmic Closed-Form Inverse (Model C)** map reduces external $E_{\text{worst}}$ another **32%** (`0.0471 → 0.0322`) and brings core gain to `1.001`, representing an external-stealth vs core-angle (`20.97°` vs `21.13°`) trade-off rather than strict dominance on every metric. (Also note the exact theoretical circular 60° logarithmic rotator constant eigenvalue is $q = 3.611$, not `3.55`.)
+
+
+---
+
+## V3 Realizability-Aware Geometry Expansion & Coordinate-Map Co-Design (`figV10`–`figV12`)
+
+Motivated by the independent V2 audit showing that the V2 database artificially truncated rectangle length at $w \le 0.94a$ — even though tilted rectangles up to $w \approx 1.28a$ strictly satisfy the identical Cartesian bounding-box non-collision constraint $\max(w\cos\theta + h\sin\theta,\, w\sin\theta + h\cos\theta) \le 0.95a$ — the V3 suite ([`study_v3.py`](study_v3.py), [`plot_v3.py`](plot_v3.py), [`run_v3.py`](run_v3.py)) completes the legitimate rectangle feasible space and tests all 6 devices at full pore-resolved $1000\times 1000$ (and $1250\times 1250$) 2D Stokes EM.
+
+### 1. V3.1 & V3.2: Angle-Aware Extended Rectangle DB, Centered Envelope & Zero-Collision Proof (`figV10`)
+- **Database Expansion (`stokes_full_tensor_v3_extended_N40.npz`)**: Retaining the exact V2 `k0_ref` and SciPy SuperLU $N=40$ cut-cell backend, we added `+847` base solves covering $w/a \in [0.96, 1.28]$ (step $0.02$ plus $1.15$), $h/a \in [0.06, 0.42]$, $\theta \in [0^\circ, 45^\circ]$ (step $2.5^\circ$) under $\max(b_x, b_y) \le 0.95a$, plus $2.5^\circ$-step angular refinement in $[27.5^\circ, 42.5^\circ]$ for $w/a \in [0.70, 0.94]$, expanding the library from `8,860` to **`11,928`** $D_4$-augmented entries (`1,606` within $|m| \le 0.15$ vs `712` in V2).
+- **Centered-Window Sampled Envelope $\xi_{\max}^{\text{sampled}}(\psi;\, \varepsilon_m=0.15,\, \Delta\psi=\pm 2.5^\circ)$** (evaluating exact $\psi=0^\circ, \pm 45^\circ$ without V2's bin-edge exclusion):
+  - **V2 (`w <= 0.94a`)**: $\xi(0^\circ) = 2.137$ (anisotropy `71.8×`), $\xi(45^\circ) = 0.523$ (`2.85×`), axial/diagonal ratio = **`25.2×`**, with an angular sampling hole around $\pm 40^\circ$ caused by $5^\circ$ sampling + lattice-axis locking.
+  - **V3 (`max_box <= 0.95a`)**: $\xi(0^\circ) = 2.137$ (`71.8×`), $\xi(45^\circ) = \mathbf{1.405}$ (**`16.61×`** — **5.8× jump** in diagonal anisotropy, cleanly surpassing both the power-law cloak demand $\xi=0.838$ and the $60^\circ$ logarithmic rotator demand $\xi=1.284$!), shrinking the axial/diagonal ratio from **`25.2×` down to `4.3×`** and eliminating the $\pm 40^\circ$ angular gap.
+- **Exact Polygon-to-Polygon Clearance Verification**: Every single assembled $50\times 50$ device across all 12 V3 configurations (and all 3 V3.5 harmonic designs) has **`n_overlaps = 0`**, `max_bbox/a <= 0.950`, and generous exact inter-pillar minimum clearances **$g_{\min} = 9.95\text{–}16.53\,\mu\text{m}$** ($2.5\text{–}4.1\times \Delta x_{\text{EM}}$ at $M_{\text{cell}}=20$).
+
+### 2. V3.3: Full $1000\times 1000$ Continuous Omnidirectional Stokes EM & $1250\times 1250$ Verification (`figV11`)
+All 12 device-map combinations were solved at full $1000\times 1000$ ($M_{\text{cell}}=20$, `rel_res <= 2.1e-10`, hard-gated at `<= 1e-8`) with exact continuous worst-angle $E_{\text{worst}}$ and polar-decomposed core response $\mathbf{C}$:
+
+| Device ($1000\times 1000$ Exact $360^\circ$ EM) | V2 Exp/Eq10 ($E_{\text{worst}}$ / $\|\mathbf{C}-\mathbf{C}^*\|_2$) | V2 Pow/Log ($E_{\text{worst}}$ / $\|\mathbf{C}-\mathbf{C}^*\|_2$) | **V3 Exp/Eq10** ($E_{\text{worst}}$ / $\|\mathbf{C}-\mathbf{C}^*\|_2$) | **V3 Pow/Log** ($E_{\text{worst}}$ / $\|\mathbf{C}-\mathbf{C}^*\|_2$) | V3 Pow/Log Gain / Rot / $g_{\min}$ |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Circular Cloak (`0.368`) | `0.0544` / `0.138` | `0.0753` / `0.138` | **`0.0441`** / `0.058` | `0.0582` / **`0.049`** | **`0.417`** / `0.0°` / `15.3 μm` |
+| Circular Concentrator (`1.500`) | `0.0399` / `0.095` | `0.0551` / `0.083` | **`0.0292`** / `0.065` | `0.0492` / **`0.031`** | **`1.469`** / `0.0°` / `16.5 μm` |
+| Circular Rotator (`+60°`) | `0.1430` / `0.395` | `0.1205` / `0.391` | `0.1087` / `0.244` | **`0.0929`** / **`0.236`** | `0.916` / **`+46.8°`** (`+47.7°` $M_{25}$) / `9.9 μm` |
+| Complex Cloak (`0.368`) | `0.0524` / `0.154` | `0.0645` / `0.154` | **`0.0391`** / `0.062` | `0.0499` / **`0.053`** | **`0.418`** / `+0.2°` / `12.3 μm` |
+| Complex Concentrator (`1.649`) | `0.0285` / `0.143` | `0.0422` / `0.111` | **`0.0261`** / `0.108` | `0.0364` / **`0.070`** | **`1.587`** / `+0.2°` / `16.5 μm` |
+| Complex Rotator (`+22.5°`) | `0.0471` / `0.032` | **`0.0322`** / `0.035` | `0.0494` / **`0.023`** | `0.0324` / `0.025` | **`0.999`** / **`+21.5°`** / `16.3 μm` |
+
+- **Pore-Resolved Circular Rotator Breakthrough & $M_{25}$ Grid Convergence**: Unlocking long tilted rectangles jumps pore-resolved $60^\circ$ circular rotator deflection from **`+37.1°` (V2)** to **`+46.8°` at $M_{\text{cell}}=20$ (`1000×1000`)** and **`+47.68°` at $M_{\text{cell}}=25$ (`1250×1250`, `3,429,450` DOFs, `rel_res = 5.3e-10`, $E_{\text{worst}} = 0.0814$, $\|\mathbf{C}-\mathbf{C}^*\|_2 = 0.223$)** — tightly confirming the effective-Darcy `48.1°` prediction (with the remaining ~0.9° between $M_{20}$ and $M_{25}$ attributable to diagonal-channel mesh resolution). Meanwhile local mean $d_{\text{SPD}}$ drops **54–69%** across cloaks/concentrators (e.g., `circ_conc` Pow: `0.215 → 0.067`, max `0.107`).
+- **Resolution of the Power-Law vs Exponential Question (Exact-50×50 Discretization Diagnostic)**:
+  - **Core Functional Fidelity ($\|\mathbf{C}-\mathbf{C}^*\|_2$)**: **Yes — decisive reversal.** Once V3 removes the artificial $w \le 0.94a$ ceiling, Power-Law beats Exponential on **all 4 cloaks & concentrators** (by **14–53%**, e.g. `circ_conc`: `0.031 vs 0.065`, `circ_cloak`: `0.049 vs 0.058`, `comp_conc`: `0.070 vs 0.108`), and Log-Rotator dominates Linear-Rotator on **both** exterior and interior for `circ_rot`.
+  - **Exterior Stealth ($E_{\text{worst}}$) on Cloaks & Concentrators**: **No — Exponential still achieves lower $E_{\text{worst}}$** (`0.0441 vs 0.0582` on `circ_cloak`; `0.0292 vs 0.0492` on `circ_conc`). A controlled diagnostic comparing **exact $50\times 50$ piecewise-constant target tensors (ZERO DB matching error)** against V3-DB matched tensors proves why: even with zero DB error, exact $50\times 50$ Power-Law already produces higher $E_{\text{worst}}$ (`0.0511 vs 0.0364` on `circ_cloak`; `0.0279 vs 0.0179` on `circ_conc`) and lower $J_{\text{core}}$ (`0.0174 vs 0.0257`; `0.0173 vs 0.0275`) because Power-Law holds constant anisotropy (`5.35` / `4.57`) right up to the outer staircase rim $R_2$, whereas Exponential tapers rim anisotropy down (`3.81` / `2.66`, softer outer staircase jump) at the cost of steeper inner anisotropy (`6.48` / `7.75`). With V3 Extended DB, matching error is now so small that devices essentially hit the **intrinsic $50\times 50$ finite-unit discretization Pareto floor** (`0.0375` vs `0.0364` exact-50×50!).
+
+### 3. V3.4 & V3.5: Continuous $\tau$-Pareto Frontiers & $4\theta'$ Lattice-Aware Co-Design (`figV12`)
+- **V3.4 Continuous $\tau \in [0,1]$ Interpolation** ($\ln r_\tau = (1-\tau)\ln r_{\text{exp}} + \tau\ln r_{\text{pow}}$ and linear-to-log rotator blend, $\det\equiv 1$ identically):
+  - Shifting from V2 DB to V3 Extended DB shifts the entire Pareto frontier downward by **2–3×** in core error (`figV12a`).
+  - On V3 DB, intermediate blends cleanly trace the finite-unit Pareto knee for radial devices (`circ_cloak`: $\tau^* = 0.375$ achieves $E_{\text{worst}}=0.0433, J_{\text{core}}=0.0395$ — matching pure Power-Law core accuracy while cutting exterior scattering by 13%; `circ_conc`: $\tau^*=0.625$ balances $E_{\text{worst}}=0.0240, J_{\text{core}}=0.0265$), whereas for **both rotators** (`circ_rot`, `comp_rot`), $\tau^* = 1.000$ (pure Logarithmic map) strictly dominates along the entire curve (`figV12b`).
+- **V3.5 Lattice-Symmetry-Aware $4\theta'$ Harmonic Perturbation** ($\beta\,s(1-s)\cos 4\theta'$ / $\sin 4\theta'$, exact boundary preservation, $\det\equiv 1$):
+  - Because V3 Extended DB already shrinks the $0^\circ/45^\circ$ envelope gap from `25.2×` down to `4.3×`, $4\theta'$ harmonic redistribution acts as a modest secondary refinement rather than a primary bottleneck fix (`figV12c`): in full $1000\times 1000$ EM verification (`n_overlaps=0`), `circ_rot` at $\beta=+0.10$ lowers $E_{\text{worst}}$ by **5.5%** (`0.0929 → 0.0878`, gain `0.916 → 0.926`, `rot = +46.58°`), `circ_cloak` at $\beta=+0.10$ nudges $\|\mathbf{C}-\mathbf{C}^*\|_2$ from `0.0489 → 0.0476` (`gain = 0.415`), and `circ_conc` at $\beta=-0.10$ reduces $E_{\text{worst}}$ from `0.0492 → 0.0476` (trading core error `0.0308 → 0.0376`).
