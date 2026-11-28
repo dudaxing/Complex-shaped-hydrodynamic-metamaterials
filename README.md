@@ -37,11 +37,14 @@ Complete, self-contained Python numerical reproduction of all simulations, micro
     ├── study_theory.py      # 8.1 Eq.(5) typo, 8.2 regularization vs exp, 8.3 DB audit, 8.7 rotator boundary
     ├── study_microscale.py  # 8.4–8.5 scale & pillar convergence, 8.6 3D K_true(w,h,θ) DB, 8.8 SPD metric
     ├── study_macro.py       # 8.9 6-metric Fig.4 & Brinkman, 8.6+8.8 EM upgrade, 8.10 360° omnidirectional
-    ├── plot_verification.py # Publication figures Fig. V1 – Fig. V6
-    ├── run_verification.py  # End-to-end 10-point verification driver
-    ├── REPORT.md            # Detailed quantitative report for Sections 8.1–8.10
-    ├── data/                # stokes_full_tensor_3d_N40.npz & verification_results.json
-    └── figures/             # figV1–figV6 PNGs
+    ├── study_v2.py          # V2 audit: P0-2 mtype=11 check, 4-way ablation, xi_max(psi), 2-basis 1000×1000 EM
+    ├── plot_verification.py # Publication figures Fig. V1 – Fig. V6 (V1 baseline)
+    ├── plot_v2.py           # Publication figures Fig. V7 – Fig. V9 (V2 high-fidelity)
+    ├── run_verification.py  # End-to-end V1 verification driver
+    ├── run_v2.py            # End-to-end V2 verification driver
+    ├── REPORT.md            # Detailed quantitative report (V1 & V2)
+    ├── data/                # stokes_full_tensor_3d_N40.npz, verification_results.json, verification_v2_results.json
+    └── figures/             # figV1–figV9 PNGs
 ```
 
 ## Quick Start

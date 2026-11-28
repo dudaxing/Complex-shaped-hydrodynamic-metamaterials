@@ -188,12 +188,18 @@ def solve_periodic_stokes_full_tensor(w, h_rect, theta, N=64, use_cutcell=True, 
         sol_x = lu.solve(rhs_x)
         sol_y = lu.solve(rhs_y)
     else:
+        # Use PARDISO mtype=11 (general unsymmetric with weighted matching & 1e-13 pivot threshold)
+        # rather than default mtype=-2 (whose default iparm[9]=8 perturbs tiny pressure pivots
+        # on single-point-anchored periodic meshes, causing ~1e-2 residual drift at N=300!).
         import pypardiso
-        A_upper = sp.triu(A.tocsr(), format="csr")
-        solver = pypardiso.PyPardisoSolver(mtype=-2)
-        sol_x = solver.solve(A_upper, rhs_x)
-        sol_y = solver.solve(A_upper, rhs_y)
+        A_csr = A.tocsr()
+        solver = pypardiso.PyPardisoSolver(mtype=11)
+        sol_x = solver.solve(A_csr, rhs_x)
+        sol_y = solver.solve(A_csr, rhs_y)
         solver.free_memory(everything=True)
+
+    res_x = float(np.linalg.norm(A @ sol_x - rhs_x) / max(np.linalg.norm(rhs_x), 1e-30))
+    res_y = float(np.linalg.norm(A @ sol_y - rhs_y) / max(np.linalg.norm(rhs_y), 1e-30))
 
     inv_N2 = 1.0 / float(N * N)
     Kxx = float(sol_x[:nu].sum() * inv_N2)
@@ -203,6 +209,7 @@ def solve_periodic_stokes_full_tensor(w, h_rect, theta, N=64, use_cutcell=True, 
     return {
         "Kxx": Kxx, "Kxy": 0.5 * (Kxy + Kyx), "Kyx": Kyx, "Kyy": Kyy,
         "sym_err": float(abs(Kxy - Kyx)),
+        "rel_res": max(res_x, res_y),
         "porosity": float(p_active.mean()),
     }
 
@@ -227,26 +234,46 @@ def verify_8_4_and_8_5_dimensional_and_pillar():
     phi = 1.0 - fs
     k_upper_m2 = (g_m ** 3) / (12.0 * w_m)  # Rigorous Poiseuille dissipation bound
 
-    # Mesh convergence study for BOTH staircase and exact SDF cut-cell
+    # Mesh convergence study for BOTH staircase and exact SDF cut-cell (including empirical order p!)
     mesh_conv = []
-    for N in (25, 50, 100, 200, 300):
+    for N in (50, 100, 150, 200, 300):
         r_cut = solve_periodic_stokes_full_tensor(0.56, 0.56, 0.0, N=N, use_cutcell=True)
         r_stair = solve_periodic_stokes_full_tensor(0.56, 0.56, 0.0, N=N, use_cutcell=False)
         mesh_conv.append({
             "N": N,
             "k_dimless_cutcell": r_cut["Kxx"],
             "k_phys_cutcell_m2": r_cut["Kxx"] * (a_m ** 2),
+            "rel_res_cutcell": r_cut["rel_res"],
             "k_dimless_staircase": r_stair["Kxx"],
             "k_phys_staircase_m2": r_stair["Kxx"] * (a_m ** 2),
+            "rel_res_staircase": r_stair["rel_res"],
             "sym_err": r_cut["sym_err"],
             "ratio_to_upper_bound": (r_cut["Kxx"] * a_m ** 2) / k_upper_m2,
         })
 
-    # Richardson extrapolation from N=200 and N=300 (O(h^2))
+    # Empirical convergence order p from N = (50, 100, 200) (exact doubling!)
+    k50_c, k100_c, k200_c = mesh_conv[0]["k_dimless_cutcell"], mesh_conv[1]["k_dimless_cutcell"], mesh_conv[3]["k_dimless_cutcell"]
+    k50_s, k100_s, k200_s = mesh_conv[0]["k_dimless_staircase"], mesh_conv[1]["k_dimless_staircase"], mesh_conv[3]["k_dimless_staircase"]
+    p_obs_cut = float(np.log2(abs((k50_c - k100_c) / (k100_c - k200_c))))
+    p_obs_st  = float(np.log2(abs((k50_s - k100_s) / (k100_s - k200_s))))
+
+    # Empirical-order Richardson extrapolation from N=200 & N=300 using observed order p
     k200 = mesh_conv[-2]["k_dimless_cutcell"]
     k300 = mesh_conv[-1]["k_dimless_cutcell"]
-    k_extrap_dimless = (k300 * 300**2 - k200 * 200**2) / (300**2 - 200**2)
+    p_use = max(min(p_obs_cut, 2.0), 1.0)
+    k_extrap_dimless = (k300 * (300 ** p_use) - k200 * (200 ** p_use)) / (300 ** p_use - 200 ** p_use)
     k_exact_m2 = k_extrap_dimless * (a_m ** 2)
+
+    k200_s_val, k300_s_val = mesh_conv[-2]["k_dimless_staircase"], mesh_conv[-1]["k_dimless_staircase"]
+    p_use_s = max(min(p_obs_st, 2.0), 1.0)
+    k_extrap_st_m2 = ((k300_s_val * (300 ** p_use_s) - k200_s_val * (200 ** p_use_s))
+                      / (300 ** p_use_s - 200 ** p_use_s)) * (a_m ** 2)
+
+    # Sensitivity check on alpha_min at N=100 for a rotated rectangle (0.70, 0.40, 35 deg)
+    alpha_sens = {}
+    for amin in (0.02, 0.05, 0.10):
+        ra = solve_periodic_stokes_full_tensor(0.70, 0.40, float(np.radians(35.0)), N=100, use_cutcell=True, alpha_min=amin)
+        alpha_sens[str(amin)] = {"Kxx": ra["Kxx"], "Kxy": ra["Kxy"], "Kyy": ra["Kyy"], "rel_res": ra["rel_res"]}
 
     L_m = DOMAIN_SIZE_MM * 1e-3  # 4e-3 m
     U0_from_paper_K0 = (KAPPA_0 / MU_WATER) * (DP_APPLIED / L_m)
@@ -263,13 +290,18 @@ def verify_8_4_and_8_5_dimensional_and_pillar():
         },
         "poiseuille_upper_bound_m2": k_upper_m2,
         "mesh_convergence": mesh_conv,
+        "observed_order_cutcell": p_obs_cut,
+        "observed_order_staircase": p_obs_st,
+        "extrapolated_cutcell_m2": float(k_exact_m2),
+        "extrapolated_staircase_m2": float(k_extrap_st_m2),
         "converged_dimless_k0": float(k_extrap_dimless),
         "converged_80um_k0_m2": float(k_exact_m2),
         "converged_to_upper_bound_ratio": float(k_exact_m2 / k_upper_m2),
+        "alpha_min_sensitivity_rotated_N100": alpha_sens,
         "paper_K0_m2": KAPPA_0,
         "paper_K0_over_upper_bound": float(KAPPA_0 / k_upper_m2),
         "paper_K0_over_converged_80um": float(KAPPA_0 / k_exact_m2),
-        "implied_unit_pitch_for_paper_K0_mm": implied_a_for_paper_K0_mm,
+        "equivalent_unit_pitch_for_paper_K0_mm": implied_a_for_paper_K0_mm,
         "velocities_m_s": {
             "U0_darcy_from_paper_K0": float(U0_from_paper_K0),
             "vb_paper_fig2_caption": float(vb_paper_fig2),
@@ -292,16 +324,20 @@ def spd_distance_2x2(K_cand_xx, K_cand_xy, K_cand_yy, K_targ_xx, K_targ_xy, K_ta
     """Exact affine-invariant Riemannian SPD distance:
         d_SPD(K, K*) = || log( (K*)^{-1/2} K (K*)^{-1/2} ) ||_F
                      = sqrt( (ln mu_1)^2 + (ln mu_2)^2 )
-    where mu_1, mu_2 are eigenvalues of (K*)^{-1} K. Fully vectorized via broadcast.
+    where mu_1 >= mu_2 > 0 are the generalized eigenvalues of (K*)^{-1} K.
+    Uses cancellation-free formula mu_1 = (t + sqrt(t^2 - 4d))/2, mu_2 = d / mu_1
+    so high-anisotropy tensors remain accurate to full float64 precision.
     """
     det_t = K_targ_xx * K_targ_yy - K_targ_xy * K_targ_xy
     det_c = K_cand_xx * K_cand_yy - K_cand_xy * K_cand_xy
-    tr_m = (K_targ_yy * K_cand_xx - 2.0 * K_targ_xy * K_cand_xy + K_targ_xx * K_cand_yy) / det_t
-    det_m = det_c / det_t
-    valid = (det_c > 1e-24) & (det_t > 1e-24) & (tr_m > 0.0) & (det_m > 0.0)
+    valid = (det_c > 1e-24) & (det_t > 1e-24) & (K_cand_xx > 0.0) & (K_targ_xx > 0.0)
+    det_t_s = np.where(valid, det_t, 1.0)
+    tr_m = (K_targ_yy * K_cand_xx - 2.0 * K_targ_xy * K_cand_xy + K_targ_xx * K_cand_yy) / det_t_s
+    det_m = np.where(valid, det_c / det_t_s, 1.0)
+    valid &= (tr_m > 0.0) & (det_m > 0.0)
     disc = np.sqrt(np.maximum(tr_m * tr_m - 4.0 * det_m, 0.0))
     mu1 = np.where(valid, np.maximum(0.5 * (tr_m + disc), 1e-30), 1.0)
-    mu2 = np.where(valid, np.maximum(0.5 * (tr_m - disc), 1e-30), 1.0)
+    mu2 = np.where(valid, np.maximum(det_m / mu1, 1e-30), 1.0)
     dist = np.sqrt(np.log(mu1) ** 2 + np.log(mu2) ** 2)
     return np.where(valid, dist, np.inf)
 

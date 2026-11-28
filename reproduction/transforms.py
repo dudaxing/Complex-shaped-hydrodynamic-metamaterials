@@ -10,19 +10,20 @@ Note on cloaks & concentrators:
   (kappa_theta -> infinity), which cannot be realized by finite microstructures.
   Quantitative verification against ALL figures and numbers in the paper:
     - the three cloak unit tensors kappa_1, kappa_2, kappa_3 in Section 3.1 / Fig. 4
-      (reproduced to all 4 decimal places, max error 6e-5),
+      (reproduced to all 4 decimal places, max error 7.4e-5),
     - the continuum core pressure-gradient ratios 0.368 (= e^-1) and 1.498 (Section 3.2.1),
     - all six permeability tensor colorbars in Figs. 5(a-c) and 6(a-c),
     - all six pixel-wise permeability error maps and average errors in Fig. 3(c-d),
-  confirms that the paper's numerical simulations employ the non-singular exponential radial
-  transformation:
+  shows that the following non-singular exponential radial transformation is a
+  numerically consistent reconstructed formulation for all published figures:
       r(r', theta') = r' * exp( alpha * [R1*R2/(R2 - R1)] * (1/r' - 1/R2) ),  theta = theta'
   with:
       - Circular & complex cloaks:       alpha = -1.0          (core gradient ratio = e^-1 = 0.3679)
       - Circular concentrator:           alpha = +ln(1.5)      (core gradient ratio = 1.500)
       - Complex concentrator:            alpha = +0.5          (core gradient ratio = e^0.5 = 1.649)
-  Both this exact paper-matched formulation (default) and the literal linear formulas
-  Eqs. (3), (6)-(8) are provided below.
+  Both this reconstructed formulation (mode="inferred_exponential", alias "paper") and
+  the Section 2 corrected linear formulas (mode="paper_equations_corrected", alias "linear")
+  are provided below.
 """
 
 import numpy as np
@@ -131,7 +132,7 @@ def _rotator_tensor_shell(R, TH, r1_fn, r2_fn, dr1_fn, dr2_fn, theta0, exact_inv
         return rotate_polar_tensor(k11, k12, k22, TH)
 
 
-def permeability_tensor_field(X, Y, device_key, mode="paper", rotator_exact_inverse=False):
+def permeability_tensor_field(X, Y, device_key, mode="inferred_exponential", rotator_exact_inverse=False):
     """Evaluate dimensionless permeability tensor field (Kxx, Kxy, Kyy) = kappa' / kappa_0
     on arbitrary coordinate arrays (X, Y) in mm.
 
@@ -142,11 +143,22 @@ def permeability_tensor_field(X, Y, device_key, mode="paper", rotator_exact_inve
     device_key : str
         One of 'circ_cloak', 'circ_conc', 'circ_rot', 'comp_cloak', 'comp_conc', 'comp_rot'.
     mode : str
-        'paper'  -> exact non-singular formulation matching all paper figures & metrics.
-        'linear' -> literal Section 2 linear Eqs. (3), (6)-(8) for cloaks/concentrators.
+        'inferred_exponential' (alias 'paper')
+            -> numerically consistent non-singular exponential radial reconstruction matching
+               published tensors kappa_1..3 (<= 7.4e-5), core ratios, colorbars, and error maps.
+        'paper_equations_corrected' (alias 'linear')
+            -> Section 2 linear radial formulas Eqs. (3), (6)-(8) (with Eq. 5 typo fixed to B3).
     rotator_exact_inverse : bool
-        If True, uses zero-scattering closed-form inverse for complex rotator.
+        If True, uses zero-scattering closed-form inverse (Model C) for complex rotator.
     """
+    # Normalize backward-compatible aliases
+    if mode == "paper":
+        mode = "inferred_exponential"
+    elif mode == "linear":
+        mode = "paper_equations_corrected"
+    if mode not in ("inferred_exponential", "paper_equations_corrected"):
+        raise ValueError(f"Unknown mode: {mode!r}")
+
     X = np.asarray(X, dtype=float)
     Y = np.asarray(Y, dtype=float)
     R = np.hypot(X, Y)
@@ -168,24 +180,24 @@ def permeability_tensor_field(X, Y, device_key, mode="paper", rotator_exact_inve
     ths = TH[shell]
 
     if device_key == "circ_cloak":
-        if mode == "paper":
+        if mode == "inferred_exponential":
             kxx, kxy, kyy = _exp_radial_tensor_shell(rs, ths, r1_fn, r2_fn, dr1_fn, dr2_fn, alpha=-1.0)
         else:
             kxx, kxy, kyy = _linear_cloak_tensor_shell(rs, ths, r1_fn, r2_fn, dr1_fn, dr2_fn)
     elif device_key == "comp_cloak":
-        if mode == "paper":
+        if mode == "inferred_exponential":
             kxx, kxy, kyy = _exp_radial_tensor_shell(rs, ths, r1_fn, r2_fn, dr1_fn, dr2_fn, alpha=-1.0)
         else:
             kxx, kxy, kyy = _linear_cloak_tensor_shell(rs, ths, r1_fn, r2_fn, dr1_fn, dr2_fn)
     elif device_key == "circ_conc":
-        if mode == "paper":
+        if mode == "inferred_exponential":
             kxx, kxy, kyy = _exp_radial_tensor_shell(rs, ths, r1_fn, r2_fn, dr1_fn, dr2_fn, alpha=np.log(1.5))
         else:
             r3_fn = lambda t: np.full_like(np.asarray(t, dtype=float), CIRC_R3)
             dr3_fn = lambda t: np.zeros_like(np.asarray(t, dtype=float))
             kxx, kxy, kyy = _linear_conc_tensor_shell(rs, ths, r1_fn, r2_fn, r3_fn, dr1_fn, dr2_fn, dr3_fn)
     elif device_key == "comp_conc":
-        if mode == "paper":
+        if mode == "inferred_exponential":
             kxx, kxy, kyy = _exp_radial_tensor_shell(rs, ths, r1_fn, r2_fn, dr1_fn, dr2_fn, alpha=0.5)
         else:
             kxx, kxy, kyy = _linear_conc_tensor_shell(

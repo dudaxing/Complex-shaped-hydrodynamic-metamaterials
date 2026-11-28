@@ -118,6 +118,98 @@ def regularized_linear_cloak_field(X, Y, device_key, eta):
     return Kxx, Kxy, Kyy
 
 
+def power_law_radial_field(X, Y, device_key, eta):
+    """Minimum-distortion power-law radial coordinate transformation:
+        D(th') = ln(R2(th') / R1(th')),   q(th') = 1 + ln(1/eta) / D(th')
+        r(r', th') = R2(th') * (r' / R2(th'))^{q(th')},   theta = theta'
+    Maps physical shell R1 <= r' <= R2 to virtual eta*R1 <= r <= R2 and core r' <= R1
+    via uniform conformal scaling r = eta * r' (exact isotropic core kappa_0 * I,
+    exact core gradient ratio = eta, zero external scattering).
+    Works for BOTH cloaks (0 < eta < 1, q > 1) and concentrators (eta > 1, 0 < q < 1).
+    For circular boundaries, yields spatially constant principal permeabilities (q, 1/q),
+    achieving the minimax distortion lower bound among all monotone radial maps.
+    """
+    X = np.asarray(X, dtype=float)
+    Y = np.asarray(Y, dtype=float)
+    R = np.hypot(X, Y)
+    TH = np.arctan2(Y, X)
+    r1_fn, r2_fn, dr1_fn, dr2_fn = get_device_boundaries(device_key)
+    R1, R2 = r1_fn(TH), r2_fn(TH)
+    shell = (R > R1) & (R < R2)
+
+    Kxx = np.ones_like(X); Kxy = np.zeros_like(X); Kyy = np.ones_like(X)
+    if np.any(shell):
+        rs, ths = R[shell], TH[shell]
+        R1s, R2s = R1[shell], R2[shell]
+        dR1s, dR2s = dr1_fn(ths), dr2_fn(ths)
+        D = np.log(R2s / R1s)
+        dD = dR2s / R2s - dR1s / R1s
+        q = 1.0 - np.log(eta) / D
+        dq = (np.log(eta) / (D * D)) * dD
+        s = np.log(rs / R2s)
+        g_th = (1.0 - q) * (dR2s / R2s) + dq * s
+        k11 = (1.0 + g_th * g_th) / q
+        k12 = -g_th
+        k22 = q
+        Kxx[shell], Kxy[shell], Kyy[shell] = rotate_polar_tensor(k11, k12, k22, ths)
+    return Kxx, Kxy, Kyy
+
+
+def log_inverse_rotator_field(X, Y, device_key, theta0=None):
+    """Minimum-distortion closed-form logarithmic inverse rotator mapping:
+        r = r',   theta = theta' - theta0 * ln(R2(theta') / r') / ln(R2(theta') / R1(theta'))
+    Properties:
+      - Physical inner/outer boundaries are EXACTLY R1(theta') and R2(theta') (zero scattering).
+      - For circular geometry, yields spatially CONSTANT principal permeabilities throughout
+        the shell with c = theta0 / ln(R2/R1) (cutting circular 60-deg peak anisotropy from
+        5.67 down to 3.55!).
+      - For complex geometry, simultaneously resolves the Section 8.7 boundary/inverse issue
+        (Model C family) while minimizing radial distortion.
+    """
+    from reproduction.geometry import CIRC_ROT_ANGLE
+    if theta0 is None:
+        theta0 = CIRC_ROT_ANGLE if "circ" in device_key else COMP_ROT_ANGLE
+    X = np.asarray(X, dtype=float)
+    Y = np.asarray(Y, dtype=float)
+    R = np.hypot(X, Y)
+    TH = np.arctan2(Y, X)
+    r1_fn, r2_fn, dr1_fn, dr2_fn = get_device_boundaries(device_key)
+    R1, R2 = r1_fn(TH), r2_fn(TH)
+    shell = (R > R1) & (R < R2)
+
+    Kxx = np.ones_like(X); Kxy = np.zeros_like(X); Kyy = np.ones_like(X)
+    if np.any(shell):
+        rs, ths = R[shell], TH[shell]
+        R1s, R2s = R1[shell], R2[shell]
+        dR1s, dR2s = dr1_fn(ths), dr2_fn(ths)
+        D = np.log(R2s / R1s)
+        dD = dR2s / R2s - dR1s / R1s
+        c = theta0 / D
+        D1 = 1.0 - theta0 * ((dR2s / R2s) * D - dD * np.log(R2s / rs)) / (D * D)
+        k11 = D1
+        k12 = -c
+        k22 = (1.0 + c * c) / D1
+        Kxx[shell], Kxy[shell], Kyy[shell] = rotate_polar_tensor(k11, k12, k22, ths)
+    return Kxx, Kxy, Kyy
+
+
+def minimum_distortion_tensor_field(X, Y, device_key):
+    """Unified L2 minimum-distortion target tensor field for all 6 devices:
+      - Cloaks:        power-law radial map (eta = e^-1 = 0.3679, matched to baseline core ratio)
+      - Concentrators: power-law radial map (eta = 1.5 circular, eta = e^0.5 complex)
+      - Rotators:      logarithmic closed-form inverse map (pi/3 circular, pi/8 complex)
+    """
+    if device_key in ("circ_cloak", "comp_cloak"):
+        return power_law_radial_field(X, Y, device_key, eta=float(np.exp(-1.0)))
+    if device_key == "circ_conc":
+        return power_law_radial_field(X, Y, device_key, eta=1.5)
+    if device_key == "comp_conc":
+        return power_law_radial_field(X, Y, device_key, eta=float(np.exp(0.5)))
+    if device_key in ("circ_rot", "comp_rot"):
+        return log_inverse_rotator_field(X, Y, device_key)
+    raise ValueError(f"Unknown device_key: {device_key}")
+
+
 def _principal_eigs(Kxx, Kxy, Kyy):
     tr = Kxx + Kyy
     disc = np.sqrt((Kxx - Kyy) ** 2 + 4.0 * Kxy * Kxy)
@@ -197,87 +289,56 @@ def verify_8_2_and_8_3_cloak_singularity_and_db_audit(db):
             },
         }
 
-    # --- Part B (8.2): Sweep eta for epsilon-regularized linear cloak vs exponential cloak ---
-    etas = [0.02, 0.05, 0.10, 0.20, float(np.exp(-1.0)), 0.50]
+    # --- Part B (8.2): Apples-to-apples comparison of Regularized Linear vs Exponential vs Power-Law ---
+    # Evaluated at identical core velocity ratios eta = 0.50, e^-1 (0.3679), 0.20, e^-2 (0.1353), 0.10, 0.05
+    etas = [0.05, 0.10, float(np.exp(-2.0)), 0.20, float(np.exp(-1.0)), 0.50]
     sweep_8_2 = {"circ_cloak": [], "comp_cloak": []}
 
     for dev in ("circ_cloak", "comp_cloak"):
+        r1_fn, r2_fn, dr1_fn, dr2_fn = get_device_boundaries(dev)
         _, shell, _ = device_region_masks(Xc, Yc, dev)
+        kx_p = np.where(kx_db > 0, kx_db, np.nan)
+        ky_p = np.where(ky_db > 0, ky_db, np.nan)
+
         for eta in etas:
-            K_fn = lambda X, Y, d=dev, e=eta: regularized_linear_cloak_field(X, Y, d, eta=e)
-            c_res = solve_darcy_fem(K_fn, N=200, direction="LR")
-            m = compute_continuum_metrics(c_res, dev)
+            alpha_eq = float(np.log(eta))
+            def _eval_family(family_name, K_fn):
+                c_res = solve_darcy_fem(K_fn, N=200, direction="LR")
+                m = compute_continuum_metrics(c_res, dev)
+                Kxx, Kxy, Kyy = K_fn(Xc, Yc)
+                lam1, lam2 = _principal_eigs(Kxx[shell], Kxy[shell], Kyy[shell])
+                d_euc = (lam1[:, None] - kx_db[None, :]) ** 2 + (lam2[:, None] - ky_db[None, :]) ** 2
+                i_euc = np.argmin(d_euc, axis=1)
+                sig_euc = 0.5 * (np.abs(lam1 - kx_db[i_euc]) / lam1 + np.abs(lam2 - ky_db[i_euc]) / lam2)
+                d_log_raw = np.log(lam1[:, None] / kx_p[None, :]) ** 2 + np.log(lam2[:, None] / ky_p[None, :]) ** 2
+                d_log = np.where(np.isfinite(d_log_raw), d_log_raw, np.inf)
+                i_log = np.argmin(d_log, axis=1)
+                sig_log = 0.5 * (np.abs(lam1 - kx_db[i_log]) / lam1 + np.abs(lam2 - ky_db[i_log]) / lam2)
+                return {
+                    "type": family_name,
+                    "eta": float(eta),
+                    "target_core_ratio": float(eta),
+                    "continuum_core_ratio": m["core_grad_ratio"],
+                    "continuum_ext_rms_Pa": m["ext_p_rms"],
+                    "lam1_max": float(np.max(lam1)),
+                    "lam1_p95": float(np.percentile(lam1, 95)),
+                    "avg_sigma_euclid_pct": float(100.0 * np.mean(sig_euc)),
+                    "avg_sigma_log_pct": float(100.0 * np.mean(sig_log)),
+                    "max_sigma_log_pct": float(100.0 * np.max(sig_log)),
+                    "n_exceed_50x1_slit_ref": int(np.sum(lam1 > k_db_slit_norm)),
+                }
 
-            Kxx, Kxy, Kyy = K_fn(Xc, Yc)
-            lam1, lam2 = _principal_eigs(Kxx[shell], Kxy[shell], Kyy[shell])
-            # Match against DB via Euclidean and log/SPD error
-            d_euc = (lam1[:, None] - kx_db[None, :]) ** 2 + (lam2[:, None] - ky_db[None, :]) ** 2
-            i_euc = np.argmin(d_euc, axis=1)
-            sig_euc = 0.5 * (np.abs(lam1 - kx_db[i_euc]) / lam1 + np.abs(lam2 - ky_db[i_euc]) / lam2)
-
-            kx_p = np.where(kx_db > 0, kx_db, np.nan)
-            ky_p = np.where(ky_db > 0, ky_db, np.nan)
-            d_log = np.where(
-                np.isfinite(np.log(lam1[:, None] / kx_p[None, :]) ** 2 + np.log(lam2[:, None] / ky_p[None, :]) ** 2),
-                np.log(lam1[:, None] / kx_p[None, :]) ** 2 + np.log(lam2[:, None] / ky_p[None, :]) ** 2,
-                np.inf,
-            )
-            i_log = np.argmin(d_log, axis=1)
-            sig_log = 0.5 * (np.abs(lam1 - kx_db[i_log]) / lam1 + np.abs(lam2 - ky_db[i_log]) / lam2)
-
-            sweep_8_2[dev].append({
-                "type": "regularized_linear",
-                "eta": float(eta),
-                "target_core_ratio": float(eta),
-                "continuum_core_ratio": m["core_grad_ratio"],
-                "continuum_ext_rms_Pa": m["ext_p_rms"],
-                "lam1_max": float(np.max(lam1)),
-                "lam1_p95": float(np.percentile(lam1, 95)),
-                "avg_sigma_euclid_pct": float(100.0 * np.mean(sig_euc)),
-                "avg_sigma_log_pct": float(100.0 * np.mean(sig_log)),
-                "max_sigma_log_pct": float(100.0 * np.max(sig_log)),
-                "n_exceed_slit": int(np.sum(lam1 > k_db_slit_norm)),
-            })
-
-        # Add exponential cloak at same alpha = -1 (G_core = e^-1) and alpha = -2 (G_core = e^-2 = 0.135)
-        for alpha in (-1.0, -2.0):
-            r1_fn, r2_fn, dr1_fn, dr2_fn = get_device_boundaries(dev)
-            def K_exp_fn(X, Y, a=alpha, r1=r1_fn, r2=r2_fn, dr1=dr1_fn, dr2=dr2_fn):
+            def K_exp_fn(X, Y, a=alpha_eq, r1=r1_fn, r2=r2_fn, dr1=dr1_fn, dr2=dr2_fn):
                 R = np.hypot(X, Y); TH = np.arctan2(Y, X)
                 sh = (R > r1(TH)) & (R < r2(TH))
                 Kxx = np.ones_like(X); Kxy = np.zeros_like(X); Kyy = np.ones_like(X)
                 if np.any(sh):
                     Kxx[sh], Kxy[sh], Kyy[sh] = _exp_radial_tensor_shell(R[sh], TH[sh], r1, r2, dr1, dr2, a)
                 return Kxx, Kxy, Kyy
-            c_res = solve_darcy_fem(K_exp_fn, N=200, direction="LR")
-            m = compute_continuum_metrics(c_res, dev)
-            Kxx, Kxy, Kyy = K_exp_fn(Xc, Yc)
-            lam1, lam2 = _principal_eigs(Kxx[shell], Kxy[shell], Kyy[shell])
-            d_euc = (lam1[:, None] - kx_db[None, :]) ** 2 + (lam2[:, None] - ky_db[None, :]) ** 2
-            i_euc = np.argmin(d_euc, axis=1)
-            sig_euc = 0.5 * (np.abs(lam1 - kx_db[i_euc]) / lam1 + np.abs(lam2 - ky_db[i_euc]) / lam2)
-            kx_p = np.where(kx_db > 0, kx_db, np.nan)
-            ky_p = np.where(ky_db > 0, ky_db, np.nan)
-            d_log = np.where(
-                np.isfinite(np.log(lam1[:, None] / kx_p[None, :]) ** 2 + np.log(lam2[:, None] / ky_p[None, :]) ** 2),
-                np.log(lam1[:, None] / kx_p[None, :]) ** 2 + np.log(lam2[:, None] / ky_p[None, :]) ** 2,
-                np.inf,
-            )
-            i_log = np.argmin(d_log, axis=1)
-            sig_log = 0.5 * (np.abs(lam1 - kx_db[i_log]) / lam1 + np.abs(lam2 - ky_db[i_log]) / lam2)
-            sweep_8_2[dev].append({
-                "type": f"exponential_alpha_{alpha:g}",
-                "eta": float(np.exp(alpha)),
-                "target_core_ratio": float(np.exp(alpha)),
-                "continuum_core_ratio": m["core_grad_ratio"],
-                "continuum_ext_rms_Pa": m["ext_p_rms"],
-                "lam1_max": float(np.max(lam1)),
-                "lam1_p95": float(np.percentile(lam1, 95)),
-                "avg_sigma_euclid_pct": float(100.0 * np.mean(sig_euc)),
-                "avg_sigma_log_pct": float(100.0 * np.mean(sig_log)),
-                "max_sigma_log_pct": float(100.0 * np.max(sig_log)),
-                "n_exceed_slit": int(np.sum(lam1 > k_db_slit_norm)),
-            })
+
+            sweep_8_2[dev].append(_eval_family("regularized_linear", lambda X, Y, d=dev, e=eta: regularized_linear_cloak_field(X, Y, d, eta=e)))
+            sweep_8_2[dev].append(_eval_family("exponential", K_exp_fn))
+            sweep_8_2[dev].append(_eval_family("power_law", lambda X, Y, d=dev, e=eta: power_law_radial_field(X, Y, d, eta=e)))
 
     return {"audit_8_3": audit_8_3, "sweep_8_2": sweep_8_2}
 
