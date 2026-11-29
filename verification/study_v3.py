@@ -406,7 +406,14 @@ def harmonic4_circular_radial_field(X, Y, device_key, beta, base="power_law"):
 def harmonic4_circular_rotator_field(X, Y, beta, theta0=CIRC_ROT_ANGLE):
     """Lattice-symmetry-aware 4th-harmonic angular map for circular rotator:
         theta(r', th') = th' - theta0 * ln(R2/r')/ln(R2/R1) + beta * s(1 - s) * sin(4*th')
-    Vanishes identically on r'=R1 and r'=R2 (exact +theta0 rotation, zero scattering, det=1).
+    where s = ln(r'/R1)/D, D = ln(R2/R1). Vanishes identically on r'=R1 and r'=R2
+    (exact +theta0 rotation, zero scattering, normalized tensor det(K*/k0) = 1).
+
+    Radial derivative:
+        r' * d(theta)/d(r') = theta0/D + beta * (1 - 2s)/D * sin(4*th')
+    Angular derivative:
+        d(theta)/d(th')     = 1 + 4*beta * s*(1 - s) * cos(4*th')
+    Satisfies exact curl-free compatibility d(c)/d(th') == r' * d(D1)/d(r').
     """
     X = np.asarray(X, dtype=float); Y = np.asarray(Y, dtype=float)
     R = np.hypot(X, Y); TH = np.arctan2(Y, X)
@@ -416,7 +423,7 @@ def harmonic4_circular_rotator_field(X, Y, beta, theta0=CIRC_ROT_ANGLE):
         rs, ths = R[shell], TH[shell]
         D = np.log(CIRC_R2 / CIRC_R1)
         s = np.log(rs / CIRC_R1) / D
-        c = theta0 / D - beta * ((1.0 - 2.0 * s) / D) * np.sin(4.0 * ths)
+        c = theta0 / D + beta * ((1.0 - 2.0 * s) / D) * np.sin(4.0 * ths)
         D1 = 1.0 + 4.0 * beta * s * (1.0 - s) * np.cos(4.0 * ths)
         if np.any(D1 <= 0.05):
             raise ValueError(f"Non-positive angular Jacobian D1 min={D1.min():.3f} for beta={beta}")
@@ -651,6 +658,7 @@ def run_v3_5_harmonic4_codesign(db_v3, bg_em_res, M_cell=20):
         m_em["beta_tested"] = b_test
         m_em["beta_darcy_best"] = b_star
         m_em["avg_unit_d_spd"] = des_h["avg_spd"]
+        m_em["rel_res"] = res["rel_res"]
         m_em["clearance"] = check_device_min_clearance_um(des_h)
         out["em_1000x1000_check"][dev] = m_em
         print(f"    [V3.5 1000x1000 EM] {dev:10s} beta={b_test:+.3f}: E_worst={m_em['E_worst']:.4f}, "

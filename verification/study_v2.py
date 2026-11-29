@@ -570,9 +570,9 @@ def solve_stokes_mac_two_basis(dx, sdf_p, sdf_u, sdf_v, mu=MU_WATER, dP=DP_APPLI
 
     res_x = float(np.linalg.norm(A @ sol_x - rhs_x) / np.linalg.norm(rhs_x))
     res_y = float(np.linalg.norm(A @ sol_y - rhs_y) / np.linalg.norm(rhs_y))
-    if max(res_x, res_y) > 1e-8:
+    if not (np.isfinite(res_x) and np.isfinite(res_y)) or max(res_x, res_y) > 1e-8:
         raise RuntimeError(
-            f"Two-basis EM Stokes solve exceeded residual gate (res_x={res_x:.2e}, res_y={res_y:.2e} > 1e-8)."
+            f"Two-basis EM Stokes solve failed residual gate (res_x={res_x:.2e}, res_y={res_y:.2e}, required finite and <= 1e-8)."
         )
 
     M = N // N_UNITS

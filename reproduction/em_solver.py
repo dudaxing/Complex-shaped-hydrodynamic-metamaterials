@@ -335,9 +335,9 @@ def solve_stokes_mac(dx, sdf_p, sdf_u, sdf_v, direction="LR", mu=MU_WATER, dP=DP
     t_sol = time.time() - t1
 
     rel_res = float(np.linalg.norm(A @ sol - rhs) / np.linalg.norm(rhs))
-    if rel_res > 1e-8:
+    if not np.isfinite(rel_res) or rel_res > 1e-8:
         raise RuntimeError(
-            f"EM Stokes linear solve exceeded residual gate (rel_res={rel_res:.2e} > 1e-8); "
+            f"EM Stokes linear solve failed residual gate (rel_res={rel_res:.2e}, required finite and <= 1e-8); "
             "aborting metric publication and check solver backend/conditioning."
         )
 

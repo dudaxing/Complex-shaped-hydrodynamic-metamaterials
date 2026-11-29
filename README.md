@@ -39,15 +39,18 @@ Complete, self-contained Python numerical reproduction of all simulations, micro
     ├── study_macro.py       # 8.9 6-metric Fig.4 & Brinkman, 8.6+8.8 EM upgrade, 8.10 360° omnidirectional
     ├── study_v2.py          # V2 audit: P0-2 mtype=11 check, 4-way ablation, xi_max(psi), 2-basis 1000×1000 EM
     ├── study_v3.py          # V3 realizability expansion: extended rectangle DB, 1000/1250 EM, tau-Pareto, 4-theta'
+    ├── study_v4.py          # V4 discretization-aware co-design: FD Jacobian tests, (A,B,C) interface maps, h_min, active comp
     ├── plot_verification.py # Publication figures Fig. V1 – Fig. V6 (V1 baseline)
     ├── plot_v2.py           # Publication figures Fig. V7 – Fig. V9 (V2 high-fidelity)
     ├── plot_v3.py           # Publication figures Fig. V10 – Fig. V12 (V3 extended DB & co-design)
+    ├── plot_v4.py           # Publication figures Fig. V13 – Fig. V15 (V4 boundary-aware & active compensation)
     ├── run_verification.py  # End-to-end V1 verification driver
     ├── run_v2.py            # End-to-end V2 verification driver
     ├── run_v3.py            # End-to-end V3 extended-DB & co-design driver
-    ├── REPORT.md            # Detailed quantitative report (V1, V2 & V3)
-    ├── data/                # V1/V2/V3 periodic Stokes DBs & verification JSON archives
-    └── figures/             # figV1–figV12 PNGs
+    ├── run_v4.py            # End-to-end V4 discretization-aware M20/M25 EM driver
+    ├── REPORT.md            # Detailed quantitative report (V1, V2, V3 & V4)
+    ├── data/                # V1/V2/V3/V4 periodic Stokes DBs & verification JSON archives
+    └── figures/             # figV1–figV15 PNGs
 ```
 
 ## Quick Start

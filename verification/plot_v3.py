@@ -189,7 +189,7 @@ def plot_figV12_tau_and_harmonic4(res_tau, res_h4, out_path):
         ax.plot(taus, [r["E_worst"] for r in r3], color=col, marker=mk, lw=2.1, label=f"{lbl}: $E_{{\\mathrm{{worst}}}}$")
         ax.plot(taus, [r["J_core_spectral"] for r in r3], color=col, ls="--", marker=mk, ms=4, lw=1.6,
                 label=f"{lbl}: $\\|\\mathbf{{C}}-\\mathbf{{C}}^*\\|_2$")
-    ax.set_xlabel("Rotator Interpolation $\\tau$ (0 = Linear, 1 = Logarithmic)")
+    ax.set_xlabel("Inverse-Map Blend $\\tau$ (0 = Linear Model C, 1 = Logarithmic)")
     ax.set_ylabel("Error Magnitude")
     ax.set_title("(b) V3.4 Rotator Continuous $\\tau$-Sweep (V3 Ext DB)")
     ax.legend(fontsize=7.4, frameon=True)
