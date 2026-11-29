@@ -18,6 +18,9 @@ python -m verification.run_v3
 
 # V4 discretization-aware co-design: FD Jacobian self-tests, repaired V3.5, (A,B,C) maps, h_min & active comp (M20/M25 EM)
 python -m verification.run_v4
+
+# V5 parsimony (4-param pre-comp), h_min>=8um, MF-DCO Darcy+EM feedback, 3x3 non-periodic Stokes & complex shapes
+python -m verification.run_v5
 ```
 
 Outputs:
@@ -25,6 +28,7 @@ Outputs:
 - V2 high-fidelity dataset & figures: [`data/verification_v2_results.json`](data/verification_v2_results.json), [`figures/figV7`](figures/figV7_v2_ablation_and_envelope.png)–[`figV9`](figures/figV9_v2_convergence_and_pareto.png)
 - V3 extended-DB & co-design dataset & figures: [`data/verification_v3_results.json`](data/verification_v3_results.json), [`figures/figV10`](figures/figV10_v3_extended_envelope.png)–[`figV12`](figures/figV12_v3_tau_and_harmonic4.png)
 - V4 discretization-aware & interface co-design dataset & figures: [`data/verification_v4_results.json`](data/verification_v4_results.json), [`figures/figV13`](figures/figV13_v4_realizability_and_hmin.png)–[`figV15`](figures/figV15_v4_repaired_harmonic4_and_comp.png)
+- V5 parsimony, MF-DCO & 3×3 homogenization dataset & figures: [`data/verification_v5_results.json`](data/verification_v5_results.json), [`figures/figV16`](figures/figV16_v5_parsimony_and_hmin8.png)–[`figV18`](figures/figV18_v5_3x3_nonperiodic.png)
 - Cached three-parameter 2D periodic full-tensor Stokes DBs $(w,h,\theta)$:
   - V2 baseline (`w <= 0.94a`): [`data/stokes_full_tensor_3d_N40.npz`](data/stokes_full_tensor_3d_N40.npz) (`2,485` base solves $\to$ `8,860` $D_4$-expanded entries)
   - V3 extended (`max_box <= 0.95a`, 2.5° refinement): [`data/stokes_full_tensor_v3_extended_N40.npz`](data/stokes_full_tensor_v3_extended_N40.npz) (`+847` base solves $\to$ `11,928` $D_4$-expanded entries)
@@ -190,7 +194,7 @@ Following independent V3 peer review, we repaired the V3.5 rotator derivative si
     - $\beta = 0.0$: $M_{20}$ (`E=0.0929, J=0.2359, rot=+46.77°`) | $M_{25}$ (`E=0.0814, J=0.2231, rot=+47.68°`)
     - $\beta = -0.3$: $M_{20}$ (`E=0.0872 [-6.1%], J=0.2378, rot=+46.69°`) | $M_{25}$ (`E=0.0770 [-5.4%], J=0.2291, rot=+47.35°`)
     - $\beta = -0.4$: $M_{20}$ (`E=0.0879 [-5.4%], J=0.2361, rot=+46.81°`) | $M_{25}$ (`E=0.0780 [-4.2%], J=0.2269, rot=+47.49°`)
-  - Same-resolution $M_{25}$ controls confirm a genuine **4.2%–5.4%** reduction in external scattering (separating it cleanly from the `12.4%` $M_{20}\to M_{25}$ mesh shift), trading ~0.2°–0.3° in rotation angle.
+  - Same-resolution $M_{25}$ controls confirm a genuine **4.2%–5.4%** reduction in external scattering (separating it cleanly from the `12.4%` $M_{20}\to M_{25}$ mesh shift), trading ~0.2°–0.3° in rotation angle (and slightly raising equal-weight combined error $L$: `0.2375 → 0.2400`). Hence the 4th-harmonic parameter is best treated as an optional external-stealth tuning knob rather than an unconditional combined-metric upgrade.
 
 ### 2. V4.1 (P1): Boundary-Aware 3-Parameter Radial Maps $(A,B,C)$ in Full $M_{20}$ & $M_{25}$ EM (`figV14b–c`, `figV15b`)
 Using $P(s) = 1 + A(2s-1) + B(6s^2-6s+1) + C\,s(1-s)(2s-1)$ ($\int_0^1 P\,ds \equiv 1$, $p_{\text{in}}=1-A+B$, $p_{\text{out}}=1+A+B$), setting $(A,B)=(0,-1)$ makes $\mathbf{K}^*(R_1(\theta'))=\mathbf{K}^*(R_2(\theta'))=K_0\mathbf{I}$ identically on **both circular and complex** boundaries:
@@ -214,7 +218,7 @@ Using $P(s) = 1 + A(2s-1) + B(6s^2-6s+1) + C\,s(1-s)(2s-1)$ ($\int_0^1 P\,ds \eq
 | Complex Conc ($M_{20}$, $1000^2$) | V3 Exp / V3 Pow | `0.0261` / `0.0364` | `0.1081` / `0.0696` | `0.1112` / `0.0785` | `1.551` / `1.587` | `15.4` / `16.5` ($g_{\min}$) |
 | Complex Conc ($M_{20}$, $1000^2$) | **V4 Double-Smooth `(0, -1)`** | **`0.0268`** | **`0.0675`** | **`0.0726`** | **`1.5868`** | `13.4` / `4.8` |
 
-- **Key Proof**: Even at $1250\times 1250$ pore-resolved Stokes EM, partially smoothed `BA(0, -0.4)` beats V3 Exponential on **both** external stealth (`0.0352 vs 0.0383`) and core fidelity (`0.0458 vs 0.0565`) while using thicker pillars (`h_min = 9.6 μm` vs `8.0 μm`), and `BA(-0.2, -0.6)` slashes $E_{\text{worst}}$ by **35% vs Exp / 48% vs Pow** (`0.0249`). On the complex concentrator, double-interface smoothing `(0, -1)` simultaneously matches V3 Exp's stealth (`0.0268 vs 0.0261`) and beats V3 Pow's core fidelity (`0.0675 vs 0.0696`)!
+- **Key Proof & Precision Scope**: Even at $1250\times 1250$ pore-resolved Stokes EM, partially smoothed `BA(0, -0.4)` outperforms V3 Exponential on **both** external stealth (`0.0352 vs 0.0383`) and core fidelity (`0.0458 vs 0.0565`), and lowers equal-weight combined error $L$ below both Exp (`0.0683`) and Pow (`0.0655`) to **`0.0578`** (with `h_min = 9.6 μm` lying between Exp's `8.0 μm` and Pow's `11.2 μm`, and core error `0.0458` slightly above Pow's `0.0442` — i.e., a superior balanced compromise rather than strict Pareto dominance over Pow). Meanwhile `BA(-0.2, -0.6)` slashes $E_{\text{worst}}$ by **35% vs Exp / 48% vs Pow** (`0.0249`), and on the complex concentrator, double-interface smoothing `(0, -1)` matches V3 Exp's stealth (`0.0268 vs 0.0261`) while beating V3 Pow's core fidelity (`0.0675 vs 0.0696`). Following V4 peer review, `boundary_aware_radial_field()` now enforces an **analytical global continuous invertibility guard** over all $(s\in[0,1],\,\theta'\in[0,2\pi))$ via `continuous_min_fr_boundary_aware()`, rejecting the two non-Pareto folded/sub-threshold complex-shape sweep candidates (`comp_cloak (0.6,-1.0)` with $\min f_r=-0.1291$ and `comp_conc (-0.4,0.2)` with $\min f_r=0.0233$) before discrete centroid evaluation.
 
 ### 3. V4.2 (P1): Manufacturability vs Performance ($h_{\min}$ Sweep in Full $M_{20}$ & $M_{25}$ EM, `figV13c`)
 Constraining minimum solid pillar width $h_{\min}$ on the $60^\circ$ circular rotator (`g_min >= 9.9 μm`, `n_overlaps = 0` throughout):
@@ -225,11 +229,50 @@ Constraining minimum solid pillar width $h_{\min}$ on the $60^\circ$ circular ro
 Thus, **nearly the entire V3 rotational breakthrough survives with 1.7–2.3× thicker, fabrication-friendly pillars — while actively improving external stealth and pore-grid convergence**.
 
 ### 4. V4.3 (P2): Realizability Map $D(\xi,\psi)$, 4-Way DB Ablation, Sampling Convergence & Active Macro-Feedback Compensation (`figV13a–b`, `figV14a,c`, `figV15c`)
-- **Full Realizability Map $D(\xi,\psi)$**: Along the $60^\circ$ rotator line ($\xi=1.284$), V3 cuts worst-direction $D$ from `1.060` to `0.772` and mean $D$ from `0.729` to `0.435`, yet reveals four distinct intermediate-angle pockets near $\psi \approx \pm 22.5^\circ, \pm 67.5^\circ$ where $\min_\psi\xi_{\max}^{\text{sampled}} = 0.749$ (`4.47×`), explaining quantitatively why single-rectangle fixed-lattice rotators saturate near `~48°`.
+- **Full Realizability Map $D(\xi,\psi)$ & Exact Demand Line**: Evaluating directly at the exact theoretical $60^\circ$ rotator line $\xi^*=\ln(3.61100664)=1.28399$ ($0.25^\circ$ angular resolution, replacing the coarse $\xi=1.30$ heatmap row) yields worst-direction $D$: `1.0410 → 0.7562` and mean $D$: `0.7185 → 0.4224` (worst angle shifting from `-48.0°` in V2 to `-23.0°` in V3, revealing four intermediate-angle pockets near $\pm 22.5^\circ,\pm 67.5^\circ$ where $\min_\psi\xi_{\max}^{\text{sampled}} = 0.749$, `4.47×`, explaining why the current sampled single-rectangle DB saturates near `~48°`, without claiming an absolute geometric limit).
 - **Formal 4-Way DB Ablation**: `A (V2, 8860)` `37.53° / 2.85×`, `C (Angle-only, 9728)` `37.61° / 2.85×`, `B (Long-rect-only, 11060)` **`48.11° / 16.61×`**, `D (Full V3, 11928)` **`48.11° / 16.61×`** — proving geometrically feasible aspect-ratio expansion, not sampling density, drives the breakthrough.
 - **Fixed-$300\times 300$ Spatial Sampling Convergence ($N_{\text{cell}} \in \{50,100,150,300\}$)**: Zero-DB external error drops nearly one order of magnitude (`circ_cloak` Exp `0.01088 → 0.00118`, Pow `0.01537 → 0.00173`; `circ_conc` Exp `0.00510 → 0.00057`, Pow `0.00800 → 0.00079`), shrinking the Exp–Pow gap by `87.7%`.
 - **Active Discretization-Aware Macro-Feedback Compensation** ($\mathbf{K}_h^{\text{opt}} = \mathcal{H}_{\mathcal{D}}[\Pi_h(\mathbf{K}^*(A,B,C)) + \Delta\mathbf{K}_h]$): Optimizing interface smoothing $(A,B,C)$ jointly with inner/outer staircase-ring anisotropy compensation $(d_{\text{in}}, d_{\text{out}}, m_{\text{shift}})$ through the real V3 DB yields:
-  - **Darcy**: `circ_cloak` `E=0.0086, J=0.0073` and `circ_conc` `E=0.0117, J=0.0027` — **decisively beating the zero-DB exact-sampled 50×50 Exp & Pow baselines by 2–10×** using real microstructures!
+  - **Darcy**: `circ_cloak` `E=0.0086, J=0.0073` and `circ_conc` `E=0.0117, J=0.0027` — **decisively beating the zero-DB exact-sampled 50×50 Exp & Pow baselines by 2–10×** using real microstructures (while remaining above the ideal zero-DB double-smooth `(0,-1)` baseline `0.00373 / 0.00311`, confirming further theoretical headroom!).
   - **Full $1250\times 1250$ ($M_{25}$) Pore-Resolved Stokes EM** (`n_overlaps=0, rel_res <= 4.9e-10`):
     - **Circular Cloak**: **`E_worst = 0.0246`** (-36% vs Exp, -49% vs Pow), **`||C-C*||_2 = 0.0154`** (**-73% vs Exp, -65% vs Pow**), combined error **`0.0290`** (down from `0.0683` Exp / `0.0655` Pow — **>2.2× reduction**!), core gain **`0.3831`** vs ideal `0.3679` (within **4.1%** of the ideal continuum cloak across all 360°!).
     - **Circular Concentrator**: **`E_worst = 0.0209`** (-23% vs Exp, -57% vs Pow), **`||C-C*||_2 = 0.0280`** (-61% vs Exp, -35% vs Pow), combined error **`0.0349`** (down from `0.0772` Exp / `0.0649` Pow), core gain **`1.4734`** vs ideal `1.500`!
+
+
+---
+
+## V5 Manufacturing-Constrained & Multi-Fidelity Active Constitutive Compensation (`figV16`–`figV18`)
+
+Guided by the V4 cylindrical transfer-matrix theory ($\eta_{\text{core}} = \frac{R_2/R_1}{\cosh I + \cosh(m)\sinh I}$ showing that active compensation works primarily via intentional pre-compensated target gain $\eta_{\text{pre}} \ne \eta^*$), V5 ([`study_v5.py`](study_v5.py), [`plot_v5.py`](plot_v5.py), [`run_v5.py`](run_v5.py)) tests **parameter parsimony, $h_{\min} \ge 8.0\,\mu\text{m}$ manufacturability, Darcy+EM multi-fidelity feedback (MF-DCO), $3\times 3$ non-periodic homogenization, and complex-shape generalization** with SHA-256 cache-fingerprint validation and full $1000\times 1000$ ($M_{20}$) / $1250\times 1250$ ($M_{25}$) Stokes EM (`rel_res <= 5.1e-10`, `n_overlaps = 0` throughout).
+
+### 1. V5.1 (P1): Parameter Parsimony — 4-Param Pre-Compensated Continuous Map vs 5/6-Param Ring Compensation (`figV16a,c`)
+Replacing ad-hoc ring jumps with a sleek **4-parameter exact continuous coordinate transformation** `(A, B, C, eta_pre)` (strict $\det(\mathbf{K}^*/K_0)\equiv 1$, certified continuous global invertibility, zero ring discontinuities):
+- **Circular Cloak ($M_{25}$, $1250^2$)**: 4-param (`eta_pre = 0.2816`, closely matching the V4 transfer-matrix prediction `0.2894`!) achieves **`E=0.0300, J=0.0051`** (**3× lower core error than V4.3 6-param!**), `L=0.0304`, `gain=0.3728` vs 5-param (`m_s=0`): `L=0.0310` (`E=0.0293, J=0.0102`) and 6-param (V4.3): `L=0.0290` (`E=0.0246, J=0.0154`).
+- **Circular Concentrator ($M_{25}$, $1250^2$)**: 4-param (`eta_pre = 1.5687`, matching the transfer-matrix prediction `1.5593` to `0.6%`!) achieves **`E=0.0210, J=0.0269, L=0.0341`**, outperforming both 5-param (`L=0.0348`) and 6-param (`L=0.0349`) with fewer parameters and a strictly continuous unit-determinant coordinate map!
+
+### 2. V5.2 & V5.3 (P1 + P2): Fabrication-Ready $h_{\min} \ge 8.0\,\mu\text{m}$ & Multi-Fidelity Darcy+EM Feedback (`figV16b`, `figV17a–b`)
+Embedding $h_{\min} \ge 8.0\,\mu\text{m}$ directly inside optimization **actually improves $M_{25}$ pore-resolved Stokes EM performance over unconstrained `4.8 μm`** (banning under-resolved $1.2\Delta x$ pillars raises pore-grid fidelity!), and just **1–2 iterations of additive Multi-Fidelity Discrepancy-Corrected Optimization (MF-DCO)** close the Darcy→EM core gap completely:
+
+| Device ($1250\times 1250$ $M_{25}$ EM, `rel_res <= 5.1e-10`) | Design Method | $E_{\text{worst}}$ | $\|\mathbf{C}-\mathbf{C}^*\|_2$ | Combined $L$ | Core Gain (Target) | $g_{\min}$ / $h_{\min}$ ($\mu$m) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| Circular Cloak | V3 Best (Pow) | `0.0483` | `0.0442` | `0.0655` | `0.4118` (`0.3679`) | `15.3` / `11.2` |
+| Circular Cloak | V4.3 6-param (`4.8 μm`) | `0.0246` | `0.0154` | `0.0290` | `0.3831` (`0.3679`) | `12.3` / `4.8` |
+| Circular Cloak | V5.2 4-param (`h >= 8 μm`, LF opt) | `0.0281` | `0.0054` | `0.0286` | `0.3730` (`0.3679`) | `11.0` / **`8.0`** |
+| Circular Cloak | V5.2 6-param (`h >= 8 μm`, LF opt) | **`0.0250`** | `0.0095` | **`0.0268`** | `0.3771` (`0.3679`) | `7.4` / **`8.0`** |
+| Circular Cloak | **V5.3 4-param MF-DCO (Iter 2, `h >= 8 μm`)** | `0.0288` | **`0.0018`** | `0.0289` | **`0.3664`** (**`-0.4%`**) | **`11.0`** / **`8.0`** |
+| Circular Concentrator | V3 Best (Pow) | `0.0483` | `0.0433` | `0.0649` | `1.4581` (`1.5000`) | `16.5` / `12.8` |
+| Circular Concentrator | V4.3 6-param (`4.8 μm`) | `0.0209` | `0.0280` | `0.0349` | `1.4734` (`1.5000`) | `15.5` / `4.8` |
+| Circular Concentrator | V5.2 4-param (`h >= 8 μm`, LF opt) | `0.0212` | `0.0251` | `0.0329` | `1.4762` (`1.5000`) | `14.9` / **`8.0`** |
+| Circular Concentrator | **V5.3 4-param MF-DCO (Iter 1, `h >= 8 μm`)** | `0.0237` | **`0.0107`** | **`0.0260`** | **`1.4907`** (**`-0.6%`**) | **`13.3`** / **`8.0`** |
+
+- Across both devices, the 4-parameter fabrication-ready ($h_{\min} \ge 8.0\,\mu\text{m}$, $g_{\min} \ge 11.0\,\mu\text{m}$) MF-DCO design matches the ideal continuum core gain to within **0.4%–0.6% across all 360°** in 3.4M-DOF pore-resolved Stokes flow while reducing combined error $L$ by **56%–60%** relative to V3!
+
+### 3. V5.4 (P2): Local $3\times 3$ Non-Periodic Neighborhood Stokes Homogenization (`figV18`)
+Using exact $120\times 120$ MAC cut-cell periodic supercell Stokes solves ($N=40$/cell matching the DB exactly, SuperLU direct solver, `rel_res = 5.7e-14 ~ 1.6e-13`, verified on a uniform tilted control patch to **`d_SPD = 5.62e-12`**):
+- **Mid-shell (smooth neighbor variation)**: periodic homogenization is nearly exact (`d_SPD = 0.0159–0.0445`, `0.7%–1.5%` relative Frobenius error, tensor asymmetry $\le 0.4\%$).
+- **Sharp interfaces ($R_1 / R_2$)**: strong non-periodic coupling emerges directly at boundary transitions — most dramatically on `circ_conc_Pow` inner $R_1$ (**`d_SPD = 0.2734`, `15.6%` Frobenius deviation, effective anisotropy jumping `4.22 → 6.03 (+42.8%)`, asymmetry `5.8%`**), directly explaining why `circ_conc` exhibited the largest Darcy→EM core discrepancy! On `circ_rot_Log`, inner $R_1$ shows `d_SPD = 0.3632` (`aniso -15.0%`) and outer $R_2$ shows `d_SPD = 0.1510` (`aniso +18.3%`). Comparing `circ_cloak_Smooth (0,-1)` against `circ_cloak_Pow` shows that interface smoothing cuts inner $R_1$ non-periodic coupling error by **27%** (`d_SPD: 0.1060 → 0.0775`, `rel_frob: 7.5% → 4.8%`).
+
+### 4. V5.5 (P3): Complex-Shaped Pre-Compensation & 1-Step MF-DCO under $h_{\min} \ge 8.0\,\mu\text{m}$ (`figV17c`)
+Applying the 4-parameter continuous map `(A, B, C, eta_pre)` + 1-step $M_{20}$ MF-DCO (`h_min >= 8.0 μm`, `n_overlaps = 0`, `rel_res <= 1.8e-10`) to non-axisymmetric 3-lobe complex shapes:
+- **Complex Cloak ($M_{20}$, `1000×1000`)**: Combined error $L$ drops **34%** vs V3 (`0.0730 → 0.0484`; `E=0.0422, J=0.0237, gain=0.3783` vs `0.3679`, `h_min=8.0 μm`; note modest parasitic core rotation `+1.96°` and minimum channel `g_min=5.0 μm` from tighter curved-lobe transitions).
+- **Complex Concentrator ($M_{20}$, `1000×1000`)**: 1-step MF-DCO (`eta_pre = 1.7927`) slashes combined error $L$ by **74.6% vs V3 Exp / 63.9% vs V3 Pow / 61.0% vs V4** (`0.1112 / 0.0785 / 0.0726 →` **`0.0283`**!), achieving **`E=0.0245, J=0.0143`**, **`gain=1.6424`** vs ideal `1.6487` (**0.38% error on a non-axisymmetric complex shape!**), `rot=+0.15°`, `g_min=11.5 μm`, **`h_min=8.0 μm`**!

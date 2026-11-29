@@ -18,6 +18,7 @@ from .study_v3 import build_or_load_v3_extended_db
 from .study_v4 import (
     K0_PHYSICAL_REF_DIMLESS,
     K0_DB_REF_N40_DIMLESS,
+    compute_cache_fingerprint,
     verify_all_coordinate_maps_fd,
     run_v4_0_repaired_harmonic4_rotator,
     run_v4_1_boundary_aware_radial,
@@ -53,10 +54,21 @@ def main():
     with open(v3_json_path, "r", encoding="utf-8") as f:
         v3_res = json.load(f)
 
+    fp = compute_cache_fingerprint([
+        os.path.join(base, "study_v4.py"),
+        os.path.join(base, "study_v3.py"),
+        os.path.join(base, "study_v2.py"),
+        v3_db_path,
+    ])
     v4_results = {}
     if os.path.exists(v4_json_path):
         with open(v4_json_path, "r", encoding="utf-8") as f:
-            v4_results = json.load(f)
+            cached = json.load(f)
+        if cached.get("cache_fingerprint") == fp:
+            v4_results = cached
+        else:
+            print(f"  [Cache] Fingerprint mismatch (cached={cached.get('cache_fingerprint')} vs current={fp}); recomputing fresh.", flush=True)
+    v4_results["cache_fingerprint"] = fp
 
     def save_ckpt():
         with open(v4_json_path, "w", encoding="utf-8") as f:

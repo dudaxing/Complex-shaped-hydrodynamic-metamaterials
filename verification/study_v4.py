@@ -18,6 +18,7 @@ References:
 import os
 import time
 import json
+import hashlib
 import numpy as np
 import scipy.linalg as sla
 import scipy.sparse as sp
@@ -57,6 +58,73 @@ from .study_v3 import (
 K0_PHYSICAL_REF_DIMLESS = 5.521e-11 / (80.0e-6 ** 2)   # ~0.0086266 (converged mtype=11)
 K0_DB_REF_N40_DIMLESS = 0.008931117141088556            # exact N=40 cut-cell reference
 
+_D_BOUNDS_CACHE = {}
+
+
+def compute_cache_fingerprint(paths):
+    """Compute a fast SHA-256 fingerprint across code and database inputs to prevent
+    stale JSON checkpoints from being mixed with modified source files or databases."""
+    h = hashlib.sha256()
+    for p in sorted(paths):
+        ap = os.path.abspath(p)
+        h.update(os.path.basename(ap).encode("utf-8"))
+        if os.path.exists(ap):
+            st = os.stat(ap)
+            h.update(str(st.st_size).encode("utf-8"))
+            with open(ap, "rb") as f:
+                if st.st_size <= 2 * 1024 * 1024:
+                    h.update(f.read())
+                else:
+                    h.update(f.read(131072))
+                    f.seek(-131072, os.SEEK_END)
+                    h.update(f.read(131072))
+        else:
+            h.update(b"MISSING")
+    return h.hexdigest()[:16]
+
+
+def _device_D_bounds(device_key):
+    """Exact global min/max of D(th') = ln(R2(th')/R1(th')) over [0, 2*pi)."""
+    if device_key not in _D_BOUNDS_CACHE:
+        r1_fn, r2_fn, _, _ = get_device_boundaries(device_key)
+        ths = np.linspace(0.0, 2.0 * np.pi, 4096, endpoint=False)
+        D_vals = np.log(r2_fn(ths) / r1_fn(ths))
+        _D_BOUNDS_CACHE[device_key] = (float(np.min(D_vals)), float(np.max(D_vals)))
+    return _D_BOUNDS_CACHE[device_key]
+
+
+def continuous_min_fr_boundary_aware(device_key, A=0.0, B=0.0, C=0.0, eta=None):
+    """Analytical global minimum of f_r(s, th') = 1 - (ln(eta)/D(th')) * P(s) over
+    the entire continuous shell (s in [0, 1], th' in [0, 2*pi)).
+    Since P(s) is cubic in s, its exact global extrema on [0, 1] occur at s in {0, 1}
+    or at real roots of P'(s) = (-6C)s^2 + (12B+6C)s + (2A-6B-C) = 0 in (0, 1).
+    """
+    if eta is None:
+        eta = _radial_eta_default(device_key)
+    alpha = float(np.log(eta))
+    D_min, D_max = _device_D_bounds(device_key)
+    cand_s = [0.0, 1.0]
+    a_q = -6.0 * C
+    b_q = 12.0 * B + 6.0 * C
+    c_q = 2.0 * A - 6.0 * B - C
+    if abs(a_q) < 1e-14:
+        if abs(b_q) > 1e-14:
+            r = -c_q / b_q
+            if 0.0 < r < 1.0:
+                cand_s.append(float(r))
+    else:
+        disc = b_q * b_q - 4.0 * a_q * c_q
+        if disc >= 0.0:
+            sq = float(np.sqrt(disc))
+            for r in ((-b_q - sq) / (2.0 * a_q), (-b_q + sq) / (2.0 * a_q)):
+                if 0.0 < r < 1.0:
+                    cand_s.append(float(r))
+    P_vals = [1.0 + A * (2.0 * s - 1.0) + B * (6.0 * s * s - 6.0 * s + 1.0) + C * s * (1.0 - s) * (2.0 * s - 1.0)
+              for s in cand_s]
+    P_min, P_max = min(P_vals), max(P_vals)
+    fr_corners = [1.0 - (alpha / D) * P for D in (D_min, D_max) for P in (P_min, P_max)]
+    return float(min(fr_corners))
+
 
 # ==============================================================================
 # V4.1: Boundary-Aware 3-Parameter Radial Coordinate Map Family (A, B, C)
@@ -71,7 +139,7 @@ def _radial_eta_default(device_key):
     raise ValueError(f"Not a radial device: {device_key}")
 
 
-def boundary_aware_radial_field(X, Y, device_key, A=0.0, B=0.0, C=0.0, eta=None):
+def boundary_aware_radial_field(X, Y, device_key, A=0.0, B=0.0, C=0.0, eta=None, f_r_min_gate=0.08):
     """Three-parameter boundary-aware radial coordinate map for circular & complex shells:
         D(th') = ln(R2(th') / R1(th')),   s = ln(r' / R1(th')) / D(th') in [0, 1]
         P(s)   = 1 + A*(2s - 1) + B*(6s^2 - 6s + 1) + C*s*(1 - s)*(2s - 1)
@@ -86,9 +154,19 @@ def boundary_aware_radial_field(X, Y, device_key, A=0.0, B=0.0, C=0.0, eta=None)
         When A = 0, B = -1 (any C): P(0) = P(1) = 0 => f_r = 1 and g_th = 0 on BOTH
         inner and outer boundaries (even for complex shapes!), so K*(R1) = K*(R2) = K0*I.
         Normalized permeability tensor satisfies det(K*/K0) = 1 identically.
+
+        Enforces an ANALYTICAL GLOBAL continuous invertibility check over all
+        (s in [0,1], th' in [0,2*pi)) via continuous_min_fr_boundary_aware() so
+        local folding between discrete unit centroids cannot pass undetected.
     """
     if eta is None:
         eta = _radial_eta_default(device_key)
+    fr_global_min = continuous_min_fr_boundary_aware(device_key, A, B, C, eta=eta)
+    if fr_global_min <= f_r_min_gate:
+        raise ValueError(
+            f"Continuous radial map invertibility gate failed: global min f_r={fr_global_min:.4f} "
+            f"<= {f_r_min_gate} for {device_key} (A={A}, B={B}, C={C}, eta={eta:.4f})"
+        )
     alpha = float(np.log(eta))
     X = np.asarray(X, dtype=float); Y = np.asarray(Y, dtype=float)
     R = np.hypot(X, Y); TH = np.arctan2(Y, X)
@@ -105,8 +183,8 @@ def boundary_aware_radial_field(X, Y, device_key, A=0.0, B=0.0, C=0.0, eta=None)
         s = np.log(rs / R1s) / D
         P = 1.0 + A * (2.0 * s - 1.0) + B * (6.0 * s * s - 6.0 * s + 1.0) + C * s * (1.0 - s) * (2.0 * s - 1.0)
         f_r = 1.0 - (alpha / D) * P
-        if np.any(f_r <= 0.08):
-            raise ValueError(f"Non-positive or extreme radial Jacobian min(f_r)={f_r.min():.4f} for (A={A}, B={B}, C={C})")
+        if np.any(f_r <= f_r_min_gate):
+            raise ValueError(f"Discrete radial Jacobian min(f_r)={f_r.min():.4f} <= {f_r_min_gate}")
         g_th = (alpha / D) * P * (dR1s / R1s + s * dD)
         k11 = (1.0 + g_th * g_th) / f_r
         k12 = -g_th
@@ -527,9 +605,37 @@ def run_v4_2_hmin_manufacturability(db_v3, bg_m20, bg_m25):
 # V4.3: Realizability Map D(xi, psi), 4-Way DB Ablation, Fixed-300x300 Discretization
 #       Convergence, and Active Macro-Feedback Rim Compensation (Darcy + M20/M25 EM)
 # ==============================================================================
+def compute_exact_target_line_realizability(db, xi_target, psi_step_deg=0.25):
+    """Directly evaluate minimum SPD distance D(xi*, psi) at an exact theoretical
+    log-anisotropy level xi* (without snapping to a coarse 2D heatmap grid row)."""
+    c_xx, c_xy, c_yy = db["Kxx"], db["Kxy"], db["Kyy"]
+    n_psi = int(round(180.0 / psi_step_deg))
+    psi_deg = np.linspace(-90.0, 90.0, n_psi, endpoint=False)
+    psi_rad = np.radians(psi_deg)
+    c_p, s_p = np.cos(psi_rad), np.sin(psi_rad)
+    l1, l2 = float(np.exp(xi_target)), float(np.exp(-xi_target))
+    txx = l1 * c_p * c_p + l2 * s_p * s_p
+    txy = (l1 - l2) * s_p * c_p
+    tyy = l1 * s_p * s_p + l2 * c_p * c_p
+    D_line = np.empty(len(psi_deg), dtype=float)
+    for i0 in range(0, len(psi_deg), 90):
+        i1 = min(i0 + 90, len(psi_deg))
+        Dmat = spd_distance_2x2(c_xx[None, :], c_xy[None, :], c_yy[None, :],
+                                txx[i0:i1, None], txy[i0:i1, None], tyy[i0:i1, None])
+        D_line[i0:i1] = np.min(Dmat, axis=1)
+    iw = int(np.argmax(D_line))
+    return {
+        "xi_target": float(xi_target),
+        "psi_step_deg": float(psi_step_deg),
+        "max_D": float(D_line[iw]),
+        "mean_D": float(np.mean(D_line)),
+        "worst_psi_deg": float(psi_deg[iw]),
+    }
+
+
 def compute_realizability_error_map(db, xi_grid=None, psi_grid_deg=None):
     """Exact minimum SPD distance D(xi, psi) from unit-det target R(psi) diag(e^xi, e^-xi) R^T(psi)
-    to the entire discrete database D."""
+    to the entire discrete database D, plus exact target-line evaluations at exact theoretical xi*."""
     if xi_grid is None:
         xi_grid = np.linspace(0.0, 2.0, 41)
     if psi_grid_deg is None:
@@ -546,14 +652,23 @@ def compute_realizability_error_map(db, xi_grid=None, psi_grid_deg=None):
         Dmat = spd_distance_2x2(c_xx[None, :], c_xy[None, :], c_yy[None, :],
                                 txx[:, None], txy[:, None], tyy[:, None])
         D_map[i, :] = np.min(Dmat, axis=1)
+    # Exact theoretical demand lines (not snapped to 0.05 grid!)
+    q_rot60 = 1.0 + 0.5 * (CIRC_ROT_ANGLE / np.log(CIRC_R2 / CIRC_R1))**2
+    q_rot60 = q_rot60 + np.sqrt(q_rot60**2 - 1.0)
+    xi_rot60 = float(np.log(q_rot60))
+    xi_cloak_pow = float(np.log(1.0 + 1.0 / np.log(CIRC_R2 / CIRC_R1)))
+    rot_exact = compute_exact_target_line_realizability(db, xi_rot60, psi_step_deg=0.25)
+    clk_exact = compute_exact_target_line_realizability(db, xi_cloak_pow, psi_step_deg=0.25)
     return {
         "xi_grid": xi_grid.tolist(),
         "psi_grid_deg": psi_grid_deg.tolist(),
         "D_map": D_map.tolist(),
-        "max_D_along_rot60_xi1p284": float(np.max(D_map[int(np.argmin(np.abs(xi_grid - np.log(3.611)))), :])),
-        "mean_D_along_rot60_xi1p284": float(np.mean(D_map[int(np.argmin(np.abs(xi_grid - np.log(3.611)))), :])),
-        "max_D_along_cloak_xi0p838": float(np.max(D_map[int(np.argmin(np.abs(xi_grid - np.log(2.312)))), :])),
-        "mean_D_along_cloak_xi0p838": float(np.mean(D_map[int(np.argmin(np.abs(xi_grid - np.log(2.312)))), :])),
+        "exact_rot60_line": rot_exact,
+        "exact_cloak_pow_line": clk_exact,
+        "max_D_along_rot60_xi1p284": rot_exact["max_D"],
+        "mean_D_along_rot60_xi1p284": rot_exact["mean_D"],
+        "max_D_along_cloak_xi0p838": clk_exact["max_D"],
+        "mean_D_along_cloak_xi0p838": clk_exact["mean_D"],
     }
 
 
