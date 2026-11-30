@@ -55,9 +55,12 @@ Complete, self-contained Python numerical reproduction of all simulations, micro
     ├── run_v4.py               # End-to-end V4 discretization-aware M20/M25 EM driver
     ├── run_v5.py               # End-to-end V5 manufacturing-constrained & multi-fidelity M20/M25 EM driver
     ├── run_v6_tomas.py         # End-to-end Dual-Track V6-A & V6-B TOMAS Layer-1 M20/M25 EM driver
-    ├── REPORT.md               # Detailed quantitative report (V1–V6 TOMAS)
+    ├── study_ellipse_reachability.py # Comprehensive Ellipse-Only vs. Original Paper 3D reachability suite (E1–E6)
+    ├── plot_ellipse_reachability.py  # Figure generator for figV22–figV24
+    ├── run_ellipse_reachability.py   # End-to-end cached runner for Ellipse-Only vs. Original Paper study
+    ├── REPORT.md               # Detailed quantitative report (V1–V6 TOMAS & Ellipse-Only Study)
     ├── data/                   # V1–V6 periodic Stokes DBs & verification JSON archives
-    └── figures/                # figV1–figV21 PNGs
+    └── figures/                # figV1–figV24 PNGs
 ```
 
 ## Quick Start
