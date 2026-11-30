@@ -61,9 +61,12 @@ Complete, self-contained Python numerical reproduction of all simulations, micro
     ├── study_four_family_reachability.py # 4-Family reachability suite: Paper Rect vs. S1 Ell vs. S4 Fish vs. S5 Gielis (F1–F6)
     ├── plot_four_family_reachability.py  # Figure generator for figV25–figV27
     ├── run_four_family_reachability.py   # End-to-end cached runner for 4-Family study
-    ├── REPORT.md               # Detailed quantitative report (V1–V6 TOMAS, Ellipse & 4-Family Studies)
+    ├── study_gielis_active_explorer.py   # Gielis-9D Matrix-Log SPD Ensemble + Active Learning + Parallel CMA-ES
+    ├── plot_gielis_active_explorer.py    # Figure generator for figV28–figV29
+    ├── run_gielis_active_explorer.py     # End-to-end cached runner for Gielis-9D active discovery
+    ├── REPORT.md               # Detailed quantitative report (V1–V6 TOMAS, Ellipse, 4-Family & Gielis-9D Active)
     ├── data/                   # V1–V6 periodic Stokes DBs & verification JSON archives
-    └── figures/                # figV1–figV27 PNGs
+    └── figures/                # figV1–figV29 PNGs
 ```
 
 ## Quick Start

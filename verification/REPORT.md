@@ -395,3 +395,33 @@ Both new exact $\det(\mathbf{K}^*/K_0)\equiv 1$ V6-A coordinate maps — **7D He
     - `circ_conc`: **`S5 Gielis` `L=0.0691 (g=17.4 μm)`** beats `S1 Ell` (`0.0695`), `S4 Fish` (`0.0707`), `V3 Rect` (`0.0715`), and `V2 Rect` (`0.1025`)!
     - `comp_cloak (8 μm)`: **`S5 Gielis` `L=0.0726 (g=8.0 μm)`** beats `V3 Rect` (`0.0736`), `S1 Ell` (`0.0759`), and `S4 Fish` (`0.0801`)!
     - `circ_rot (Paper / Log 8 μm)`: `S5 Gielis` recovers nearly ALL of `V3 Rect`'s flat-wall guiding advantage (`+46.25° / L=0.2677` vs `V3 Rect +46.32° / 0.2672`; `Log 8 μm`: `+46.10° / L=0.2622` vs `Rect +46.28° / 0.2595`), clearly outperforming `S1 Ellipse` (`+45.71° / +45.29°`) and `S4 Fish` (`+45.37° / +45.04°, L=0.2816 / 0.2800`)!
+
+
+---
+
+## Full Continuous 9D Gielis Active Discovery: Matrix-Log SPD Deep Ensemble + Closed-Loop Active Learning + Parallel CMA-ES
+
+- **Runner & Modules**: `python -m verification.run_gielis_active_explorer` (`verification/study_gielis_active_explorer.py`, `verification/plot_gielis_active_explorer.py`, cache fingerprint `cf9591826129d004`)
+- **Enriched Active-Gielis-9D Database**: `verification/data/stokes_full_tensor_gielis_active9d_N40.npz` (**`70,864` D4-expanded entries** = `53,896` 9-preset baseline + `7,140` continuous 9D LHS seeds + `2,576` 6-round Active Learning proposals + `7,252` 24-core parallel CMA-ES solves), archived in `verification/data/gielis9d_active_discovery_results.json` and figures **`figV28`–`figV29`**.
+- **Unlocked Continuous Morphospace & Strict Anti-Cheat Thickness Guard**:
+  - Unlocked full non-redundant continuous parameters $(w, h, \theta, b/a \in [0.35, 2.85], n_1 \in [0.48, 10], n_2, n_3 \in [0.58, 12])$ across $m \in \{2, 3, 4, 6\}$ (exact closure & $y$-mirror symmetry enforced for odd $m=3$; all parameters independent for even $m \in \{2,4,6\}$) inside the fixed $80\,\mu\text{m}$ square lattice with exact $D_4$ expansion.
+  - Multi-crossing-safe vertical + horizontal solid-segment thickness check `strict_gielis_min_thickness_um` guarantees no concave waist or forked prong bypasses `h_eff >= 8.0 μm`.
+
+### Surrogate Accuracy, Frontier Expansion & N=150 Confirmed Breakthroughs
+
+1. **5-Member CUDA Matrix-Log SPD Residual-MLP Ensemble**:
+   - Predicts symmetric matrix log $\mathbf{S} = \log(\mathbf{K}/K_0)$ from 16D $D_4$-harmonic features ($\cos 2\theta, \sin 2\theta, \cos 4\theta, \sin 4\theta$, one-hot $m$, $\ln(b/a), \ln n_{1,2,3}$), guaranteeing `100%` SPD $\hat{\mathbf{K}} = K_0\exp(\mathbf{S})$.
+   - Final held-out validation accuracy: **`mean d_SPD = 0.0400`, `median = 0.0248`**, continuous-9D-only `mean = 0.0604`, uncertainty-error correlation **`r = 0.568`**.
+2. **Monotone 3D Reachable-Space Expansion (`9-Preset → Active-Gielis-9D`)**:
+   - **Geometric `Reg I` (`box ≤ 0.95`)**: `2,023 → 2,158` voxels (`31.12% → 33.20%`, **`+135` new 3D voxels**), Riemannian Volume **`V = 87.27 → 92.84 (+6.4%)`** (single-family continuous Gielis now achieves `98.5%` of the entire 4-family union voxel count!).
+   - **Strict Manufacturable `Reg III` (`h_eff ≥ 8 μm, g_per ≥ 8 μm`)**: `1,706 → 1,815` voxels (`26.25% → 27.92%`, **`+109` new voxels**), Riemannian Volume **`V = 45.96 → 48.71 (+6.0%)`**, improving **`36.6%`** of the $m=0$ $(\xi, \psi)$ plane (`max ΔD = +0.075`) and **doubling the all-angle guaranteed anisotropy** at $m \in [-1.2, -0.8]$ (`ξ: 0.2–0.3 → 0.50`).
+3. **15°–30° Hard-Zone & 45° Strict-`8 μm` Records (Confirmed at `N=150` PARDISO, `rel_res ≤ 2.0e-13`)**:
+   - **All-Time `22.5°` Champion (breaks `0.700` even at `N=150`!)**: `w=1.082, h=0.141, θ=30.22°, m=4, b/a=0.760, n=(4.19, 2.60, 7.67)` — flat-flanked beveled bar (`h_eff = 9.59 μm, g = 29.40 μm`) achieving **`d_N40 = 0.6870 → d_N100 = 0.6950 → d_N150 = 0.6979`** (`d(100,150) = 0.0073`), outperforming `Ext V3 Rect` (`0.7526`), `9-Preset Gielis` (`0.7432`), `S1 Ellipse` (`0.7323`), and `V6-TOMAS B3 Capsule` (`0.7127`).
+   - **Strict `8 μm` `45°` Champion**: `w=1.152, h=0.106, θ=45.00°, m=4, b/a=1.081, n=(4.35, 4.40, 5.43)` (`h_eff = 8.29 μm, g = 20.98 μm`) slashing `9-Preset` `0.2180` to **`d_N40 = 0.1734 → d_N150 = 0.1403`** (`xi_150 = 1.190, d(100,150) = 0.0073`, beating `Rect_RegII` `0.1470`).
+   - **Low-$m$ Oblique Frontier (`m = -1.0, 22.5°`)**: Evolved waisted peanut-dogbone (`w=1.123, h=0.415, θ=37.67°, b/a=0.460, n=(1.21, 7.91, 1.77)`, `h_eff=28.45 μm, g=18.12 μm`) hitting `ξ_150 = 0.575` at `m = -1.027` (`d(100,150) = 0.0089`).
+4. **End-to-End `1000×1000` (`M20`) Full Pore-Scale Stokes EM Sweep (`n_overlaps = 0, rel_res ≤ 2.1e-10`)**:
+   - **`Active-Gielis-9D` beats `V3 Rect`, `S1 Ellipse`, `S4 Fish`, AND `9-Preset Gielis` on ALL FOUR `M20` benchmarks**, with **`35.5%–47.1%`** of shell cells organically selecting newly unlocked continuous 9D shapes ($b/a \neq 1$ or $n_2 \neq n_3$):
+     - `circ_cloak (Paper)`: `E = 0.0414, J = 0.0545, L = 0.0684` (vs `9-Preset 0.0725`, `V3 Rect 0.0732`; `44.7%` 9D cells).
+     - `circ_rot (Paper)`: `E = 0.1049, L = 0.2670, rot = +46.26°` (lowest `E` & `L`; `35.5%` 9D cells).
+     - **`circ_rot (Log 60°, Strict Reg III h_eff ≥ 8 μm)`**: **`E = 0.0772 (-5.7% vs Rect, -12.4% vs 9-Preset), J = 0.2426, L = 0.2546, rot = +46.52° (beats Rect +46.28° & 9-Preset +46.10°), g = 9.1 μm`** (`44.2%` 9D cells).
+     - **`comp_cloak (Paper, Strict Reg III h_eff ≥ 8 μm)`**: **`E = 0.0372 (-8.4% vs 9-Preset), J = 0.0558, L = 0.0671 (-7.6% vs 9-Preset, -8.8% vs Rect), rot = +0.29°, g = 8.0 μm`** (`47.1%` 9D cells).
