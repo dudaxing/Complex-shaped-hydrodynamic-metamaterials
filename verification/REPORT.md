@@ -463,3 +463,50 @@ Both new exact $\det(\mathbf{K}^*/K_0)\equiv 1$ V6-A coordinate maps — **7D He
   1. **Massive Universal Error Reduction Across All 6 Devices**: Combined omnidirectional loss $L = \sqrt{E_{\text{worst}}^2 + J_{\text{core}}^2}$ drops by **`74.3%–91.3%`** (`6`-device mean **`-84.4%`**, from `0.3120` down to **`0.0486`**); core spectral error $J_{\text{core}}$ collapses by **`83.7%–99.1%`** (`6`-device mean **`-93.9%`**); and worst-case external velocity & pressure perturbations drop by **`-64.6%`** and **`-66.6%`** (`10.21 → 3.41 mPa`).
   2. **Pure Physics & Microstructure Upgrade Alone Accounts for `50.6%–79.9%` of the Gain**: Even with ZERO macro pre-compensation (`Current Micro Only ≥8 μm`), fixing the lattice-coupling homogenization bug + using minimum-distortion maps + the unified strict `8 μm` super-shape library cuts $L$ by `76.7%–79.9%` on 5 devices and `50.6%` on `circ_rot` (`+31.7° → +46.4°`), with `87.1%–93.5%` of shell cells organically preferring non-rectangular shapes (`S1–S5`, led by Gielis & Active-9D).
   3. **2-Pass Full-Matrix MF-DCO Closes the Remaining Core Gap to Sub-Percent Precision**: Core gain relative error across all 6 devices plunges from **`31.2%` to `0.57%`** (`comp_rot` hits `+22.51°` vs `+22.50°` and `gain = 1.0001`, `0.01%` error, `CV = 1.40%`!), `circ_rot` leaps `+23.9°` (`+31.70° → +55.62°, gain = 0.9844`, `L = 0.1329`), and parasitic core anisotropy drops `-57.1%` — all while strictly preserving **`6/6` dual `h_eff ≥ 8.0 μm, g_min ≥ 8.0 μm, n_overlaps = 0`**!
+
+
+---
+
+## 1-to-1 Complete Comparison Against Every Numerical Example in Zhu et al. (*IJHMT* 2026) (`figV34`–`figV37`)
+
+- **Runner & Modules**: `python -m verification.run_paper_cases_comparison` (`verification/study_paper_cases_comparison.py`, `verification/plot_paper_cases_comparison.py`, cache fingerprint `c5a51dd31e8451a5`)
+- **Exact Original-Paper Protocol Parity**: Uses the **exact** `reproduction/em_solver.py` `1.0 Pa` pressure-drop + no-slip side-wall boundary conditions, exact observation-line paths (Figs. 5m–o, 7d–f, 7j–l), exact diagonal probes (Fig. 4j–l), and exact `Paper Perf Error %` definitions (`|ratio_EM - ratio_cont|×100%` for cloaks/concentrators, `|rot_EM - rot_cont|/|rot_cont|×100%` for rotators) across **every single numerical case** in Zhu et al. (2026):
+  - **Paper Fig. 3** (Database + all 6 devices pixel-wise TRUE fixed-lattice $d_{\text{SPD}}$ error maps, `figV34`)
+  - **Paper Fig. 4** (All 3 functional unit benchmarks $\kappa_1, \kappa_2, \kappa_3$ on `50×50` plate, `figV35`)
+  - **Paper Fig. 5** (All 3 circular metadevices `L→R`, `figV36`)
+  - **Paper Figs. 6 & 7** (All 6 complex-shaped omnidirectional flow cases — **both `L→R` AND `T→B`**, `figV37`).
+
+### 1. Paper Fig. 3 (All 6 Devices: Claimed Apparent Error vs. TRUE Fixed-Lattice Error)
+
+| Device | Paper Published Apparent $\sigma$ | Repro Apparent $\sigma$ | **Paper TRUE Fixed-Lattice $d_{\text{SPD}}$ ($\sigma_{\text{true}}$)** | **Current Strict `≥8 μm` TRUE $d_{\text{SPD}}$ ($\sigma$)** | **TRUE $d_{\text{SPD}}$ Reduction** |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Circular Cloak | `3.56%` | `3.49%` | `0.719` (`22.0%`) | **`0.054`** (`2.96%`) | **`-92.5%`** |
+| Circular Concentrator | `3.71%` | `3.62%` | `0.677` (`23.8%`) | **`0.074`** (`4.29%`) | **`-89.1%`** |
+| Circular 60° Rotator | `6.43%` | `7.37%` | `1.166` (`72.6%`) | **`0.544`** (`36.06%`) | **`-53.3%`** |
+| Complex Cloak | `3.63%` | `3.56%` | `0.730` (`24.7%`) | **`0.068`** (`3.81%`) | **`-90.7%`** |
+| Complex Concentrator | `3.50%` | `3.41%` | `0.626` (`26.3%`) | **`0.069`** (`3.82%`) | **`-88.9%`** |
+| Complex 22.5° Rotator | `3.35%` | `3.42%` | `0.640` (`22.9%`) | **`0.049`** (`2.51%`) | **`-92.3%`** |
+| **6-Device Mean** | `4.03%` | `4.14%` | `0.760` (`32.1%`) | **`0.143`** (`8.91%`) | **`-81.2%`** |
+
+### 2. Paper Fig. 4 (Functional Unit Validation: $\kappa_1, \kappa_2, \kappa_3$, Exact `1.0 Pa` `50×50` Plate)
+
+| Unit | Paper Rot-Slab RMS (Idealized) | **Paper Fixed-Lattice (Actual Device Physics)** | **Current Fixed-Lattice (`≥8 μm` Super-Shape)** | **RMS Reduction (Fixed-Lat)** | Flow Angle Err (`Paper → Curr`) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **$\kappa_1$** (`-11.0°`) | `3.12 mPa` | `Rect 35×20, -70.2°`: `d_SPD=0.768`, **`RMS=44.63 mPa`** | **`Gielis (h=13.4, g=27.4 μm)`**: `d_SPD=0.0435`, **`RMS=5.20 mPa`** | **`-88.3%`** | `9.88° →` **`1.51°`** |
+| **$\kappa_2$** (`+18.0°`) | `1.55 mPa` | `Rect 34×21, +50.0°`: `d_SPD=1.038`, **`RMS=36.10 mPa`** | **`Fish (h=11.5, g=28.7 μm)`**: `d_SPD=0.0598`, **`RMS=3.03 mPa`** | **`-91.6%`** | `15.77° →` **`1.99°`** |
+| **$\kappa_3$** (`+5.3°`) | `1.67 mPa` | `Rect 34×21, +8.6°`: `d_SPD=0.264`, **`RMS=8.02 mPa`** | **`Ellipse (h=21.7, g=14.6 μm)`**: `d_SPD=0.0393`, **`RMS=1.58 mPa`** | **`-80.2%`** | `4.21° →` **`0.52°`** |
+
+### 3. Paper Figs. 5 & 7 (All 9 Full-Device Flow Cases Under Exact Paper `1.0 Pa` No-Slip-Wall BCs)
+
+| Paper Case (Fig. Ref) | Continuum Ideal (`grad / rot`) | Paper EM (`grad / rot`) | **Current Final EM `≥8 μm` (`grad / rot`)** | **Paper Perf Err (`Paper → Curr`, Δ%)** | Ext. `p` RMS (`mPa`) | Obs-Line `p` RMS (`mPa`) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `circ_cloak` **L→R** (Fig. 5g,j,m) | `0.371 / +0.0°` | `0.594 / -0.0°` | **`0.367 / +0.0°`** | `22.26%` (pub `20.98%`) → **`0.41%` (`-98.2%`)** | `12.15 →` **`4.73`** (`-61%`) | `36.44 →` **`6.31`** (`-83%`) |
+| `circ_conc` **L→R** (Fig. 5h,k,n) | `1.497 / -0.0°` | `1.305 / +0.0°` | **`1.524 / -0.0°`** | `19.29%` (pub `12.43%`) → **`2.70%` (`-86.0%`)** | `13.14 →` **`2.37`** (`-82%`) | `20.58 →` **`6.64`** (`-68%`) |
+| `circ_rot` **L→R** (Fig. 5i,l,o) | `0.502 / +59.8°` | `0.710 / +33.8°` | **`0.516 / +57.9°`** | `43.52%` → **`3.25%` (`-92.5%`)** | `22.76 →` **`9.60`** (`-58%`) | `41.11 →` **`12.34`** (`-70%`) |
+| `comp_cloak` **L→R** (Fig. 7a,d) | `0.372 / -0.0°` | `0.622 / +1.8°` | **`0.356 / +0.8°`** | `25.00%` → **`1.56%` (`-93.8%`)** | `7.01 →` **`4.52`** (`-36%`) | `31.19 →` **`5.49`** (`-82%`) |
+| `comp_conc` **L→R** (Fig. 7b,e) | `1.642 / +0.0°` | `1.392 / +1.0°` | **`1.687 / +0.0°`** | `25.05%` → **`4.47%` (`-82.2%`)** | `8.50 →` **`2.53`** (`-70%`) | `16.40 →` **`7.31`** (`-55%`) |
+| `comp_rot` **L→R** (Fig. 7c,f) | `0.938 / +23.4°` | `0.953 / +14.9°` | **`0.954 / +22.3°`** | `36.11%` → **`4.75%` (`-86.8%`)** | `8.82 →` **`2.90`** (`-67%`) | `15.29 →` **`7.69`** (`-50%`) |
+| `comp_cloak` **T→B** (Fig. 7g,j) | `0.371 / -0.0°` | `0.619 / -1.6°` | **`0.362 / -0.4°`** | `24.72%` → **`0.90%` (`-96.4%`)** | `8.11 →` **`4.30`** (`-47%`) | `29.53 →` **`2.61`** (`-91%`) |
+| `comp_conc` **T→B** (Fig. 7h,k) | `1.642 / +0.0°` | `1.394 / -0.8°` | **`1.682 / +0.2°`** | `24.86%` → **`3.96%` (`-84.1%`)** | `9.30 →` **`2.49`** (`-73%`) | `15.24 →` **`7.04`** (`-54%`) |
+| `comp_rot` **T→B** (Fig. 7i,l) | `0.936 / +23.4°` | `0.924 / +14.2°` | **`0.895 / +23.0°`** | `39.03%` → **`1.51%` (`-96.1%`)** | `8.55 →` **`3.13`** (`-63%`) | `14.50 →` **`7.05`** (`-51%`) |
+| **9-Case Global Mean** | — | — | **6/6 Strict `≥8.0 μm`, `0` ovlp** | **`28.87% → 2.61%` (`-91.0%`)** | **`10.93 → 4.06` (`-62.8%`)** | **`24.47 → 6.94` (`-71.6%`)** |

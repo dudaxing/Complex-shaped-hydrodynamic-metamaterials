@@ -67,9 +67,12 @@ Complete, self-contained Python numerical reproduction of all simulations, micro
     ├── study_capstone_paper_vs_current.py # Capstone All-6-Devices M20 benchmark (Paper Gen 0 vs Current Final >=8 um)
     ├── plot_capstone_paper_vs_current.py  # Figure generator for figV30–figV33
     ├── run_capstone_paper_vs_current.py   # End-to-end cached runner for Capstone All-6-Devices comparison
-    ├── REPORT.md               # Detailed quantitative report (V1–V6 TOMAS, Ellipse, 4-Family, Gielis-9D & Capstone)
+    ├── study_paper_cases_comparison.py    # 1-to-1 Paper Cases Comparison (Figs. 3, 4, 5, 6 & 7: 3 units + 9 flow cases)
+    ├── plot_paper_cases_comparison.py     # Figure generator for figV34–figV37 (exact paper BCs & obs lines)
+    ├── run_paper_cases_comparison.py      # End-to-end cached runner for 1-to-1 Paper Cases Comparison
+    ├── REPORT.md               # Detailed quantitative report (V1–V6 TOMAS, Ellipse, 4-Family, Gielis-9D & 1-to-1 Paper Cases)
     ├── data/                   # V1–V6 periodic Stokes DBs & verification JSON archives
-    └── figures/                # figV1–figV33 PNGs
+    └── figures/                # figV1–figV37 PNGs
 ```
 
 ## Quick Start
