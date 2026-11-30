@@ -356,3 +356,42 @@ Both new exact $\det(\mathbf{K}^*/K_0)\equiv 1$ V6-A coordinate maps — **7D He
   - `circ_conc`: `V2 Rect` `L=0.1025` → `V3 Rect` `L=0.0715 (g=16.5 μm)` → **`Ell RegI`** **`L=0.0695, gain=1.438, g=17.7 μm`** (beats V3 Rect in combined loss & clearance).
   - `comp_cloak`: `V2 Rect` `E=0.0524, L=0.1624` → `V3 Rect` `E=0.0391, L=0.0731` vs `Ell RegI/II` **`E=0.0385`**, `L=0.0757/0.0759` (`g=8.6 μm` in `Reg II`).
   - `circ_rot`: `V2 Rect` `+36.85°, E=0.1430, L=0.4203` → `V3 Rect` `+46.32°, E=0.1087, L=0.2672` vs `Ell RegI` `+45.71°, E=0.1052, L=0.2758` (`Log 8 μm`: `Rect +46.28°, L=0.2595` vs `Ell +45.29°, L=0.2748, CV=0.038, g=10.3 μm`) — showing that despite slightly better isolated-cell `avg_d`, ellipses lose ~`0.6°–1.0°` in full-shell rotation due to weaker non-periodic corner-to-corner flow guiding at `R1/R2` compared to flat-walled rectangles/capsules.
+
+
+---
+
+## Four-Family Comprehensive Reachable-Space Study: Original Paper Rect vs. S1 Ellipse vs. S4 Fish vs. S5 Gielis (`F1`–`F6`)
+
+- **Runner & Modules**: `python -m verification.run_four_family_reachability` (`verification/study_four_family_reachability.py`, `verification/plot_four_family_reachability.py`, cache fingerprint `4aa87da286e3034f`)
+- **Full-Domain Dense Databases (`140,458` total `N=40` cut-cell full-tensor entries)**:
+  - `Ext V3 Rect` (`11,928`), `S1 Ellipse` (`33,750`), **`S4 Fish` (`40,884`, `11,329` canonical solves across `asym ∈ {0.20, 0.35, 0.55}`)**, and **`S5 Gielis` (`53,896`, `15,158` canonical solves across 9 Padhy et al. morphospace archetypes, plus strictly non-superelliptic subset `S5_NonSE` `29,612` entries)**, archived in `verification/data/four_family_reachability_results.json` and figures **`figV25`–`figV27`**.
+
+### F1 & F2: 4-Family 3D SPD(2) Manifold Coverage, Extremes, Winner Territory & 60° Rotator Line
+
+| Shape Family & Regime (`N=40` Cut-Cell) | Entries | $m$ Range | $K_{\text{iso}}$ Range | Global $\max\xi$ ($R$) | $m=0$ $\max\xi$ (`0°/22.5°/45°`) | 3D Cover (`tol=0.12`) | 3D Riem. Vol. $V$ | 60° Line `max / mean` $d_{\text{SPD}}$ | 2D Winner Share (`m=0, ξ≥0.3`) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `Paper V2 Rect` (`w,h≤0.94`) | 8,860 | `[-5.99,+2.98]` | `[0.0025, 19.77]` | `3.122` (`515×`) | `2.137 / 0.613 / 0.523` | `20.7%` | `40.1` | `1.038 / 0.716` | — |
+| `Ext V3 Rect` (`Reg I`) | 11,928 | `[-5.99,+2.98]` | `[0.0025, 19.77]` | `3.122` (`515×`) | `2.137 / 0.760 / 1.405` | `24.0%` | `49.3` | `0.751 / 0.415` | `14.7%` |
+| `S1 Ellipse` (`Reg I`) | 33,566 | `[-4.55,+3.02]` | `[0.0105, 20.47]` | `2.740` (`240×`) | `2.244 / 0.764 / 1.479` | `30.9%` | `77.6` | `0.726 / 0.409` | `11.1%` |
+| `S4 Fish` (`Reg I`) | 40,590 | `[-4.52,+3.03]` | `[0.0109, 20.76]` | `2.689` (`217×`) | `2.108 / 0.760 / 1.497` | `28.5%` | `67.4` | `0.731 / 0.410` | `8.2%` |
+| **`S5 Gielis Full` (`Reg I`)** | **53,280** | **`[-5.73,+3.08]`** | **`[0.0032, 21.76]`** | **`3.011` (`412×`)** | **`2.210 / 0.788 / 1.516`** | **`31.1%`** | **`87.3`** | **`0.720 / 0.392`** | **`38.4%`** |
+| `S5 Non-SE Gielis` (`Reg I`) | 29,612 | `[-5.17,+3.08]` | `[0.0057, 21.76]` | `2.909` (`336×`) | `2.113 / 0.768 / 1.516` | `28.2%` | `68.8` | `0.736 / 0.414` | — |
+| `Rect / Ell / Fish / Gielis` (`Reg II`, `h_nom≥8, g≥8 μm`) | — | — | — | — | `45°`: `1.26/1.31/1.34/1.47` | `22.1 / 28.6 / 26.2 / 28.8%` | `38.7 / 47.3 / 40.0 / 55.5` | `0.751 / 0.726 / 0.731 / 0.720` | `13.2 / 10.0 / 10.8 / 39.7%` |
+| `Rect II / Ell / Fish / Gielis` (`Reg III`, `h_eff≥8, g≥8 μm`) | — | — | — | — | `45°`: `1.26/1.10/1.04/1.17` | `22.1 / 26.7 / 23.0 / 26.2%` | `38.7 / 40.0 / 30.7 / 46.0` | `0.751 / 0.726 / 0.731 / 0.720` | `26.3 / 11.3 / 5.0 / 34.5%` |
+
+- **Key Physical Synthesis Across All 4 Families**:
+  1. **`S5 Gielis` Achieves the Largest True 3D Reachable Space (`V = 87.3`, `+76.9%` vs `V3 Rect`, `+117.6%` vs `Paper V2 Rect`, `+12.5%` vs `S1 Ellipse`)**: By unifying near-rectangular flat walls (`n=8`, recovering the low-$K$ corner `m_min = -5.73, K_iso_min = 0.0032`), squircles (`n=4`), and genuinely non-superelliptic modes (`G_Oval_m2_1.2` alone is the #1 individual archetype at `V = 47.3`, followed by `G_Squircle_n4` `40.7`, `G_NearRect_n8` `39.4`, `G_Dogbone` `34.2`), **S5 Gielis expands `+112` voxels beyond `Rect ∪ Ellipse`** (`+78` from strictly non-superelliptic archetypes!) and dominates `38.4%–39.7%` of the $m=0$ territory map across `Reg I/II` (and `34.5%` even under strict `Reg III`).
+  2. **`S4 Fish` Is Largely Subsumed by `S1 Ellipse` & Vulnerable to Tail-Thickness Constraints**: Under `Reg I`, `S4 Fish` (`28.5%, V = 67.4`, `IoU = 0.863` with `S1 Ellipse`) beats `Paper V2` (`+68.0%` Vol) and `V3 Rect` (`+36.5%` Vol), adding only **`8` unique 4-way voxels** (`+37` beyond `Rect ∪ Ell`) — because linear Stokes flow is time-reversible ($\mathbf{u}\to -\mathbf{u}$ invariance neutralizes streamlined head-tail asymmetry!). Under strict `Reg III` (`h_eff ≥ 8 μm`), Fish's sharp tapered tail causes a severe collapse (`V = 30.7`, `-20.7%` below `Rect_RegII`, `45°` ceiling dropping to `1.039`, `60°` rotator line mean `d = 0.482`).
+  3. **4-Way Union Ceiling**: Combining all four families covers **`33.7%`** of the 3D SPD grid (`V = 100.3`, vs `V2 Rect 40.1` and `V3 Rect 49.3`), with `Rect` contributing only `6` unique voxels (`Gielis 83`, `Ellipse 87`, `Fish 8`).
+
+### F3–F6: `N=64` Coupling, 6-Device Audit, `N=150` Confirmation & `M20` Stokes EM
+
+- **F3 (`N=64` Coupling)**: On `cloak k1`, `S5 Gielis` yields the lowest coupling deviation (`d45 = 0.949` vs Rect `1.101`, Ell `1.002`, Fish `1.107`), while `S4 Fish` and `S1 Ellipse` yield the lowest principal-axis locking bias (`19.7° / 20.7°` vs Rect `29.4°`). On `rot_bar`, universal fixed-lattice attenuation (`91%–94%` loss at `45°`) persists across all 4 families.
+- **F4 (All 6 Original-Paper Devices)**: `S5 Gielis (Reg I & Reg II)` achieves the **lowest shell-mean `d_SPD` on 5 of 6 paper devices** (`circ_cloak 0.0734`, `circ_rot 0.5157`, `comp_cloak 0.0868`, `comp_conc 0.0831`, `comp_rot 0.0657`; virtual tie with `S1 Ellipse` on `circ_conc`: `0.0920` vs `0.0916`).
+- **F5 (`N=150` PARDISO Confirmation, `rel_res ≤ 4.6e-13`)**: `rot22.5°` champions converge tightly (`d(100,150) ≤ 0.0088`): `S5 Gielis` (`w=1.06, h=0.14, 30°, m=4`, `h_eff=10.4 μm, g=30.3 μm`) `d = 0.7432` vs `S4 Fish` (`1.08, 0.20, 30°, asym=0.55`, `h_eff=6.3 μm`) `0.7510` vs `V3 Rect` `0.7526` vs `S1 Ellipse` `0.7323`. Note: extreme `h=0.06` (`4.8 μm`) sharp tips (`maxxi_45deg_S5_Gielis`, `h_eff=1.4 μm`) show larger `N=100→150` sensitivity (`0.201`), underscoring why `h_eff ≥ 8 μm` regularization is essential for slender non-convex/sharp-tipped shapes.
+- **F6 (`1000×1000` `M20` 2-Basis Omnidirectional Stokes EM, `n_overlaps = 0, rel_res ≤ 2.0e-10`)**:
+  - **`S5 Gielis` achieves the best single-family shell EM performance on 3 of 5 benchmarks and virtual parity on the other 2**:
+    - `circ_cloak`: **`S5 Gielis` `E=0.0425, L=0.0725`** beats `V3 Rect` (`0.0441, 0.0732`), `S1 Ell` (`0.0433, 0.0746`), `S4 Fish` (`0.0449, 0.0794`), and `V2 Rect` (`0.0544, 0.1479`)!
+    - `circ_conc`: **`S5 Gielis` `L=0.0691 (g=17.4 μm)`** beats `S1 Ell` (`0.0695`), `S4 Fish` (`0.0707`), `V3 Rect` (`0.0715`), and `V2 Rect` (`0.1025`)!
+    - `comp_cloak (8 μm)`: **`S5 Gielis` `L=0.0726 (g=8.0 μm)`** beats `V3 Rect` (`0.0736`), `S1 Ell` (`0.0759`), and `S4 Fish` (`0.0801`)!
+    - `circ_rot (Paper / Log 8 μm)`: `S5 Gielis` recovers nearly ALL of `V3 Rect`'s flat-wall guiding advantage (`+46.25° / L=0.2677` vs `V3 Rect +46.32° / 0.2672`; `Log 8 μm`: `+46.10° / L=0.2622` vs `Rect +46.28° / 0.2595`), clearly outperforming `S1 Ellipse` (`+45.71° / +45.29°`) and `S4 Fish` (`+45.37° / +45.04°, L=0.2816 / 0.2800`)!
