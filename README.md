@@ -41,19 +41,23 @@ Complete, self-contained Python numerical reproduction of all simulations, micro
     ├── study_v3.py          # V3 realizability expansion: extended rectangle DB, 1000/1250 EM, tau-Pareto, 4-theta'
     ├── study_v4.py          # V4 discretization-aware co-design: FD Jacobian tests, (A,B,C) interface maps, h_min, active comp
     ├── study_v5.py          # V5 parsimony (3/4/5/6-param), h_min>=8um, MF-DCO Darcy+EM feedback, 3x3 non-periodic Stokes, complex
+    ├── study_v6_micro.py    # V6.1 multi-topology SDF library (T1+T2+T3), Poiseuille (p,q) bound, N=100 audit & V6.1b CUDA VAE-TuRBO
+    ├── study_v6.py          # V6.2-V6.5 ARD-GP TuRBO, multi-output MF-TuRBO, 7D helical rotator & 10D complex harmonic maps
     ├── plot_verification.py # Publication figures Fig. V1 – Fig. V6 (V1 baseline)
     ├── plot_v2.py           # Publication figures Fig. V7 – Fig. V9 (V2 high-fidelity)
     ├── plot_v3.py           # Publication figures Fig. V10 – Fig. V12 (V3 extended DB & co-design)
     ├── plot_v4.py           # Publication figures Fig. V13 – Fig. V15 (V4 boundary-aware & active compensation)
     ├── plot_v5.py           # Publication figures Fig. V16 – Fig. V18 (V5 parsimony, MF-DCO & 3x3 homogenization)
+    ├── plot_v6.py           # Publication figures Fig. V19 – Fig. V21 (V6 multi-topology, CUDA VAE-TuRBO & MF-TuRBO)
     ├── run_verification.py  # End-to-end V1 verification driver
     ├── run_v2.py            # End-to-end V2 verification driver
     ├── run_v3.py            # End-to-end V3 extended-DB & co-design driver
     ├── run_v4.py            # End-to-end V4 discretization-aware M20/M25 EM driver
     ├── run_v5.py            # End-to-end V5 manufacturing-constrained & multi-fidelity M20/M25 EM driver
-    ├── REPORT.md            # Detailed quantitative report (V1–V5)
-    ├── data/                # V1–V5 periodic Stokes DBs & verification JSON archives
-    └── figures/             # figV1–figV18 PNGs
+    ├── run_v6.py            # End-to-end V6 multi-topology & MF-TuRBO M20/M25 EM driver
+    ├── REPORT.md            # Detailed quantitative report (V1–V6)
+    ├── data/                # V1–V6 periodic Stokes DBs & verification JSON archives
+    └── figures/             # figV1–figV21 PNGs
 ```
 
 ## Quick Start

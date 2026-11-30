@@ -276,3 +276,56 @@ Using exact $120\times 120$ MAC cut-cell periodic supercell Stokes solves ($N=40
 Applying the 4-parameter continuous map `(A, B, C, eta_pre)` + 1-step $M_{20}$ MF-DCO (`h_min >= 8.0 μm`, `n_overlaps = 0`, `rel_res <= 1.8e-10`) to non-axisymmetric 3-lobe complex shapes:
 - **Complex Cloak ($M_{20}$, `1000×1000`)**: Combined error $L$ drops **34%** vs V3 (`0.0730 → 0.0484`; `E=0.0422, J=0.0237, gain=0.3783` vs `0.3679`, `h_min=8.0 μm`; note modest parasitic core rotation `+1.96°` and minimum channel `g_min=5.0 μm` from tighter curved-lobe transitions).
 - **Complex Concentrator ($M_{20}$, `1000×1000`)**: 1-step MF-DCO (`eta_pre = 1.7927`) slashes combined error $L$ by **74.6% vs V3 Exp / 63.9% vs V3 Pow / 61.0% vs V4** (`0.1112 / 0.0785 / 0.0726 →` **`0.0283`**!), achieving **`E=0.0245, J=0.0143`**, **`gain=1.6424`** vs ideal `1.6487` (**0.38% error on a non-axisymmetric complex shape!**), `rot=+0.15°`, `g_min=11.5 μm`, **`h_min=8.0 μm`**!
+
+
+---
+
+## V6 Multi-Topology Microstructures, CUDA VAE-TuRBO Benchmark & Multi-Fidelity Trust-Region BO (`figV19`–`figV21`)
+
+Building directly on the immutable V1–V5 baseline while translating the transferable methodology of Tian et al. (2024, *MGE Advances* 2:e79) to 2D incompressible Stokes physics, V6 ([`study_v6_micro.py`](study_v6_micro.py), [`study_v6.py`](study_v6.py), [`plot_v6.py`](plot_v6.py), [`run_v6.py`](run_v6.py), cache fingerprint `52f50642ed5261d4`) enforces **strict dual manufacturing constraints** ($h_{\min} \ge 8.0\,\mu\text{m}$ minimum solid width **AND** $g_{\min} \ge 8.0\,\mu\text{m}$ minimum inter-/intra-cell fluid clearance, `n_overlaps = 0`) across **all** macro devices and validates every headline design in **full $1250\times 1250$ ($M_{25}$, ~3.4M DOFs) pore-resolved Stokes EM** (`rel_res <= 5.7e-10`).
+
+### 0. V6.0: Exact Analytical Coordinate Maps & Cartesian FD Inverse-Jacobian Gate
+All three new V6 continuous coordinate maps — the **7D Helical Concentrator-Rotator Pre-Compensation Map** ($\det(\mathbf{K}^*/K_0)\equiv 1$), **10D Azimuthal-Harmonic Complex Radial Map** ($\det(\mathbf{K}^*/K_0)\equiv 1$), and **8D Extended Circular Radial Testbed** — pass direct Cartesian finite-difference inverse-Jacobian verification prior to any optimization (`max rel_frob = 1.71e-10 ~ 1.02e-09`, `max spd_err <= 2.98e-08`), alongside exact vectorized multi-bar SDF parity against `reproduction/em_solver.py` (`max abs diff = 0.000e+00`).
+
+### 1. V6.1: Poiseuille $(p,q)$ Lattice-Scaling Limit & Unified Multi-Topology Library (`figV19a–b`)
+- **First-Principles Poiseuille $(p,q)$ Channel Bound**: On any fixed $a$-periodic square lattice with solid wall thickness $h$, continuous channels along coprime lattice direction $(p,q)$ have perpendicular period $d_\perp = a/\sqrt{p^2+q^2}$, capping parallel permeability at $K_\parallel^{\text{Poiseuille}}/K_0 = (d_\perp - h)^3 / (12\,d_\perp K_0)$. Exact $N=40$ periodic Stokes solves confirm this law to `0.13%–0.35%` at $h=8.0\,\mu\text{m}$:
+  - `(1,0)` ($0^\circ$, $d_\perp=80.0\,\mu\text{m}$): Poiseuille `6.802` vs Stokes `6.813` (exceeds $60^\circ$ rotator target $e^{\xi^*}=3.611$)
+  - `(1,1)` ($45^\circ$, $d_\perp=56.6\,\mu\text{m}$): Poiseuille `2.953` vs Stokes `2.957` (`3.576` at $4.8\,\mu\text{m}$)
+  - `(2,1)` ($26.57^\circ$, $d_\perp=35.8\,\mu\text{m}$): Poiseuille **`0.873`** vs Stokes **`0.876`** (even $h\to 0^+$ is capped at `1.866 < 3.611`), proving from first principles why no $1\times 1$ periodic topology can close the $\psi \approx \pm 22.5^\circ$ rotator gap via continuous $(2,1)$ channels alone.
+- **Unified Multi-Topology Library (`23,090` entries, `stokes_full_tensor_v6_multitopo_N40.npz`)**: Combines `T1` Single Extended Rect (`11,928`), `T2` Twin-Blade Oblique Louver & $(2,1)$-Staggered Twin Pillars (`7,698`, strictly $h_{\min}, g_{\text{intra}}, g_{\text{per}} \ge 8.0\,\mu\text{m}$), and `T3` Connected Oblique Z-Vane / Stepped Bar (`3,464`, strictly $h_{\min}, g_{\text{per}} \ge 8.0\,\mu\text{m}$).
+  - Exact $60^\circ$ target-line realizability $D(\xi^*=1.284,\psi)$ drops from `0.7562` (V3 T1 `h>=8μm, box<=0.95`) to **`0.7197`** (V6 T1+T2+T3 `h>=8μm, box<=0.95`), and under strict unconditional `box<=0.90` (`auto g_min >= 8.0 μm`) from `0.8661 → 0.8247` (cutting $15^\circ\text{--}30^\circ$ oblique mean error by **28%** at $m=0,\xi=0.85$ and **59%** at $m=-0.35,\xi=0.85$).
+  - **$N=100$ Multi-Fidelity Audit** (`rel_res = 6.3e-14 ~ 4.6e-13`): Top T2 units match $N=40\to 100$ within `d_SPD = 0.0350–0.0520`; top T3 Z-vanes achieve `d_SPD = 0.0351–0.1044` (higher at thin `8.0 μm` wing corners, dropping to `0.035–0.047` at `9.6 μm`).
+
+### 2. V6.1b: Lightweight PyTorch CUDA Conv-VAE vs. Direct Parametric SDF TuRBO (`figV19c–d`)
+Controlled 80-evaluation inverse-design comparison at $(\xi^*=1.284, \psi=22.5^\circ, m=0, h_{\min}\ge 8\,\mu\text{m}, g_{\min}\ge 8\,\mu\text{m})$ using PyTorch `2.6.0+cu124` on NVIDIA RTX 5000 Ada GPU (`3,000` balanced `64×64` T1+T2+T3 images, 45 epochs trained in `6.53 s`; Val `MSE = 0.0097, PSNR = 20.13 dB, SSIM = 0.9605, BinIoU = 0.9182`):
+- **Library Oracle Best (`3,000` discrete cells)**: `d_SPD = 0.7633` (`T3` Z-vane).
+- **(A) Tian-style VAE-Latent Global BO + Cosine Snap**: `d_SPD = 0.7633` (cannot exceed pre-generated library).
+- **(B) Tian-style VAE-Latent TuRBO-1 + Cosine Snap**: `d_SPD = 0.9734`; raw decoded-pixel Stokes audit reveals **`mean_snap_gap = 0.4490 SPD`** (`max = 1.523 SPD`) between decoded images and cosine-snapped library units (`0/20` disconnected).
+- **(C) Direct Parametric Multi-Topology SDF TuRBO-1**: **`d_SPD = 0.7471`**, outperforming both VAE baselines **and the entire 3,000-cell discrete library oracle** with **exact `0.0000` snapping loss** and zero rasterization bias, quantitatively justifying analytical SDF parameterization for 2D Stokes metamaterials.
+
+### 3. V6.2: 8D High-Dimensional Macro Optimizer Ablation & ARD Relevance (`figV20a–b`)
+At identical `100`-evaluation Darcy budgets (`h_min >= 8.0 μm`, `g_min >= 8.0 μm`, 3 seeds) in the 8D space `(A, B, C, eta_pre, beta4c, d_in, d_out, s_split)`:
+- **`circ_cloak`**: Nelder-Mead `0.0101 ± 0.0027` → **`TuRBO-1 = 0.0083 ± 0.0015`** (**-18% mean error, -44% std**), `TuRBO-3 = 0.0095 ± 0.0010` (-63% std).
+- **`circ_conc`**: Nelder-Mead `0.0189 ± 0.0005` → `TuRBO-1 = 0.0171 ± 0.0020`, **`TuRBO-3 = 0.0162 ± 0.0020`** (**-14% mean error**).
+- **ARD Feature-Relevance Spectrum ($1/\lambda_i$)**: Automatically recovers the V5.1 physics hierarchy — `eta_pre` (`0.20–0.31`), `A` (`0.20–0.23`), `d_out/d_in` (`0.13–0.19`), and `B` (`0.11–0.15`) dominate, whereas `C` (`0.015–0.024`) and `beta4c` (`0.022–0.047`) are nearly inactive.
+
+### 4. V6.3–V6.5: $1250\times 1250$ ($M_{25}$) Stokes EM Breakthroughs under Dual $h_{\min}, g_{\min} \ge 8.0\,\mu\text{m}$ (`figV20c–d`, `figV21`)
+
+| Device ($1250\times 1250$ $M_{25}$ EM, `ovlp=0, res <= 5.7e-10`) | Design Method | $E_{\text{worst}}$ | $\|\mathbf{C}-\mathbf{C}^*\|_2$ | Combined $L$ | Core Gain / Rot (Target) | $g_{\min}$ / $h_{\min}$ ($\mu$m) | Multi-Topo Usage (`T1/T2/T3`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`circ_rot`** ($60^\circ$) | V4.2 Log (`8 μm`) | `0.0562` | `0.2640` | `0.2700` | `0.900` / `+45.77°` (`1.00 / +60°`) | `10.1` / `8.0` | `868 / 0 / 0` |
+| **`circ_rot`** ($60^\circ$) | **V6.3 7D Helical T1 + MF-TuRBO** | **`0.0950`** | `0.1039` | `0.1408` | `0.9446` / **`+54.85°`** | **`8.0`** / **`8.0`** | `868 / 0 / 0` |
+| **`circ_rot`** ($60^\circ$) | **V6.3 7D Helical Multi-Topo + MF-TuRBO** | `0.1131` | **`0.0829`** | **`0.1402`** | `0.9452` / **`+56.37°`** | **`8.0`** / **`8.0`** | `712 / 64 / 92` (`18%` MT) |
+| **`comp_cloak`** (3-lobe) | V5.5 4D MF-DCO ($M_{20}$, `h>=8μm`) | `0.0422` | `0.0237` | `0.0484` | `0.3783` / `+1.96°` (`0.3679 / 0°`) | **`5.0` (FAIL)** / `8.0` | `618 / 0 / 0` |
+| **`comp_cloak`** (3-lobe) | **V6.4 10D Azimuthal MF-TuRBO ($M_{25}$)** | **`0.0295`** | **`0.0093`** | **`0.0309`** | **`0.3687`** (`+0.22%`) / **`+1.03°`** | **`8.0` (PASS)** / **`8.0`** | `327 / 191 / 100` (`47%` MT) |
+| **`comp_conc`** (3-lobe) | V5.5 4D MF-DCO ($M_{20}$, `h>=8μm`) | **`0.0245`** | **`0.0143`** | **`0.0283`** | `1.6424` / `+0.15°` (`1.6487 / 0°`) | `11.5` / `8.0` | `686 / 0 / 0` |
+| **`comp_conc`** (3-lobe) | **V6.4 10D Azimuthal MF-TuRBO ($M_{25}$)** | `0.0273` | `0.0188` | `0.0332` | `1.6380` (`-0.65%`) / `+0.26°` | **`8.2`** / **`8.0`** | `325 / 266 / 95` (`53%` MT) |
+| **`circ_cloak`** (benchmark) | V5.3 4D Scalar MF-DCO ($M_{25}$, `h>=8μm`) | **`0.0288`** | **`0.0018`** | **`0.0289`** | `0.3664` (`-0.4%`) / `0.00°` | `11.0` / `8.0` | `868 / 0 / 0` |
+| **`circ_cloak`** (benchmark) | **V6.5 5D Multi-Output MF-TuRBO ($M_{25}$)** | `0.0303` | `0.0025` | `0.0304` | `0.3701` (`+0.6%`) / `+0.00°` | **`8.0`** / **`8.0`** | `500 / 256 / 112` (`42%` MT) |
+| **`circ_conc`** (benchmark) | V5.3 4D Scalar MF-DCO ($M_{25}$, `h>=8μm`) | **`0.0237`** | `0.0107` | **`0.0260`** | `1.4907` (`-0.6%`) / `0.00°` | `13.3` / `8.0` | `868 / 0 / 0` |
+| **`circ_conc`** (benchmark) | **V6.5 5D Multi-Output MF-TuRBO ($M_{25}$)** | `0.0298` | **`0.0096`** | `0.0313` | `1.4919` (`-0.5%`) / `+0.00°` | **`8.2`** / **`8.0`** | `484 / 332 / 52` (`44%` MT) |
+
+**Key Engineering Synthesis**:
+1. **60° Circular Rotator Breakthrough (`V6.3`)**: Combining the exact $\det=1$ **7D Helical Concentrator-Rotator Pre-Compensation Map** (simultaneously compensating rotational shortfall $\theta_{0,\text{pre}} > 60^\circ$ and lattice-clipping attenuation $\eta_{\text{pre}} > 1.0$) with **Multi-Topology T1+T2+T3 + MF-TuRBO** jumps $M_{25}$ EM rotation from `45.77° → +56.37°` (**+10.60°** vs V4.2 `8 μm`, **+8.69°** vs V3 `4.8 μm`, and **+1.52° / -20% $J_{\text{core}}$** over Helical T1 alone), slashing combined error $L$ by **48%** (`0.270 → 0.1402`) under strict $h_{\min}, g_{\min} \ge 8.0\,\mu\text{m}$.
+2. **Complex 3-Lobe Cloak Dual Fix (`V6.4`)**: 10D azimuthal-harmonic multi-output MF-TuRBO simultaneously slashes `comp_cloak` combined error by **36%** (`0.0484 → 0.0309`, `gain = 0.3687` within **`0.22%`** of $e^{-1}$), halves parasitic rotation (`+1.96° → +1.03°`), and lifts minimum channel clearance from `5.0 μm` (failing) to **`8.0 μm`** (passing) at $M_{25}$ EM.
+3. **Honest Scope Boundary (`V6.4 comp_conc` & `V6.5`)**: On low-dimensional axisymmetric radial devices (`circ_cloak`, `circ_conc`) and well-behaved `comp_conc`, V5.3/V5.5's parsimonious 4D scalar-bias MF-DCO on T1 (`L = 0.0260–0.0289`) already sits near the physical $50\times 50$ finite-lattice floor — whereas Multi-Output MF-TuRBO + Multi-Topology delivers decisive gains specifically where **dimensionality ($7\text{--}10\text{D}$), azimuthal asymmetry (`comp_cloak`), or coupled gain–rotation pre-compensation (`circ_rot`)** govern performance.
