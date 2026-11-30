@@ -425,3 +425,41 @@ Both new exact $\det(\mathbf{K}^*/K_0)\equiv 1$ V6-A coordinate maps — **7D He
      - `circ_rot (Paper)`: `E = 0.1049, L = 0.2670, rot = +46.26°` (lowest `E` & `L`; `35.5%` 9D cells).
      - **`circ_rot (Log 60°, Strict Reg III h_eff ≥ 8 μm)`**: **`E = 0.0772 (-5.7% vs Rect, -12.4% vs 9-Preset), J = 0.2426, L = 0.2546, rot = +46.52° (beats Rect +46.28° & 9-Preset +46.10°), g = 9.1 μm`** (`44.2%` 9D cells).
      - **`comp_cloak (Paper, Strict Reg III h_eff ≥ 8 μm)`**: **`E = 0.0372 (-8.4% vs 9-Preset), J = 0.0558, L = 0.0671 (-7.6% vs 9-Preset, -8.8% vs Rect), rot = +0.29°, g = 8.0 μm`** (`47.1%` 9D cells).
+
+
+---
+
+## Capstone System-Level Benchmark: Original Paper (Zhu et al.) vs. Current Final Version Across All 6 Devices (`figV30`–`figV33`)
+
+- **Runner & Modules**: `python -m verification.run_capstone_paper_vs_current` (`verification/study_capstone_paper_vs_current.py`, `verification/plot_capstone_paper_vs_current.py`, cache fingerprint `09d0e35a8f2903e6`, `888.5 s` total)
+- **Unified Strict `8.0 μm` Multi-Family Library (`100,741` entries)**: Merges all verified `N=40` cut-cell full-tensor fixed-lattice Stokes libraries (`V6-TOMAS S0–S5 enriched` `20,736` + `Dense S1 Ellipse` `23,793` + `Dense S4 Fish` `18,516` + `Active-Gielis-9D` `37,696`) under uniform strict dual manufacturability ($h_{\text{eff}} \ge 8.0\,\mu\text{m}$, $g_{\text{per}} \ge 8.0\,\mu\text{m}$, $\text{max\_box} \le 0.95$).
+- **Unified Evaluation Protocol**: Every single one of the **6 original-paper devices** (`circ_cloak`, `circ_conc`, `circ_rot`, `comp_cloak`, `comp_conc`, `comp_rot`) is evaluated head-to-head on the **identical `1000×1000` ($M_{20}$, ~2M DOFs) 2-basis continuous omnidirectional cut-cell Stokes EM solver** (`rel_res ≤ 1.8e-10`, `n_overlaps = 0` throughout), archived in `verification/data/capstone_paper_vs_current_results.json` and figures **`figV30`–`figV33`**.
+
+### All-6-Devices End-to-End Head-to-Head Scorecard (`Paper Original Gen 0` → `Current Micro Only ≥8 μm` → `Current Full Co-Design ≥8 μm`)
+
+| Device (Target Gain / Rot) | Milestone (`M20` `1000×1000` Stokes EM) | $E_{\text{worst}}$ (`Δ%`) | $E_{p,\text{worst}}$ (mPa) | $\|\mathbf{C}-\mathbf{C}^*\|_2$ (`Δ%`) | Combined $L$ (`Δ%`) | Core Gain (`Rel Err`) | Core Rot (`Abs Err`) | Core CV | Parasitic Aniso | $h_{\text{eff}}$ / $g_{\min}$ ($\mu$m) | Non-Rect / 9D Share |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`circ_cloak`** (`0.3679 / 0°`) | Paper Original (Gen 0) | `0.1410` | `10.06` | `0.2386` | `0.2772` | `0.6065` (`64.9%`) | `-0.00°` | `5.87%` | `0.00%` | `27.2 / 15.3` | `0% / 0%` |
+| **`circ_cloak`** | Current Micro Only (`≥8 μm`) | `0.0527` | — | `0.0314` | `0.0613` (`-77.9%`) | `0.3993` (`8.5%`) | `-0.00°` | `5.4%` | — | `8.0 / 14.1` | `93.5% / 41.5%` |
+| **`circ_cloak`** | **Current Full Co-Design (`≥8 μm`)** | **`0.0386`** (`-72.6%`) | **`3.62`** (`-64.0%`) | **`0.0041`** (`-98.3%`) | **`0.0388`** (**`-86.0%`**) | **`0.3720`** (**`1.11%`**) | **`-0.00°`** | **`4.22%`** | `0.01%` | **`8.0 / 10.0 ✓`** | `85.3% / 27.7%` |
+| **`circ_conc`** (`1.5000 / 0°`) | Paper Original (Gen 0) | `0.1236` | `9.99` | `0.2281` | `0.2595` | `1.2719` (`15.2%`) | `+0.00°` | `6.18%` | `0.00%` | `20.8 / 14.4` | `0% / 0%` |
+| **`circ_conc`** | Current Micro Only (`≥8 μm`) | `0.0493` | — | `0.0338` | `0.0597` (`-77.0%`) | `1.4662` (`2.3%`) | `+0.00°` | `6.0%` | — | `8.2 / 17.5` | `87.1% / 26.7%` |
+| **`circ_conc`** | **Current Full Co-Design (`≥8 μm`)** | **`0.0329`** (`-73.4%`) | **`1.22`** (`-87.8%`) | **`0.0044`** (`-98.1%`) | **`0.0332`** (**`-87.2%`**) | **`1.4957`** (**`0.29%`**) | **`+0.00°`** | **`4.60%`** | `0.01%` | **`8.0 / 16.3 ✓`** | `92.6% / 30.4%` |
+| **`circ_rot`** (`1.0000 / +60°`) | Paper Original (Gen 0) | `0.2071` | `17.28` | `0.4742` | `0.5175` | `0.8670` (`13.3%`) | `+31.70°` (`28.3°`) | `3.24%` | `0.00%` | `12.8 / 11.8` | `0% / 0%` |
+| **`circ_rot`** | Current Micro Only (`≥8 μm`) | **`0.0763`** | — | `0.2440` | `0.2557` (`-50.6%`) | `0.9066` (`9.3%`) | `+46.40°` (`13.6°`) | `4.0%` | — | `8.0 / 9.8` | `87.1% / 30.0%` |
+| **`circ_rot`** | **Current Full Co-Design (`≥8 μm`)** | **`0.1080`** (`-47.8%`) | **`7.44`** (`-57.0%`) | **`0.0775`** (`-83.7%`) | **`0.1329`** (**`-74.3%`**) | **`0.9844`** (**`1.56%`**) | **`+55.62°`** (**`4.38°`**) | `5.00%` | `0.00%` | **`8.0 / 8.1 ✓`** | `78.3% / 21.0%` |
+| **`comp_cloak`** (`0.3679 / 0°`) | Paper Original (Gen 0) | `0.0949` | `7.82` | `0.2778` | `0.2936` | `0.6281` (`70.7%`) | `+0.04°` | `8.10%` | `5.66%` | `24.0 / 15.1` | `0% / 0%` |
+| **`comp_cloak`** | Current Micro Only (`≥8 μm`) | `0.0485` | — | `0.0484` | `0.0685` (`-76.7%`) | `0.4124` (`12.1%`) | `-0.03°` | `6.4%` | — | `8.0 / 10.4` | `91.6% / 35.1%` |
+| **`comp_cloak`** | **Current Full Co-Design (`≥8 μm`)** | **`0.0352`** (`-62.9%`) | **`4.20`** (`-46.2%`) | **`0.0074`** (`-97.3%`) | **`0.0360`** (**`-87.7%`**) | **`0.3687`** (**`0.23%`**) | **`+0.10°`** | **`7.51%`** | **`3.47%`** | **`8.0 / 8.3 ✓`** | `87.4% / 30.4%` |
+| **`comp_conc`** (`1.6487 / 0°`) | Paper Original (Gen 0) | `0.0849` | `7.91` | `0.3262` | `0.3371` | `1.3410` (`18.7%`) | `+0.08°` | `6.96%` | `2.82%` | `9.6 / 14.8` | `0% / 0%` |
+| **`comp_conc`** | Current Micro Only (`≥8 μm`) | `0.0371` | — | `0.0596` | `0.0702` (`-79.2%`) | `1.5944` (`3.3%`) | `-0.01°` | `6.5%` | — | `8.0 / 17.5` | `90.8% / 23.2%` |
+| **`comp_conc`** | **Current Full Co-Design (`≥8 μm`)** | **`0.0278`** (`-67.2%`) | **`1.59`** (`-79.9%`) | **`0.0093`** (`-97.1%`) | **`0.0294`** (**`-91.3%`**) | **`1.6452`** (**`0.21%`**) | **`+0.14°`** | **`4.70%`** | **`0.47%`** | **`8.0 / 15.2 ✓`** | `92.3% / 24.9%` |
+| **`comp_rot`** (`1.0000 / +22.5°`) | Paper Original (Gen 0) | `0.0945` | `8.22` | `0.1612` | `0.1869` | `0.9581` (`4.2%`) | `+13.74°` (`8.76°`) | `6.23%` | `1.25%` | `20.8 / 14.3` | `0% / 0%` |
+| **`comp_rot`** | Current Micro Only (`≥8 μm`) | `0.0308` | — | `0.0216` | `0.0376` (`-79.9%`) | `0.9983` (`0.17%`) | `+21.42°` (`1.08°`) | `2.2%` | — | `9.1 / 17.2` | `92.1% / 18.0%` |
+| **`comp_rot`** | **Current Full Co-Design (`≥8 μm`)** | **`0.0215`** (`-77.3%`) | **`2.38`** (`-71.1%`) | **`0.0014`** (`-99.1%`) | **`0.0215`** (**`-88.5%`**) | **`1.0001`** (**`0.01%`**) | **`+22.51°`** (**`0.01°`**) | **`1.40%`** | **`0.22%`** | **`8.0 / 10.3 ✓`** | `88.5% / 20.4%` |
+| **6-Device Mean** | **Paper Gen 0 → Current Final** | **`0.1243 → 0.0440` (`-64.6%`)** | **`10.21 → 3.41` (`-66.6%`)** | **`0.2844 → 0.0174` (`-93.9%`)** | **`0.3120 → 0.0486` (`-84.4%`)** | **Err `31.2% → 0.57%` (`-98.2%`)** | **Rot Err `18.5° → 2.2°` (`-88.1%`)** | **`6.10% → 4.57%` (`-25.0%`)** | **`1.62% → 0.70%` (`-57.1%`)** | **6/6 Strict `≥8.0 μm`, `0` ovlp** | **`87.4%` non-Rect (`25.9%` 9D)** |
+
+- **Key Capstone Takeaways**:
+  1. **Massive Universal Error Reduction Across All 6 Devices**: Combined omnidirectional loss $L = \sqrt{E_{\text{worst}}^2 + J_{\text{core}}^2}$ drops by **`74.3%–91.3%`** (`6`-device mean **`-84.4%`**, from `0.3120` down to **`0.0486`**); core spectral error $J_{\text{core}}$ collapses by **`83.7%–99.1%`** (`6`-device mean **`-93.9%`**); and worst-case external velocity & pressure perturbations drop by **`-64.6%`** and **`-66.6%`** (`10.21 → 3.41 mPa`).
+  2. **Pure Physics & Microstructure Upgrade Alone Accounts for `50.6%–79.9%` of the Gain**: Even with ZERO macro pre-compensation (`Current Micro Only ≥8 μm`), fixing the lattice-coupling homogenization bug + using minimum-distortion maps + the unified strict `8 μm` super-shape library cuts $L$ by `76.7%–79.9%` on 5 devices and `50.6%` on `circ_rot` (`+31.7° → +46.4°`), with `87.1%–93.5%` of shell cells organically preferring non-rectangular shapes (`S1–S5`, led by Gielis & Active-9D).
+  3. **2-Pass Full-Matrix MF-DCO Closes the Remaining Core Gap to Sub-Percent Precision**: Core gain relative error across all 6 devices plunges from **`31.2%` to `0.57%`** (`comp_rot` hits `+22.51°` vs `+22.50°` and `gain = 1.0001`, `0.01%` error, `CV = 1.40%`!), `circ_rot` leaps `+23.9°` (`+31.70° → +55.62°, gain = 0.9844`, `L = 0.1329`), and parasitic core anisotropy drops `-57.1%` — all while strictly preserving **`6/6` dual `h_eff ≥ 8.0 μm, g_min ≥ 8.0 μm, n_overlaps = 0`**!

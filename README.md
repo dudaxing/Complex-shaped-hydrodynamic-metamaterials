@@ -64,9 +64,12 @@ Complete, self-contained Python numerical reproduction of all simulations, micro
     ├── study_gielis_active_explorer.py   # Gielis-9D Matrix-Log SPD Ensemble + Active Learning + Parallel CMA-ES
     ├── plot_gielis_active_explorer.py    # Figure generator for figV28–figV29
     ├── run_gielis_active_explorer.py     # End-to-end cached runner for Gielis-9D active discovery
-    ├── REPORT.md               # Detailed quantitative report (V1–V6 TOMAS, Ellipse, 4-Family & Gielis-9D Active)
+    ├── study_capstone_paper_vs_current.py # Capstone All-6-Devices M20 benchmark (Paper Gen 0 vs Current Final >=8 um)
+    ├── plot_capstone_paper_vs_current.py  # Figure generator for figV30–figV33
+    ├── run_capstone_paper_vs_current.py   # End-to-end cached runner for Capstone All-6-Devices comparison
+    ├── REPORT.md               # Detailed quantitative report (V1–V6 TOMAS, Ellipse, 4-Family, Gielis-9D & Capstone)
     ├── data/                   # V1–V6 periodic Stokes DBs & verification JSON archives
-    └── figures/                # figV1–figV29 PNGs
+    └── figures/                # figV1–figV33 PNGs
 ```
 
 ## Quick Start
@@ -95,3 +98,18 @@ The pipeline reproduces:
 | Complex Rotator (L→R / T→B) | 3.42% / 3.27% / 3.35% | `+23.4°` / `+23.4°` | `+14.9°` / `+14.2°` | — |
 
 For detailed numerical and physical notes (including the non-singular exponential radial coordinate transformation verified against $\kappa_1, \kappa_2, \kappa_3$ to $\le 6 \times 10^{-5}$, the `match_metric` option in `homogenization.py`, and $M_{\text{cell}}=20\text{ vs }30$ grid convergence), see [`reproduction/README.md`](reproduction/README.md) and [`reproduction/data/summary_metrics.json`](reproduction/data/summary_metrics.json).
+
+
+## Capstone System-Level Upgrade vs. Original Paper (`v6-tomas-supershapes`, All 6 Devices, `1000×1000` $M_{20}$ Stokes EM)
+
+Evaluated head-to-head via `python -m verification.run_capstone_paper_vs_current` (`figV30`–`figV33`), combining fixed-lattice full-tensor homogenization, exact globally invertible coordinate maps, our unified `100,741`-entry strict `8.0 μm` multi-family super-shape + Active-Gielis-9D library, and 2-pass full-matrix MF-DCO:
+
+| Device (Target) | Paper Gen 0 $L$ (`E / J`) | **Current Final $L$ (`E / J`)** | **Combined $L$ Δ** | Paper Core → **Current Core** | Strict Dual `≥8 μm` (`h / g`) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Circular Cloak (`g=0.368`) | `0.2772` (`0.141 / 0.239`) | **`0.0388`** (`0.039 / 0.004`) | **`-86.0%`** | `0.607` → **`0.372`** (`1.1%` err) | `8.0 / 10.0 μm ✓` |
+| Circular Conc. (`g=1.500`) | `0.2595` (`0.124 / 0.228`) | **`0.0332`** (`0.033 / 0.004`) | **`-87.2%`** | `1.272` → **`1.496`** (`0.3%` err) | `8.0 / 16.3 μm ✓` |
+| Circular 60° Rot (`+60°`) | `0.5175` (`0.207 / 0.474`) | **`0.1329`** (`0.108 / 0.078`) | **`-74.3%`** | `+31.7° / 0.87` → **`+55.6° / 0.98`** | `8.0 / 8.1 μm ✓` |
+| Complex Cloak (`g=0.368`) | `0.2936` (`0.095 / 0.278`) | **`0.0360`** (`0.035 / 0.007`) | **`-87.7%`** | `0.628` → **`0.369`** (`0.2%` err) | `8.0 / 8.3 μm ✓` |
+| Complex Conc. (`g=1.649`) | `0.3371` (`0.085 / 0.326`) | **`0.0294`** (`0.028 / 0.009`) | **`-91.3%`** | `1.341` → **`1.645`** (`0.2%` err) | `8.0 / 15.2 μm ✓` |
+| Complex 22.5° Rot (`+22.5°`) | `0.1869` (`0.095 / 0.161`) | **`0.0215`** (`0.022 / 0.001`) | **`-88.5%`** | `+13.7° / 0.96` → **`+22.51° / 1.00`** | `8.0 / 10.3 μm ✓` |
+| **6-Device Mean** | `0.3120` (`0.124 / 0.284`) | **`0.0486`** (`0.044 / 0.017`) | **`-84.4%`** | **Gain Err `31.2% → 0.57%`** | **`6/6` Pass, `0` ovlp** |
