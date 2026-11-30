@@ -40,20 +40,24 @@ Complete, self-contained Python numerical reproduction of all simulations, micro
     ├── study_v2.py          # V2 audit: P0-2 mtype=11 check, 4-way ablation, xi_max(psi), 2-basis 1000×1000 EM
     ├── study_v3.py          # V3 realizability expansion: extended rectangle DB, 1000/1250 EM, tau-Pareto, 4-theta'
     ├── study_v4.py          # V4 discretization-aware co-design: FD Jacobian tests, (A,B,C) interface maps, h_min, active comp
-    ├── study_v5.py          # V5 parsimony (3/4/5/6-param), h_min>=8um, MF-DCO Darcy+EM feedback, 3x3 non-periodic Stokes, complex
-    ├── plot_verification.py # Publication figures Fig. V1 – Fig. V6 (V1 baseline)
-    ├── plot_v2.py           # Publication figures Fig. V7 – Fig. V9 (V2 high-fidelity)
-    ├── plot_v3.py           # Publication figures Fig. V10 – Fig. V12 (V3 extended DB & co-design)
-    ├── plot_v4.py           # Publication figures Fig. V13 – Fig. V15 (V4 boundary-aware & active compensation)
-    ├── plot_v5.py           # Publication figures Fig. V16 – Fig. V18 (V5 parsimony, MF-DCO & 3x3 homogenization)
-    ├── run_verification.py  # End-to-end V1 verification driver
-    ├── run_v2.py            # End-to-end V2 verification driver
-    ├── run_v3.py            # End-to-end V3 extended-DB & co-design driver
-    ├── run_v4.py            # End-to-end V4 discretization-aware M20/M25 EM driver
-    ├── run_v5.py            # End-to-end V5 manufacturing-constrained & multi-fidelity M20/M25 EM driver
-    ├── REPORT.md            # Detailed quantitative report (V1–V5)
-    ├── data/                # V1–V5 periodic Stokes DBs & verification JSON archives
-    └── figures/             # figV1–figV18 PNGs
+    ├── study_v5.py             # V5 parsimony (3/4/5/6-param), h_min>=8um, MF-DCO Darcy+EM feedback, 3x3 non-periodic Stokes, complex
+    ├── study_v6_tomas_micro.py # V6-B TOMAS Layer-1 S0-S5 full-tensor Stokes DB, N=150 audit, 3x3 compatibility & Matrix-Log SPD surrogate
+    ├── study_v6_tomas_macro.py # Dual-Track V6-A (Rect) vs V6-B (Hybrid TOMAS) 7D helical & 5D angle-precomp M20/M25 EM + Layer-2 gate
+    ├── plot_verification.py    # Publication figures Fig. V1 – Fig. V6 (V1 baseline)
+    ├── plot_v2.py              # Publication figures Fig. V7 – Fig. V9 (V2 high-fidelity)
+    ├── plot_v3.py              # Publication figures Fig. V10 – Fig. V12 (V3 extended DB & co-design)
+    ├── plot_v4.py              # Publication figures Fig. V13 – Fig. V15 (V4 boundary-aware & active compensation)
+    ├── plot_v5.py              # Publication figures Fig. V16 – Fig. V18 (V5 parsimony, MF-DCO & 3x3 homogenization)
+    ├── plot_v6_tomas.py        # Publication figures Fig. V19 – Fig. V21 (V6-A/B TOMAS envelopes, neighborhood & M25 EM)
+    ├── run_verification.py     # End-to-end V1 verification driver
+    ├── run_v2.py               # End-to-end V2 verification driver
+    ├── run_v3.py               # End-to-end V3 extended-DB & co-design driver
+    ├── run_v4.py               # End-to-end V4 discretization-aware M20/M25 EM driver
+    ├── run_v5.py               # End-to-end V5 manufacturing-constrained & multi-fidelity M20/M25 EM driver
+    ├── run_v6_tomas.py         # End-to-end Dual-Track V6-A & V6-B TOMAS Layer-1 M20/M25 EM driver
+    ├── REPORT.md               # Detailed quantitative report (V1–V6 TOMAS)
+    ├── data/                   # V1–V6 periodic Stokes DBs & verification JSON archives
+    └── figures/                # figV1–figV21 PNGs
 ```
 
 ## Quick Start
