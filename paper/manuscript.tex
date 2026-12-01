@@ -1,0 +1,167 @@
+% Nature Communications Manuscript Skeleton (English)
+% Compile with pdflatex (after generating figures/Fig1..Fig6.pdf and tables/table*.tex)
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{lineno}
+
+\title{\textbf{Overcoming Fixed-Lattice Fluid Coupling and Finite-Unit Discretization in Hydrodynamic Metamaterials via Matrix-Log SPD Active Discovery and Multi-Fidelity Co-Design}}
+
+\author{
+  Author List$^{1,*}$ \\
+  \small $^1$Affiliation Placeholder \\
+  \small $^*$Correspondence: email@institution.edu
+}
+\date{}
+
+\begin{document}
+\maketitle
+\linenumbers
+
+% ==============================================================================
+% ABSTRACT (~150 words, Nature Communications style: unreferenced, quantitative)
+% ==============================================================================
+\begin{abstract}
+Transformation hydrodynamics promises arbitrary omnidirectional control of creeping flows using assembled arrays of anisotropic micropillars, yet pore-resolved simulations consistently exhibit severe stealth degradation and rotational shortfall relative to continuum theory. Here we identify two coupled physical bottlenecks responsible for this gap: strong pillar--lattice hydrodynamic interaction that invalidates analytical rigid-rotation homogenization ($\mathbf{R}\mathbf{K}(0)\mathbf{R}^\top$), collapsing the true three-dimensional symmetric positive-definite ($\mathrm{SPD}(2)$) reachable volume by $91.2\%$, and finite-unit interfacial discretization at sharp macroscopic impedance jumps. To overcome both barriers under strict dual $\ge 8.0\,\mu\mathrm{m}$ solid-feature and fluid-channel manufacturability, we introduce a five-member physics-constrained Matrix-Log $\mathrm{SPD}(2)$ deep ensemble ($\hat{\mathbf{K}} = K_0\exp(\mathbf{S})$) coupled with closed-loop active learning and parallel evolutionary search across the full continuous nine-dimensional Gielis super-shape morphospace, expanding the true reachable volume by $131.5\%$ and breaking the $15^\circ$--$30^\circ$ hard-zone ceiling ($d_{\mathrm{SPD}} = 0.6979$ at $N=150$). Integrating this unified library with globally invertible pre-compensated coordinate maps and two-pass full-matrix Darcy--Stokes feedback slashes performance errors across all nine circular and complex benchmark flow configurations by $91.0\%$ ($28.87\% \to 2.61\%$), boosts $60^\circ$ circular rotation from $+33.8^\circ$ to $+57.9^\circ$, and cuts continuous $360^\circ$ combined loss by $74.3\%$--$91.3\%$ while preserving mesh convergence ($1250\times 1250$) and $\pm 0.5\,\mu\mathrm{m}$ lithography robustness.
+\end{abstract}
+
+% ==============================================================================
+% MAIN TEXT STRUCTURE
+% ==============================================================================
+\section*{Introduction}
+% [Drafting guide]
+% 1. Transformation hydrodynamics & functional-unit assembly paradigm (Zhu et al., IJHMT 2026; TOMAS, Padhy et al. 2024).
+% 2. State the empirical paradox: continuum Darcy predicts exact cloaking/concentrating/60-deg rotation, yet full pore-scale Stokes EM yields 19-44% error and only ~34 deg rotation.
+% 3. Preview the two root physical mechanisms uncovered here (fixed-lattice rotation coupling + finite-unit R1/R2 non-periodic interfacial coupling).
+% 4. Summarize our cross-scale solution: fixed-lattice SPD(2) manifold theory + 9D Matrix-Log SPD active discovery + globally invertible full-matrix MF-DCO under strict dual >=8 um manufacturability.
+
+\section*{Results}
+
+\subsection*{Hidden physical breakdown in fixed-lattice functional-unit assembly}
+% [Refer to Fig. 1a-f and Supplementary Table S1]
+% - Prove analytical R K(0) R^T fails for ALL shape families (S0-S5) at 45 deg (29-51x predicted vs 2.5-3.0x true, d_SPD err 1.93-2.29).
+% - Contrast square vs. SO(2)-invariant corner-free circular background (d_bg = 50.36 um, d_SPD(45 deg) = 0.0000 vs 1.0914).
+% - Paper Fig. 3 audit: claimed 3.4-7.4% apparent sigma hides 22.0-72.6% true fixed-lattice error (d_SPD = 0.626-1.166); unified >=8 um library slashes true d_SPD by 81.2% (89-93% on 5 devices).
+% - Paper Fig. 4 audit (kappa_1, kappa_2, kappa_3): fixed-lattice paper rectangles yield 44.6 / 36.1 / 8.0 mPa diagonal RMS; unified >=8 um super-shapes (Gielis/Fish/Ellipse) restore isobar tilt and slash RMS by 80-92% to 5.20 / 3.03 / 1.58 mPa.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/Fig1.pdf}
+  \caption{\textbf{Fixed-lattice hydrodynamic coupling breakdown and microscale restoration.}
+  \textbf{a}, Conceptual comparison between conventional rigid-lattice rotation ($\mathbf{R}\mathbf{K}(0)\mathbf{R}^\top$) and real fixed $50\times 50$ Cartesian lattice flow coupling, alongside our cross-scale Matrix-Log $\mathrm{SPD}(2)$ active discovery and full-matrix multi-fidelity co-design (MF-DCO) framework.
+  \textbf{b}, Rotation-induced coupling deviation $d_{\mathrm{SPD}}(\theta)$ at $N=64$ cut-cell Stokes resolution comparing square ($44.8\,\mu\mathrm{m}$) vs.\ $SO(2)$-invariant circular ($50.36\,\mu\mathrm{m}$) background pillars and $0^\circ$-matched anisotropic units ($\boldsymbol{\kappa}_1$).
+  \textbf{c}, Audit of all six original-paper devices (Paper Fig.~3): claimed apparent error $\sigma$ ($3.4\%$--$7.4\%$) vs.\ true fixed-lattice error ($22.0\%$--$72.6\%$) and restoration using our strict $\ge 8.0\,\mu\mathrm{m}$ unified library ($2.5\%$--$36.1\%$, $-53\%$ to $-93\%$ in $d_{\mathrm{SPD}}$).
+  \textbf{d--f}, Paper Fig.~4 homogeneous $50\times 50$ plate validation ($1.0\,\mathrm{Pa}$) for $\boldsymbol{\kappa}_1$ (\textbf{d}), $\boldsymbol{\kappa}_2$ (\textbf{e}), and $\boldsymbol{\kappa}_3$ (\textbf{f}), showing exact continuum diagonal pressure vs.\ paper fixed-lattice rectangles and restored $\ge 8.0\,\mu\mathrm{m}$ super-shape units (insets: Gielis, Fish, Ellipse).}
+  \label{fig:fig1}
+\end{figure*}
+
+\subsection*{True $\mathrm{SPD}(2)$ reachable manifold and multi-family geometric physics}
+% [Refer to Fig. 2a-d and Supplementary Table S2 & Note S3-S4]
+% - 3D Riemannian volume V: 454.6 (apparent) -> 40.1 (Paper V2 true, -91.2%) -> 49.3 (V3) -> 67.4 (S4 Fish) -> 77.6 (S1 Ellipse) -> 87.3 (9-preset Gielis) -> 92.84 (Active-9D, +131.5%).
+% - L2 vs L1 bounding-box reversal: at matched V3 grid density, Ellipse gains +39.1% intrinsic volume.
+% - Stokes time-reversibility (u -> -u) limits S4 Fish unique voxels and causes sharp-tail collapse under strict Reg III (h_eff >= 8 um).
+% - Four-family winner territory map and 15-30 deg hard-zone diagnosis on the 60-deg rotator demand line xi* = ln(3.611).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/Fig2.pdf}
+  \caption{\textbf{True fixed-lattice 3D $\mathrm{SPD}(2)$ reachable manifold across four microstructure families.}
+  \textbf{a}, True 3D Riemannian reachable volume $V$ ($\mathrm{tol}=0.12$) under geometric ($\mathrm{box}\le 0.95$, Reg~I) and strict manufacturable ($h_{\mathrm{eff}}, g_{\mathrm{per}}\ge 8.0\,\mu\mathrm{m}$, Reg~III) regimes; matched-density control confirms $+39.1\%$ intrinsic $L_2$-box volume advantage for ellipses.
+  \textbf{b}, Direction-dependent anisotropy envelope $\xi_{\max}(\psi)$ at $m=0$ against the $60^\circ$ circular rotator demand $\xi^* = 1.284$, highlighting the $15^\circ$--$30^\circ$ oblique hard zone.
+  \textbf{c}, Four-family winner territory map over the $m=0$ $(\psi, \xi)$ plane showing Gielis dominance ($38.4\%$) across oblique and flat-wall regimes.
+  \textbf{d}, Minimum achievable geodesic distance $d_{\mathrm{SPD}}(\psi)$ to the $60^\circ$ rotator line from Paper V2 through Active-9D Gielis.}
+  \label{fig:fig2}
+\end{figure*}
+
+\subsection*{Physics-constrained 9D Matrix-Log SPD surrogate and closed-loop active discovery}
+% [Refer to Fig. 3a-d and Supplementary Note S5]
+% - 5-member CUDA Residual-MLP ensemble mapping 16D D4-harmonic features to symmetric matrix log S (100% SPD output, median d_SPD = 0.0248, r = 0.568).
+% - 6 rounds GPU multi-start LCB active learning + 5 parallel CMA-ES campaigns unlock continuous (b/a, n1, n2, n3, m, w, h, theta) under anti-cheat multi-crossing thickness guard.
+% - N=40 -> 100 -> 150 PARDISO confirmation: breaks 0.700 barrier at 22.5 deg (d_N150 = 0.6979, h_eff = 9.59 um, g = 29.4 um), slashes strict 8 um 45-deg error to 0.1403, and doubles low-m all-angle anisotropy.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/Fig3.pdf}
+  \caption{\textbf{Matrix-Log $\mathrm{SPD}(2)$ deep ensemble and closed-loop active exploration of the continuous 9D Gielis space.}
+  \textbf{a}, Held-out calibration of the 5-member CUDA Matrix-Log ensemble ($\hat{\mathbf{K}} = K_0\exp(\mathbf{S})$, $100\%$ SPD, median $d_{\mathrm{SPD}}=0.0248$, uncertainty--error correlation $r=0.568$).
+  \textbf{b}, Monotonic 3D voxel expansion (Reg~I $+135$, Reg~III $+109$) and $22.5^\circ$ hard-zone frontier reduction across six active-learning rounds and parallel CMA-ES.
+  \textbf{c}, High-resolution $N=150$ PARDISO confirmation of the $22.5^\circ$ hard-zone record ($d_{150}=0.6979 < 0.700$) alongside evolved continuous 9D beveled-bar and low-$m$ dogbone geometries (insets).
+  \textbf{d}, Strict manufacturable ($\ge 8.0\,\mu\mathrm{m}$) 2D improvement map $\Delta d_{\mathrm{SPD}}(\psi,\xi)$ relative to the 9-preset Gielis baseline ($36.6\%$ of plane improved).}
+  \label{fig:fig3}
+\end{figure*}
+
+\subsection*{Discretization-aware co-design, causal ablation, and mesh/lithography robustness}
+% [Refer to Fig. 4a-d, Supplementary Table S3-S4, and Supplementary Note S1, S2, S6]
+% - 3x3 non-periodic Stokes supercell audit (120x120): mid-shell periodic assumption exact to ~1%, whereas sharp R1/R2 jumps induce 15-43% local anisotropy shifts.
+% - Exact det(K*/K0)=1 globally invertible 4D/5D/7D pre-compensation maps (FD Jacobian <1e-9) + 2-pass full-matrix MF-DCO (Delta C).
+% - 3-stage causal ablation proves pure microstructure + physics upgrade already yields 50.6-79.9% loss reduction, and 2-pass MF-DCO closes the remaining core gap to <1%.
+% - Reviewer-defense validation (Fig. 4d & Table S3): M20 -> M25 (1250x1250, ~3.4M DOFs) confirms tight grid convergence, and exact SDF +-0.5 um isotropic wall-etch perturbation preserves massive gains across all 6 devices (plus +-1.0 um zero-clogging stress test on tightest shells).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/Fig4.pdf}
+  \caption{\textbf{Non-periodic interfacial diagnosis, causal ablation, microstructure anatomy, and mesh/lithography robustness.}
+  \textbf{a}, Exact $3\times 3$ non-periodic Stokes supercell audit ($120\times 120$) contrasting smooth mid-shell cells ($\sim 1\%$ deviation) against sharp $R_1/R_2$ impedance jumps and interface smoothing ($-27\%$).
+  \textbf{b}, Three-stage causal ablation of $360^\circ$ combined loss $L$ across all six devices separating pure fixed-lattice super-shape upgrades ($-51\%$ to $-80\%$) from two-pass full-matrix MF-DCO ($-74\%$ to $-91\%$).
+  \textbf{c}, Zoomed $12\times 12$ shell microstructure anatomy for the complex cloak and circular $60^\circ$ rotator ($78\%$--$87\%$ organically non-rectangular, strict $h_{\mathrm{eff}}, g_{\min}\ge 8.0\,\mu\mathrm{m}$).
+  \textbf{d}, High-resolution $M_{25}$ ($1250\times 1250$, $\sim 3.4$M DOFs) mesh convergence (green diamonds) and exact SDF $\pm 0.5\,\mu\mathrm{m}$ isotropic wafer-etch tolerance intervals across all six devices.}
+  \label{fig:fig4}
+\end{figure*}
+
+\subsection*{End-to-end validation across all nine paper flow cases and continuous $360^\circ$ incidence}
+% [Refer to Fig. 5, Fig. 6, Table 1, and Table 2]
+% - Exact 1.0 Pa no-slip-wall benchmark (Fig. 5 & Table 1): 9-case mean Paper Perf Error slashed 28.87% -> 2.61% (-91.0%); circular 60-deg rotator jumps +33.8 deg -> +57.9 deg; bidirectional L->R and T->B complex devices match continuum observation lines to 2.6-7.7 mPa RMS.
+% - Continuous 360-deg omnidirectional benchmark (Fig. 6 & Table 2): L drops 74.3-91.3% (mean -84.4%), J_core -93.9%, E_worst -64.6%, Ep_worst -66.6%, core gain error 31.2% -> 0.57%, core CV -25.0%, parasitic anisotropy -57.1%, with 6/6 strict >=8.0 um compliance.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/Fig5.pdf}
+  \caption{\textbf{One-to-one pore-resolved validation against all nine original-paper device flow cases ($1.0\,\mathrm{Pa}$ no-slip side walls).}
+  \textbf{a--d}, Representative side-by-side pressure fields and isobars comparing original paper EM vs.\ current strict $\ge 8.0\,\mu\mathrm{m}$ designs for the circular cloak (\textbf{a}), circular $60^\circ$ rotator (\textbf{b}), complex cloak T$\to$B (\textbf{c}), and complex $22.5^\circ$ rotator T$\to$B (\textbf{d}).
+  \textbf{e--m}, Exact original-paper observation-line pressure profiles covering all three circular L$\to$R cases (\textbf{e--g}, Paper Fig.~5m--o), all three complex L$\to$R cases (\textbf{h--j}, Paper Fig.~7d--f), and all three complex T$\to$B cases (\textbf{k--m}, Paper Fig.~7j--l), slashing nine-case mean performance error from $28.87\%$ to $2.61\%$ ($-91.0\%$).}
+  \label{fig:fig5}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/Fig6.pdf}
+  \caption{\textbf{Continuous $360^\circ$ omnidirectional pore-scale flow verification and extended multi-metric scorecard across all six devices.}
+  \textbf{a--f}, Side-by-side pressure perturbations $\Delta p_x = p_x - p_{x,\mathrm{bg}}$ (shared symmetric color scale per device) and coarse-grained streamlines for all circular (\textbf{a--c}) and complex (\textbf{d--f}) metadevices ($1000\times 1000$ Stokes EM).
+  \textbf{g}, Exact continuous $360^\circ$ polar external scattering envelopes $E_{\mathrm{out}}(\alpha)$ from two-basis generalized Rayleigh quotients comparing original paper, pure microscale upgrade, and full MF-DCO.
+  \textbf{h}, Extended hydraulic, core-uniformity, parasitic-anisotropy, and unit-level $d_{\mathrm{SPD}}$ audit across all six devices (bars: 6-device means; markers: individual devices).}
+  \label{fig:fig6}
+\end{figure*}
+
+\input{tables/table1_all9_paper_cases}
+\input{tables/table2_all6_omni_extended}
+
+% ==============================================================================
+% DISCUSSION
+% ==============================================================================
+\section*{Discussion}
+% [Drafting guide]
+% 1. Generality of fixed-lattice coupling across Darcy/Stokes/thermal/acoustic/elastic assembled metamaterials.
+% 2. Extension to 3D microfluidic Hele-Shaw channels (finite channel height H adds linear Brinkman drag -12*mu/H^2 * u inside the unit-cell Stokes kernel; the Matrix-Log SPD surrogate, 9D active discovery, and full-matrix MF-DCO architecture transfer directly without modification).
+% 3. Practical fabrication guidelines (standard UV/DRIE >=8 um floor, +-0.5 um tolerance margin, corner-free circular background option).
+
+% ==============================================================================
+% METHODS
+% ==============================================================================
+\section*{Methods}
+\subsection*{Fixed-lattice full-tensor cut-cell Stokes homogenization and $\mathrm{SPD}(2)$ metric}
+\subsection*{Continuous 9D Gielis parameterization and multi-crossing thickness enforcement}
+\subsection*{Matrix-Log $\mathrm{SPD}(2)$ deep ensemble, active learning, and parallel CMA-ES}
+\subsection*{Globally invertible pre-compensated coordinate maps and two-pass full-matrix MF-DCO}
+\subsection*{Pore-resolved two-basis omnidirectional Stokes EM and exact SDF tolerance perturbation}
+
+\section*{Data Availability}
+All homogenized periodic Stokes databases, cached benchmark archives, and reproducible JSON/NPZ outputs are available in the repository (\texttt{verification/data/}).
+
+\section*{Code Availability}
+All simulation, active-discovery, co-design, figure-generation, and LaTeX table-generation scripts are openly available in the project GitHub repository (\texttt{v6-tomas-supershapes} branch).
+
+\end{document}

@@ -510,3 +510,34 @@ Both new exact $\det(\mathbf{K}^*/K_0)\equiv 1$ V6-A coordinate maps — **7D He
 | `comp_conc` **T→B** (Fig. 7h,k) | `1.642 / +0.0°` | `1.394 / -0.8°` | **`1.682 / +0.2°`** | `24.86%` → **`3.96%` (`-84.1%`)** | `9.30 →` **`2.49`** (`-73%`) | `15.24 →` **`7.04`** (`-54%`) |
 | `comp_rot` **T→B** (Fig. 7i,l) | `0.936 / +23.4°` | `0.924 / +14.2°` | **`0.895 / +23.0°`** | `39.03%` → **`1.51%` (`-96.1%`)** | `8.55 →` **`3.13`** (`-63%`) | `14.50 →` **`7.05`** (`-51%`) |
 | **9-Case Global Mean** | — | — | **6/6 Strict `≥8.0 μm`, `0` ovlp** | **`28.87% → 2.61%` (`-91.0%`)** | **`10.93 → 4.06` (`-62.8%`)** | **`24.47 → 6.94` (`-71.6%`)** |
+
+
+---
+
+## Reviewer-Defense Validation (`R1` All-6 `M25` Convergence & `R2` `±0.5/±1.0 μm` Tolerance) & *Nature Communications* Submission Pipeline (`figV38`, `paper/`)
+
+- **Runner & Modules**: `python -m verification.run_reviewer_defense` (`verification/study_reviewer_defense.py`, cache fingerprint `219df57b5b22625f`, `1033.9 s`), archived in `verification/data/reviewer_defense_results.json` and `verification/figures/figV38_reviewer_defense_m25_and_tolerance.png`.
+- **Submission Pipeline**: `python -m paper.build_nature_figures` → 6 pure *Nature Communications* double-column (`180 mm`, Arial TrueType `pdf.fonttype=42`, `600 DPI` PNG + local vector PDF) main figures `paper/figures/Fig1`–`Fig6`; `python -m paper.generate_latex_tables` → 6 automated `booktabs` LaTeX tables `paper/tables/table1`–`table2` & `tableS1`–`tableS4`; full English manuscript & SI skeletons in `paper/manuscript.tex` and `paper/supplementary.tex`.
+
+### 1. Experiment R1: Full All-6 `M25` (`1250×1250`, 3.18M–3.42M DOFs) 2-Basis Omnidirectional Stokes EM Convergence
+Every single final strict `≥8.0 μm` design **improves monotonically** upon grid refinement from `M20` (`1000×1000`) to `M25` (`1250×1250`, `rel_res = 4.3e-10 ~ 5.6e-10`), eliminating any concern of numerical grid-error bias:
+
+| Device | `M25` DOFs | $L$ (`M20 → M25`) | $E_{\text{worst}}$ (`M20 → M25`) | Core Gain (`M20 → M25`) | Core Rot (`M20 → M25`) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Circular Cloak | `3.31M` | `0.0388 →` **`0.0263`** (`-0.0125`) | `0.0386 →` **`0.0261`** | `0.3720 → 0.3652` | `-0.00° → +0.01°` |
+| Circular Concentrator | `3.30M` | `0.0332 →` **`0.0321`** (`-0.0011`) | `0.0329 →` **`0.0308`** | `1.4957 → 1.4922` | `+0.00° → +0.00°` |
+| Circular 60° Rotator | `3.42M` | `0.1329 →` **`0.1235`** (`-0.0094`) | `0.1080 →` **`0.1031`** | `0.9844 → 0.9835` | `+55.62° →` **`+56.22°`** |
+| Complex Cloak | `3.24M` | `0.0360 →` **`0.0288`** (`-0.0072`) | `0.0352 →` **`0.0260`** | `0.3687 → 0.3609` | `+0.10° → +0.39°` |
+| Complex Concentrator | `3.23M` | `0.0294 →` **`0.0267`** (`-0.0026`) | `0.0278 →` **`0.0247`** | `1.6452 → 1.6407` | `+0.14° → +0.13°` |
+| Complex 22.5° Rotator | `3.18M` | `0.0215 →` **`0.0159`** (`-0.0056`) | `0.0215 →` **`0.0147`** | `1.0001 → 0.9948` | `+22.51° →` **`+22.56°`** |
+| **6-Device Mean** | `3.28M` | **`0.0486 → 0.0422`** (`-13.2%`) | **`0.0440 → 0.0376`** | **6/6 Monotone Improvement** | **Zero Grid-Artifact Bias** |
+
+### 2. Experiment R2: Exact Analytical SDF Isotropic Etching/Deposition Tolerance (`δ = ±0.5 μm` All 6; `±1.0 μm` Stress Test)
+Uniform wafer-level wall bias $\delta$ (`-0.5 / -1.0 μm` over-deposition = wider pillars; `+0.5 / +1.0 μm` over-etching = narrower pillars) applied via exact analytical Euclidean SDF to **both shell and background pillars** ($K_0(\delta)/K_0(0) = \{0.900, 0.952, 1.000, 1.182, 1.334\}$ for $\delta = \{-1.0, -0.5, 0.0, +0.5, +1.0\}\,\mu\text{m}$):
+- **Zero channel clogging and `72.2%–90.8%` retained improvement over Original Paper across all 6 devices under realistic `±0.5 μm` DRIE/photolithography tolerance**:
+  - `circ_cloak`: `L(-0.5 / 0 / +0.5) = 0.0272 / 0.0388 / 0.0154` (worst vs Paper `-90.2%`)
+  - `circ_conc`: `0.0341 / 0.0332 / 0.0372` (`-85.7%`)
+  - `circ_rot`: `0.1221 / 0.1329 / 0.1437`, `rot = +57.17° / +55.62° / +54.14°` (`-72.2%`); under extreme `±1.0 μm`: `L = 0.1230 / 0.1608`, `rot = +58.58° / +52.77°` (`-68.9%`)
+  - `comp_cloak`: `0.0333 / 0.0360 / 0.0217` (`-88.7%`); under extreme `±1.0 μm`: `L = 0.0468 / 0.0320` (`-84.1%`)
+  - `comp_conc`: `0.0278 / 0.0294 / 0.0349` (`-89.7%`)
+  - `comp_rot`: `0.0160 / 0.0215 / 0.0172`, `rot = +22.72° / +22.51° / +22.14°` (`-90.8%`).

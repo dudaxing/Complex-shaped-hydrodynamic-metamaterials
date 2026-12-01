@@ -70,9 +70,20 @@ Complete, self-contained Python numerical reproduction of all simulations, micro
     ├── study_paper_cases_comparison.py    # 1-to-1 Paper Cases Comparison (Figs. 3, 4, 5, 6 & 7: 3 units + 9 flow cases)
     ├── plot_paper_cases_comparison.py     # Figure generator for figV34–figV37 (exact paper BCs & obs lines)
     ├── run_paper_cases_comparison.py      # End-to-end cached runner for 1-to-1 Paper Cases Comparison
-    ├── REPORT.md               # Detailed quantitative report (V1–V6 TOMAS, Ellipse, 4-Family, Gielis-9D & 1-to-1 Paper Cases)
+    ├── study_reviewer_defense.py          # Reviewer-Defense R1 (all-6 M25 1250x1250 convergence) & R2 (±0.5/±1.0 um SDF tolerance)
+    ├── run_reviewer_defense.py            # End-to-end cached runner & figV38 generator for R1 & R2
+    ├── REPORT.md               # Detailed quantitative report (V1–V6 TOMAS, Ellipse, 4-Family, Gielis-9D, 1-to-1 & Reviewer Defense)
     ├── data/                   # V1–V6 periodic Stokes DBs & verification JSON archives
-    └── figures/                # figV1–figV37 PNGs
+    └── figures/                # figV1–figV38 PNGs
+└── paper/                      # Nature Communications submission pipeline
+    ├── __init__.py
+    ├── nature_style.py         # Nature Communications 180 mm vector/600 DPI Arial TrueType styling & panel helpers
+    ├── build_nature_figures.py # Generates pure submission-grade Fig1–Fig6 (.pdf local + .png 600 DPI)
+    ├── generate_latex_tables.py # Automated JSON -> booktabs LaTeX table generator (Tables 1–2 & S1–S4)
+    ├── manuscript.tex          # Full English Nature Communications manuscript LaTeX skeleton
+    ├── supplementary.tex       # Supplementary Information LaTeX skeleton (Tables S1–S4, Notes S1–S7)
+    ├── tables/                 # Auto-generated booktabs LaTeX tables (table1–2, tableS1–S4)
+    └── figures/                # Fig1–Fig6 (600 DPI PNG tracked; local vector PDFs gitignored)
 ```
 
 ## Quick Start

@@ -1,0 +1,59 @@
+% Nature Communications Supplementary Information Skeleton
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thesection}{Supplementary Note S\arabic{section}:}
+
+\title{\textbf{Supplementary Information}\\[4pt]
+\large Overcoming Fixed-Lattice Fluid Coupling and Finite-Unit Discretization in Hydrodynamic Metamaterials via Matrix-Log SPD Active Discovery and Multi-Fidelity Co-Design}
+\author{Author List}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\clearpage
+
+\section{Coordinate Transformation Audit, Exact Pre-Compensated Maps, and Finite-Difference Jacobian Verification}
+% Details: Paper Eq. (5) typo & linear singularity, exact det(K*/K0)=1 4D boundary-aware radial,
+% 7D helical concentrator-rotator, and 5D complex angle-precompensated radial maps;
+% 65x256 continuous global invertibility gate (min det F > 0.08) and Cartesian FD Jacobian checks (<1e-9).
+
+\section{Cut-Cell Stokes Solver Formulation, High-Resolution Mesh Convergence ($M_{20}\to M_{25}$), and Isotropic Lithography Tolerance Audit}
+% Details: Shortley-Weller cut-cell alpha guard, PARDISO mtype=-2 residual gate (<=1e-8),
+% N=40->100->150 unit convergence, M20->M25 (1250x1250, ~3.4M DOFs) all-6 convergence,
+% and exact Euclidean SDF +-0.5 / +-1.0 um wafer-level etching tolerance audit (figV38).
+\input{tables/tableS3_m25_and_tolerance}
+
+\section{Microscale Audit of Paper Figs.~3 and 4, Four-Way Database Ablation, and Corner-Free Circular Background}
+% Details: Exact 2,295-cell N=40 fixed-lattice audit of Paper Fig. 3, Paper Fig. 4 (k1, k2, k3),
+% V4 formal 4-way DB ablation, matched-V3-density Ellipse L2 control (+39.1% V),
+% and SO(2)-invariant circular background pillar (d_bg = 50.36 um, figV22-figV24).
+\input{tables/tableS1_fig3_fig4_unit_audit}
+
+\section{Four-Family 3D $\mathrm{SPD}(2)$ Reachable Manifold and Strict Concave-Safe Thickness Verification}
+% Details: S0-S5 geometry definitions, odd-m closure/symmetry enforcement, multi-crossing horizontal
+% & vertical solid-segment guard strict_gielis_min_thickness_um, and Reg I/II/III tables (figV25-figV27).
+\input{tables/tableS2_four_family_3d_space}
+
+\section{Five-Member Matrix-Log $\mathrm{SPD}(2)$ Deep Ensemble, Active Learning, and Parallel CMA-ES Details}
+% Details: 16D D4-harmonic feature encoding, Residual-MLP architecture, CUDA training hyper-parameters,
+% uncertainty calibration (r=0.568), 6-round LCB active learning, 5 parallel CMA-ES campaigns,
+% and 5-criterion Layer-2 entry-gate evaluation (figV21, figV28-figV29).
+
+\section{Generalized $3\times 3$ Non-Periodic Stokes Homogenization and Interfacial Coupling}
+% Details: 120x120 MAC cut-cell supercell solver, uniform control verification (d_SPD ~ 1e-14),
+% mid-shell vs. R1/R2 interface coupling table, and neighborhood-compatibility objective (figV18, figV20).
+
+\section{Complete Reproducible Co-Design Parameters, Shape Compositions, and Full 12-Case Visual Archive}
+% Details: Exact optimal parameter vectors and shape counts for all 6 final >=8 um devices,
+% plus full-resolution diagnostic visual archives (figV30-figV38).
+\input{tables/tableS4_codesign_parameters}
+
+\end{document}
