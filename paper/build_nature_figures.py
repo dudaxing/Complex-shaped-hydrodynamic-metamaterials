@@ -52,6 +52,7 @@ def _load_all_data():
         "g9":   json.load(open(os.path.join(DATA_DIR, "gielis9d_active_discovery_results.json"), encoding="utf-8")),
         "v5":   json.load(open(os.path.join(DATA_DIR, "verification_v5_results.json"), encoding="utf-8")),
         "rd":   json.load(open(os.path.join(DATA_DIR, "reviewer_defense_results.json"), encoding="utf-8")),
+        "m5":   json.load(open(os.path.join(DATA_DIR, "five_member_integration_results.json"), encoding="utf-8")),
     }
 
 
@@ -197,117 +198,115 @@ def build_fig1(D):
 
 
 # ==============================================================================
-# FIG. 2: True 3D SPD(2) Reachable Manifold & Multi-Family Geometry Physics
+# FIG. 2: 5-Member Microscale Exploration & Simultaneous Integration (SPD(2))
 # ==============================================================================
 def build_fig2(D):
     apply_nature_rc()
-    fig = plt.figure(figsize=(DOUBLE_COL_IN, 134.0 * MM_TO_IN))
-    gs = GridSpec(2, 2, figure=fig, left=0.08, right=0.97, top=0.955, bottom=0.08, wspace=0.28, hspace=0.35)
+    fig = plt.figure(figsize=(DOUBLE_COL_IN, 138.0 * MM_TO_IN))
+    gs = GridSpec(2, 2, figure=fig, left=0.08, right=0.97, top=0.955, bottom=0.08, wspace=0.28, hspace=0.36)
 
-    f4 = D["f4"]; g9 = D["g9"]
-    vol_db = f4["f1_3d_space"]["volume_3d_tol012"]["per_db"]
-    g9_end = g9["active_discovery"]["round_logs"][-1]["metrics"]
+    m5 = D["m5"]
+    g1_r1 = m5["g1_3d_manifold_and_synergy"]["regimes"]["RegI"]["per_db"]
+    g1_r3 = m5["g1_3d_manifold_and_synergy"]["regimes"]["RegIII"]["per_db"]
+    g2 = m5["g2_envelopes_and_winner"]
 
-    # --- a: 3D Riemannian Volume across Families & Manufacturing Regimes ---
+    c_m = {
+        "S0_Rect":         PAL["rect"],
+        "S1_Ellipse":      PAL["ellipse"],
+        "S2_Capsule":      PAL["micro"],
+        "S3_Superellipse": PAL["superell"],
+        "S4_Fish":         "#F0B429",
+        "S5_Gielis9D":     "#C0392B",
+        "Int_5Member":     "#111827",
+    }
+
+    # --- a: 3D Riemannian Volume across ALL 5 Members + 5-Member Integration ---
     ax_a = fig.add_subplot(gs[0, 0])
     add_panel_label(ax_a, "a", x=-0.16, y=1.05)
-    fams = ["Paper V2\nRect", "V3 Ext\nRect", "S4\nFish", "S1\nEllipse", "9-Preset\nGielis", "Active-9D\nGielis"]
-    v_r1 = [vol_db["Paper_V2_Rect"]["riemann_vol"], vol_db["Ext_V3_Rect"]["riemann_vol"],
-            vol_db["S4_Fish"]["riemann_vol"], vol_db["S1_Ellipse"]["riemann_vol"],
-            vol_db["S5_Gielis"]["riemann_vol"], g9_end["RegI"]["riemann_vol_3d"]]
-    v_r3 = [np.nan, vol_db["Rect_RegII"]["riemann_vol"],
-            vol_db["Fish_RegIII"]["riemann_vol"], vol_db["Ell_RegIII"]["riemann_vol"],
-            vol_db["Gielis_RegIII"]["riemann_vol"], g9_end["RegIII"]["riemann_vol_3d"]]
-    xf = np.arange(len(fams)); bw = 0.36
+    fkeys = ["Paper_V2_Rect", "S0_Rect", "S1_Ellipse", "S2_Capsule",
+             "S3_Superellipse", "S4_Fish", "S5_Gielis9D", "Int_5Member"]
+    flbls = ["Paper\nV2", "S0\nRect", "S1\nEll", "S2\nCap", "S3\nSE", "S4\nFish", "S5\nG9D", "5-Mem\nInt"]
+    v_r1 = [g1_r1[k]["riemann_vol"] for k in fkeys]
+    v_r3 = [g1_r3[k]["riemann_vol"] for k in fkeys]
+    xf = np.arange(len(fkeys)); bw = 0.37
     ax_a.bar(xf - bw/2, v_r1, bw, color=PAL["curr"], label="Reg I (geom. box ≤ 0.95)")
-    ax_a.bar(xf + bw/2, np.nan_to_num(v_r3, nan=0.0), bw, color=PAL["micro"], label="Reg III (strict h_eff, g ≥ 8 μm)")
-    for i, val in enumerate(v_r1):
-        ax_a.text(xf[i] - bw/2, val + 1.5, f"{val:.1f}", ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=PAL["curr"])
-    for i, val in enumerate(v_r3):
-        if np.isfinite(val):
-            ax_a.text(xf[i] + bw/2, val + 1.5, f"{val:.1f}", ha="center", va="bottom", fontsize=5.6, color="#0B5345")
-    ax_a.annotate("+131.5%\nvs Paper", xy=(5 - bw/2, 92.8), xytext=(3.6, 102),
-                  arrowprops=dict(arrowstyle="->", color=PAL["gielis"], lw=0.9),
-                  fontsize=6.0, fontweight="bold", color=PAL["gielis"], ha="center")
-    ax_a.text(0.03, 0.95, "Matched V3 density:\nEllipse $L_2$ box +39.1% $V$", transform=ax_a.transAxes,
-              va="top", ha="left", fontsize=5.7, bbox=dict(boxstyle="round,pad=0.2", fc="#F8F9FA", ec="#BDC3C7", lw=0.5))
-    ax_a.set_xticks(xf); ax_a.set_xticklabels(fams, fontsize=6.0)
-    ax_a.set_ylabel("True 3D SPD(2) volume V")
-    ax_a.set_ylim(0, 118)
+    ax_a.bar(xf + bw/2, v_r3, bw, color=PAL["micro"], label="Reg III (strict $h_{\\mathrm{eff}}, g \\geq 8\\,\\mu$m)")
+    for i, (va, vb) in enumerate(zip(v_r1, v_r3)):
+        ax_a.text(xf[i] - bw/2, va + 1.5, f"{va:.0f}", ha="center", va="bottom", fontsize=5.1, fontweight="bold", color=PAL["curr"])
+        ax_a.text(xf[i] + bw/2, vb + 1.5, f"{vb:.1f}", ha="center", va="bottom", fontsize=4.8, color="#0B5345")
+    ax_a.annotate("+194% vs Paper\n(+69.8% Reg III vs S0)", xy=(7 - bw/2, 117.8), xytext=(4.3, 128),
+                  arrowprops=dict(arrowstyle="->", color=PAL["gielis"], lw=0.85),
+                  fontsize=5.3, fontweight="bold", color=PAL["gielis"], ha="center")
+    ax_a.set_xticks(xf); ax_a.set_xticklabels(flbls, fontsize=5.5)
+    ax_a.set_ylabel("True 3D SPD(2) volume $V$")
+    ax_a.set_ylim(0, 146)
     ax_a.grid(axis="y", ls=":", alpha=0.4)
-    ax_a.legend(loc="upper left", bbox_to_anchor=(0.0, 0.80), fontsize=5.7)
+    ax_a.legend(loc="upper left", fontsize=5.3)
 
-    # --- b: Directional Anisotropy Envelope xi_max(psi) at m=0 ---
+    # --- b: Strict >=8 um Directional Anisotropy Envelope xi_max(psi; m=0) ---
     ax_b = fig.add_subplot(gs[0, 1])
     add_panel_label(ax_b, "b", x=-0.16, y=1.05)
-    env = f4["f2_directional"]["env_m0"]
-    psi = np.asarray(env["psi_deg"], dtype=float)
-    sel = (psi >= 0.0) & (psi <= 45.0)
-    ps = psi[sel]
-    ax_b.axhline(float(np.log(3.61100664)), color="#2C3E50", ls="--", lw=1.0, label="60° rotator target ξ* = 1.284")
-    for k, col, ls, lbl in [
-        ("Paper_V2_Rect", PAL["paper"], ":",  "Paper V2 Rect"),
-        ("Ext_V3_Rect",   PAL["rect"],  "-.", "V3 Ext Rect"),
-        ("S4_Fish",       PAL["fish"],  "--", "S4 Fish"),
-        ("S1_Ellipse",    PAL["ellipse"], "-", "S1 Ellipse"),
-        ("S5_Gielis",     PAL["cont"],  "-",  "9-Preset Gielis"),
-    ]:
-        ax_b.plot(ps, np.asarray(env[k])[sel], ls=ls, color=col, lw=1.2, label=lbl)
-    g9_env = g9["active_discovery"]["env_m0"]
-    ax_b.plot(g9_env["psi_deg"], g9_env["active_9d_RegI"], "-", color=PAL["curr"], lw=1.8, label="Active-9D Gielis")
+    psi = np.asarray(g2["envelopes_m0"]["psi_45"], dtype=float)
+    env3 = g2["envelopes_m0"]["regimes"]["RegIII"]
+    ax_b.axhline(float(np.log(3.61100664)), color="#2C3E50", ls="--", lw=0.9, label="60° target $\\xi^*=1.284$")
+    ax_b.plot(psi, env3["Paper_V2_Rect"], ":", color="#95A5A6", lw=1.0, label="Paper V2 Rect")
+    ax_b.plot(psi, env3["S0_Rect"], "-.", color=c_m["S0_Rect"], lw=1.0, label="S0 Rect (≥8 μm)")
+    for k, lbl in [("S1_Ellipse", "S1 Ell"), ("S2_Capsule", "S2 Cap"),
+                   ("S3_Superellipse", "S3 SE"), ("S4_Fish", "S4 Fish"), ("S5_Gielis9D", "S5 G9D")]:
+        ax_b.plot(psi, env3[k], "-", color=c_m[k], lw=1.05, alpha=0.9, label=lbl)
+    ax_b.plot(psi, env3["Int_5Member"], "-", color=c_m["Int_5Member"], lw=1.9, zorder=8, label="5-Member Int")
     ax_b.axvspan(15.0, 30.0, color="#FADBD8", alpha=0.35, zorder=0)
-    ax_b.text(22.5, 1.66, "15°–30°\nhard zone", ha="center", va="top", fontsize=5.8, color=PAL["paper"], fontweight="bold")
+    ax_b.text(22.5, 1.56, "15°–30°\nhard zone", ha="center", va="top", fontsize=5.5, color=PAL["paper"], fontweight="bold")
     ax_b.set_xlabel("Principal-axis orientation $\\psi$ (°)")
-    ax_b.set_ylabel("Max realizable anisotropy $\\xi_{\\max}$ ($m = 0$)")
-    ax_b.set_xlim(0, 45); ax_b.set_ylim(0.35, 2.40)
+    ax_b.set_ylabel("Strict $\\geq 8\\,\\mu$m $\\xi_{\\max}$ ($m=0$)")
+    ax_b.set_xlim(0, 45); ax_b.set_ylim(0.30, 2.25)
     ax_b.grid(True, ls=":", alpha=0.4)
-    ax_b.legend(loc="upper right", ncol=2, fontsize=5.3)
+    ax_b.legend(loc="upper right", ncol=2, fontsize=5.0)
 
-    # --- c: 2D m=0 Four-Family Winner Territory Map (Reg I) ---
+    # --- c: 2D m=0 Five-Member Winner Territory Map (Strict >=8 um) ---
     ax_c = fig.add_subplot(gs[1, 0])
     add_panel_label(ax_c, "c", x=-0.16, y=1.05)
-    wm = f4["f2_directional"]["winner_maps"]
+    wm = g2["winner_map_reg3"]
     xi_g = np.asarray(wm["xi_grid"]); psi_g = np.asarray(wm["psi_grid"])
-    code = np.asarray(wm["RegI"]["winner_code"], dtype=float)
-    # Distinct colorblind-safe Okabe-Ito palette: Tie=light gray, Rect=slate, Ell=blue, Fish=gold, Gielis=crimson-coral
-    disp = np.where(code < 0, 0, code + 1)
-    c_fish_wm, c_gielis_wm = "#F0B429", "#C0392B"
-    cmap_w = ListedColormap(["#EAECEE", PAL["rect"], PAL["ellipse"], c_fish_wm, c_gielis_wm])
-    ax_c.imshow(disp.T, origin="lower", extent=[psi_g[0], psi_g[-1], xi_g[0], xi_g[-1]],
-                aspect="auto", cmap=cmap_w, vmin=-0.5, vmax=4.5, interpolation="nearest")
-    ax_c.axhline(float(np.log(3.61100664)), color="white", ls="--", lw=1.1)
-    ax_c.text(44.0, 1.32, "$\\xi^*$ (60° rot)", ha="right", va="bottom", fontsize=5.8, color="white", fontweight="bold")
-    sh = wm["RegI"]["win_shares_xi_ge_0p3"]
+    W_arr = np.asarray(wm["winner_id"], dtype=int)
+    f5_order = wm["member_order"]
+    cmap5 = ListedColormap([c_m[k] for k in f5_order] + ["#EAECEE"])
+    ax_c.imshow(W_arr, origin="lower", extent=[psi_g[0], psi_g[-1], xi_g[0], xi_g[-1]],
+                aspect="auto", cmap=cmap5, vmin=-0.5, vmax=5.5, interpolation="nearest")
+    ax_c.plot(psi, env3["Int_5Member"], color="white", ls="--", lw=1.2)
+    ax_c.text(44.0, 1.32, "5-Mem hull", ha="right", va="bottom", fontsize=5.5, color="white", fontweight="bold")
+    sh = wm["shares"]
     leg_p = [
-        Patch(fc=c_gielis_wm,    label=f"Gielis ({sh.get('S5_Gielis', 0)*100:.1f}%)"),
-        Patch(fc=PAL["rect"],    label=f"Rect ({sh.get('Ext_V3_Rect', 0)*100:.1f}%)"),
-        Patch(fc=PAL["ellipse"], label=f"Ellipse ({sh.get('S1_Ellipse', 0)*100:.1f}%)"),
-        Patch(fc=c_fish_wm,      label=f"Fish ({sh.get('S4_Fish', 0)*100:.1f}%)"),
-        Patch(fc="#EAECEE", ec="#999999", lw=0.4, label="Tie / Unreached"),
+        Patch(fc=c_m["S2_Capsule"],      label=f"S2 Cap ({sh['S2_Capsule']*100:.1f}%)"),
+        Patch(fc=c_m["S5_Gielis9D"],     label=f"S5 G9D ({sh['S5_Gielis9D']*100:.1f}%)"),
+        Patch(fc=c_m["S3_Superellipse"], label=f"S3 SE ({sh['S3_Superellipse']*100:.1f}%)"),
+        Patch(fc=c_m["S1_Ellipse"],      label=f"S1 Ell ({sh['S1_Ellipse']*100:.1f}%)"),
+        Patch(fc=c_m["S4_Fish"],         label=f"S4 Fish ({sh['S4_Fish']*100:.1f}%)"),
+        Patch(fc="#EAECEE", ec="#999999", lw=0.4, label=f"Tie ({sh['tie']*100:.1f}%)"),
     ]
-    ax_c.legend(handles=leg_p, loc="upper right", fontsize=5.4, framealpha=0.94)
+    ax_c.legend(handles=leg_p, loc="upper right", fontsize=5.0, framealpha=0.94, ncol=2)
     ax_c.set_xlabel("Principal-axis orientation $\\psi$ (°)")
     ax_c.set_ylabel("Log-anisotropy $\\xi = \\frac{1}{2}\\ln(\\lambda_1/\\lambda_2)$")
-    ax_c.set_xlim(0, 45); ax_c.set_ylim(0.0, 2.2)
+    ax_c.set_xlim(0, 45); ax_c.set_ylim(0.30, 2.20)
 
-    # --- d: 60-deg Rotator Demand Line d_SPD(psi) Across Generations ---
+    # --- d: Strict >=8 um 60-deg Rotator Demand Line (Single Members vs 5-Member Int) ---
     ax_d = fig.add_subplot(gs[1, 1])
     add_panel_label(ax_d, "d", x=-0.16, y=1.05)
-    r60 = f4["f2_directional"]["rotator_60_line"]
-    psi_r = np.asarray(r60["psi_deg"])
-    c_r = r60["curves"]
-    ax_d.plot(psi_r, c_r["Paper_V2_Rect"]["d_spd"], ":",  color=PAL["paper"], lw=1.3, label="Paper V2 Rect (max 1.038)")
-    ax_d.plot(psi_r, c_r["Ext_V3_Rect"]["d_spd"],   "-.", color=PAL["rect"],  lw=1.2, label="V3 Ext Rect (max 0.751)")
-    ax_d.plot(psi_r, c_r["S1_Ellipse"]["d_spd"],    "--", color=PAL["ellipse"], lw=1.1, label="S1 Ellipse (max 0.726)")
-    ax_d.plot(psi_r, c_r["S5_Gielis"]["d_spd"],     "-",  color=PAL["cont"],  lw=1.2, label="9-Preset Gielis (max 0.720)")
-    ax_d.plot(psi_r, g9_end["RegI"]["rot60_curve"],   "-",  color=PAL["curr"],  lw=1.7, label="Active-9D Reg I (max 0.687)")
-    ax_d.plot(psi_r, g9_end["RegIII"]["rot60_curve"], "--", color=PAL["micro"], lw=1.3, label="Active-9D Reg III $\\geq 8\\,\\mu$m (0.687)")
+    r3 = g2["rotator_60_line"]["regimes"]["RegIII"]
+    ax_d.plot(psi, r3["Paper_V2_Rect"]["d_spd"], ":", color="#95A5A6", lw=1.1, label=f"Paper V2 ({r3['Paper_V2_Rect']['max_d']:.3f})")
+    ax_d.plot(psi, r3["S0_Rect"]["d_spd"], "-.", color=c_m["S0_Rect"], lw=1.05, label=f"S0 Rect ({r3['S0_Rect']['max_d']:.3f})")
+    for k, lbl in [("S1_Ellipse", "S1 Ell"), ("S2_Capsule", "S2 Cap"),
+                   ("S3_Superellipse", "S3 SE"), ("S4_Fish", "S4 Fish"), ("S5_Gielis9D", "S5 G9D")]:
+        ax_d.plot(psi, r3[k]["d_spd"], "-", color=c_m[k], lw=1.05,
+                  label=f"{lbl} ({r3[k]['max_d']:.3f}/{r3[k]['mean_d']:.3f})")
+    ax_d.plot(psi, r3["Int_5Member"]["d_spd"], "-", color=c_m["Int_5Member"], lw=1.9, zorder=8,
+              label=f"5-Mem Int ({r3['Int_5Member']['max_d']:.3f}/{r3['Int_5Member']['mean_d']:.3f})")
     ax_d.axvspan(15.0, 30.0, color="#FADBD8", alpha=0.30, zorder=0)
     ax_d.set_xlabel("Principal-axis orientation $\\psi$ (°)")
-    ax_d.set_ylabel("Min achievable $d_{\\mathrm{SPD}}$ to 60° line")
+    ax_d.set_ylabel("Strict $\\geq 8\\,\\mu$m $d_{\\mathrm{SPD}}$ to 60° line")
     ax_d.set_xlim(0, 45); ax_d.set_ylim(0, 1.15)
     ax_d.grid(True, ls=":", alpha=0.4)
-    ax_d.legend(loc="upper right", fontsize=5.3)
+    ax_d.legend(loc="upper left", fontsize=4.85, ncol=1, framealpha=0.92)
 
     return save_nature_fig(fig, OUT_DIR, "Fig2")
 

@@ -72,9 +72,12 @@ Complete, self-contained Python numerical reproduction of all simulations, micro
     ├── run_paper_cases_comparison.py      # End-to-end cached runner for 1-to-1 Paper Cases Comparison
     ├── study_reviewer_defense.py          # Reviewer-Defense R1 (all-6 M25 1250x1250 convergence) & R2 (±0.5/±1.0 um SDF tolerance)
     ├── run_reviewer_defense.py            # End-to-end cached runner & figV38 generator for R1 & R2
-    ├── REPORT.md               # Detailed quantitative report (V1–V6 TOMAS, Ellipse, 4-Family, Gielis-9D, 1-to-1 & Reviewer Defense)
-    ├── data/                   # V1–V6 periodic Stokes DBs & verification JSON archives
-    └── figures/                # figV1–figV38 PNGs
+    ├── study_five_member_integration.py   # 5-Member independent exploration (S1–S5, dense S2+S3) -> 5-Member simultaneous integration
+    ├── plot_five_member_integration.py    # Figure generator for figV39–figV41 (3D synergy, all-6 M20 EM & 2x6 CAD showcase)
+    ├── run_five_member_integration.py     # End-to-end cached runner for 5-member exploration & integration study
+    ├── REPORT.md               # Detailed quantitative report (V1–V6, 5-Member Integration, 1-to-1 & Reviewer Defense)
+    ├── data/                   # V1–V6 + S1–S5 periodic Stokes DBs & verification JSON archives
+    └── figures/                # figV1–figV41 PNGs
 └── paper/                      # Nature Communications submission pipeline
     ├── __init__.py
     ├── nature_style.py         # Nature Communications 180 mm vector/600 DPI Arial TrueType styling & panel helpers

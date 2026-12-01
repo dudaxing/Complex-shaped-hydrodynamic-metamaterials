@@ -214,38 +214,68 @@ def gen_tableS1_fig3_fig4(pc):
     return _write_tex("tableS1_fig3_fig4_unit_audit.tex", body)
 
 
-def gen_tableS2_four_family_3d(f4, g9):
-    vol = f4["f1_3d_space"]["volume_3d_tol012"]["per_db"]
-    g9_end = g9["active_discovery"]["round_logs"][-1]["metrics"]
+def gen_tableS2_four_family_3d(f4, g9, m5):
+    g1_r1 = m5["g1_3d_manifold_and_synergy"]["regimes"]["RegI"]["per_db"]
+    g1_r3 = m5["g1_3d_manifold_and_synergy"]["regimes"]["RegIII"]["per_db"]
+    r60_r3 = m5["g2_envelopes_and_winner"]["rotator_60_line"]["regimes"]["RegIII"]
+    g3 = m5["g3_n150_new_champions"]
+    sm = m5["g5_all6_m20_em"]["pure_micro_6dev_summary"]
     n150 = {x["label"]: x for x in g9["n150_verification"]}
-    rows = [
-        ("Paper $50\\times 50$ apparent (ideal $\\mathbf{R}\\mathbf{K}\\mathbf{R}^\\top$)", "2,025", "61.1\\%", "454.6", "---", "---"),
-        ("Paper V2 rectangle (true fixed lattice)", "8,860", f"{vol['Paper_V2_Rect']['voxel_frac']*100:.1f}\\%", f"{vol['Paper_V2_Rect']['riemann_vol']:.2f}", "1.038", "---"),
-        ("Extended V3 rectangle (Reg I, $h\\ge 4.8\\,\\mu$m)", "11,928", f"{vol['Ext_V3_Rect']['voxel_frac']*100:.1f}\\%", f"{vol['Ext_V3_Rect']['riemann_vol']:.2f}", "0.751", "0.7526"),
-        ("S4 Fish dense (Reg I)", "40,590", f"{vol['S4_Fish']['voxel_frac']*100:.1f}\\%", f"{vol['S4_Fish']['riemann_vol']:.2f}", "0.731", "0.7510"),
-        ("S1 Ellipse dense (Reg I)", "33,566", f"{vol['S1_Ellipse']['voxel_frac']*100:.1f}\\%", f"{vol['S1_Ellipse']['riemann_vol']:.2f}", "0.726", "0.7323"),
-        ("S5 Gielis 9-preset (Reg I)", "53,280", f"{vol['S5_Gielis']['voxel_frac']*100:.1f}\\%", f"{vol['S5_Gielis']['riemann_vol']:.2f}", "0.720", "0.7432"),
-        ("\\textbf{Active-Gielis-9D (Reg I)}", "70,864", f"\\textbf{{{g9_end['RegI']['voxel_frac_3d']*100:.2f}\\%}}", f"\\textbf{{{g9_end['RegI']['riemann_vol_3d']:.2f}}}", f"\\textbf{{{g9_end['RegI']['rot60_d_22p5']:.4f}}}", f"\\textbf{{{n150['active_rot22p5_RegIII']['by_N']['N150']['d_target']:.4f}}}"),
-        ("Rectangle Reg II ($h\\ge 8, g\\ge 8\\,\\mu$m)", "10,062", f"{vol['Rect_RegII']['voxel_frac']*100:.1f}\\%", f"{vol['Rect_RegII']['riemann_vol']:.2f}", "0.751", "0.7526"),
-        ("S4 Fish Reg III ($h_{\\mathrm{eff}}, g\\ge 8\\,\\mu$m)", "18,516", f"{vol['Fish_RegIII']['voxel_frac']*100:.1f}\\%", f"{vol['Fish_RegIII']['riemann_vol']:.2f}", "0.731", "---"),
-        ("S1 Ellipse Reg III ($h_{\\mathrm{eff}}, g\\ge 8\\,\\mu$m)", "23,793", f"{vol['Ell_RegIII']['voxel_frac']*100:.1f}\\%", f"{vol['Ell_RegIII']['riemann_vol']:.2f}", "0.726", "0.7323"),
-        ("S5 Gielis 9-preset Reg III ($h_{\\mathrm{eff}}, g\\ge 8\\,\\mu$m)", "26,412", f"{vol['Gielis_RegIII']['voxel_frac']*100:.1f}\\%", f"{vol['Gielis_RegIII']['riemann_vol']:.2f}", "0.720", "0.7432"),
-        ("\\textbf{Active-Gielis-9D Reg III ($h_{\\mathrm{eff}}, g\\ge 8\\,\\mu$m)}", "37,696", f"\\textbf{{{g9_end['RegIII']['voxel_frac_3d']*100:.2f}\\%}}", f"\\textbf{{{g9_end['RegIII']['riemann_vol_3d']:.2f}}}", f"\\textbf{{{g9_end['RegIII']['rot60_d_22p5']:.4f}}}", f"\\textbf{{{n150['active_rot22p5_RegIII']['by_N']['N150']['d_target']:.4f}}}"),
+
+    n150_map = {
+        "S0_Rect":         "0.7526",
+        "S1_Ellipse":      "0.7323",
+        "S2_Capsule":      f"{g3['S2_Capsule_rot22p5_reg3']['by_N']['N150']['d_target']:.4f}",
+        "S3_Superellipse": f"{g3['S3_Superellipse_rot22p5_reg3']['by_N']['N150']['d_target']:.4f}",
+        "S4_Fish":         "0.7510",
+        "S5_Gielis9D":     f"{n150['active_rot22p5_RegIII']['by_N']['N150']['d_target']:.4f}",
+        "Int_5Member":     f"{n150['active_rot22p5_RegIII']['by_N']['N150']['d_target']:.4f}",
+    }
+    labels = [
+        ("Paper_V2_Rect",   "Paper V2 rectangle (fixed lattice)"),
+        ("S0_Rect",         "S0 Rectangle baseline (V3 ext.)"),
+        ("S1_Ellipse",      "Member 1: S1 Ellipse (dense)"),
+        ("S2_Capsule",      "Member 2: S2 Capsule (dense)"),
+        ("S3_Superellipse", "Member 3: S3 Superellipse ($n\\neq 2$, dense)"),
+        ("S4_Fish",         "Member 4: S4 Fish (dense)"),
+        ("S5_Gielis9D",     "Member 5: S5 Gielis-9D (active)"),
+        ("Int_5Member",     "\\textbf{5-Member Integrated (S1$\\cup$S2$\\cup$S3$\\cup$S4$\\cup$S5)}"),
+        ("Int_All6",        "All-6 Union (S0$\\cup$S1--S5)"),
     ]
-    tex_rows = "\n".join(f"  {a} & {b} & {c} & {d} & {e} & {f} \\\\" for a, b, c, d, e, f in rows)
+    rows = []
+    for k, lbl in labels:
+        a1, a3 = g1_r1[k], g1_r3[k]
+        d225_n40 = f"{r60_r3[k]['max_d']:.4f}" if k in r60_r3 else "---"
+        d225_n150 = n150_map.get(k, "---")
+        em_L = f"{sm[k]['mean_L']:.4f}" if k in sm else "---"
+        em_d = f"{sm[k]['mean_avg_spd']:.3f}" if k in sm else "---"
+        bold = k == "Int_5Member"
+        fmt = (lambda s: f"\\textbf{{{s}}}") if bold else (lambda s: s)
+        s_ent = f"{a1['n_entries']:,}"
+        s_r1  = f"{a1['voxel_frac']*100:.1f}\\% / {a1['riemann_vol']:.1f}"
+        s_r3  = f"{a3['voxel_frac']*100:.1f}\\% / {a3['riemann_vol']:.1f}"
+        s_225 = f"{d225_n40} / {d225_n150}"
+        rows.append(
+            f"  {lbl} & {fmt(s_ent)} & {fmt(s_r1)} & {fmt(s_r3)} & "
+            f"{fmt(s_225)} & {fmt(em_d)} & {fmt(em_L)} \\\\"
+        )
+
     body = (
         "% Auto-generated by paper/generate_latex_tables.py — DO NOT EDIT MANUALLY\n"
         "\\begin{table*}[t]\n"
         "\\centering\n"
-        "\\caption{\\textbf{Supplementary Table S2: True 3D $\\mathrm{SPD}(2)$ reachable manifold volume ($\\mathrm{tol}=0.12$, $6{,}500$-voxel grid) and $22.5^\\circ$ hard-zone $N=150$ PARDISO confirmation across shape families and manufacturing regimes.}}\n"
+        "\\caption{\\textbf{Supplementary Table S2: Complete 5-member microscale independent exploration vs.\\ simultaneous 5-member integration.} "
+        "3D $\\mathrm{SPD}(2)$ reachable manifold coverage and Riemannian volume $V$ ($\\mathrm{tol}=0.12$, $6{,}500$-voxel grid) under geometric Reg~I ($\\mathrm{box}\\le 0.95$) and strict manufacturable Reg~III ($h_{\\mathrm{eff}}, g\\ge 8.0\\,\\mu\\mathrm{m}$), "
+        "$22.5^\\circ$ hard-zone $d_{\\mathrm{SPD}}$ ($N=40$ and $N=150$ PARDISO), and 6-device controlled pure-microstructure $M_{20}$ ($1000\\times 1000$) Stokes EM mean error.}\n"
         "\\label{tab:S2_3d_space}\n"
-        "\\begin{tabular}{lccccc}\n"
+        "\\resizebox{\\textwidth}{!}{%\n"
+        "\\begin{tabular}{lcccccc}\n"
         "\\toprule\n"
-        "Library / Regime & Entries & 3D voxel cover & 3D Riem.\\ vol.\\ $V$ & $22.5^\\circ$ $d_{\\mathrm{SPD}}$ ($N=40$) & $22.5^\\circ$ $d_{\\mathrm{SPD}}$ ($N=150$) \\\\\n"
+        "Microscale Member / Integration & Reg~I Entries & Reg~I Cover / $V$ & Strict Reg~III Cover / $V$ & $22.5^\\circ$ $d_{\\mathrm{SPD}}$ ($N40$/$N150$) & 6-Dev Unit $d_{\\mathrm{SPD}}$ & 6-Dev $M_{20}$ Mean $L$ \\\\\n"
         "\\midrule\n"
-        + tex_rows + "\n"
+        + "\n".join(rows) + "\n"
         "\\bottomrule\n"
-        "\\end{tabular}\n"
+        "\\end{tabular}}\n"
         "\\end{table*}\n"
     )
     return _write_tex("tableS2_four_family_3d_space.tex", body)
@@ -337,12 +367,13 @@ def main():
     f4  = json.load(open(os.path.join(DATA_DIR, "four_family_reachability_results.json"), encoding="utf-8"))
     g9  = json.load(open(os.path.join(DATA_DIR, "gielis9d_active_discovery_results.json"), encoding="utf-8"))
     rd  = json.load(open(os.path.join(DATA_DIR, "reviewer_defense_results.json"), encoding="utf-8"))
+    m5  = json.load(open(os.path.join(DATA_DIR, "five_member_integration_results.json"), encoding="utf-8"))
 
     outs = [
         gen_table1_all9_paper_cases(pc),
         gen_table2_all6_omni_extended(cap),
         gen_tableS1_fig3_fig4(pc),
-        gen_tableS2_four_family_3d(f4, g9),
+        gen_tableS2_four_family_3d(f4, g9, m5),
         gen_tableS3_m25_and_tolerance(rd),
         gen_tableS4_codesign_params(cap),
     ]

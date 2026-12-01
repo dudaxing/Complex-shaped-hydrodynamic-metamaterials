@@ -541,3 +541,32 @@ Uniform wafer-level wall bias $\delta$ (`-0.5 / -1.0 μm` over-deposition = wide
   - `comp_cloak`: `0.0333 / 0.0360 / 0.0217` (`-88.7%`); under extreme `±1.0 μm`: `L = 0.0468 / 0.0320` (`-84.1%`)
   - `comp_conc`: `0.0278 / 0.0294 / 0.0349` (`-89.7%`)
   - `comp_rot`: `0.0160 / 0.0215 / 0.0172`, `rot = +22.72° / +22.51° / +22.14°` (`-90.8%`).
+
+
+---
+
+## 5-Member Microscale Study: Independent Exploration & Head-to-Head Comparison (`S1`–`S5` vs. `S0` Baseline) → Simultaneous 5-Member Integration (`figV39`–`figV41`)
+
+- **Runner & Modules**: `python -m verification.run_five_member_integration` (`verification/study_five_member_integration.py`, `verification/plot_five_member_integration.py`, cache fingerprint `359785c75c2c974c`, `1517.8 s`), archived in `verification/data/five_member_integration_results.json`, `verification/data/five_member_showcase_designs.npz`, and figures **`figV39`–`figV41`** (also synchronized into *Nature Communications* **`Fig2`** and **`tableS2_four_family_3d_space.tex`**).
+- **Two New Parity-Density Full-Domain `N=40` Cut-Cell Stokes DBs**:
+  - **`S2 Capsule Dense`** (`stokes_full_tensor_s2_capsule_dense_N40.npz`): `7,651` canonical solves → **`26,994`** D4-expanded entries (`33.9 s`).
+  - **`S3 Superellipse Dense`** (`stokes_full_tensor_s3_superellipse_dense_N40.npz`, 7 Lamé exponents $n\in\{1.2,1.5,2.5,3,4,6,8\}$, strictly $n\neq 2$): `17,043` canonical solves → **`59,130`** D4-expanded entries (`83.9 s`).
+  - Combined 5-Member Simultaneous Integration (`Int_5Member = S1∪S2∪S3∪S4∪S5`): **`230,591`** `Reg I` entries (`0%` rectangles).
+
+### 1. Independent 3D SPD(2) Manifold Comparison vs. 5-Member Simultaneous Integration (`G1`–`G3`)
+
+| Microscale Member / Integration | `Reg I` Cover / $V$ | **Strict `Reg III` (`≥8 μm`) Cover / $V$** | 60° Line `max / mean` (`Reg III`) | `N=150` Confirm (`22.5°`) | 6-Dev Unit `avg_d` | **6-Dev Controlled `M20` Mean $L$** |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `Paper V2 Rect` | `20.7%` / `40.1` | `19.3%` / `33.0` | `1.0380` / `0.716` | — | — | — |
+| `S0 Rect` (Baseline) | `24.0%` / `49.3` | `22.1%` / `38.7` | `0.7513` / `0.4313` | `0.7526` | `0.145` | `0.0977` |
+| **M1: `S1 Ellipse`** | `31.1%` / `79.8` | `26.7%` / `40.0` | `0.7258` / `0.4395` | `0.7323` | `0.135` | `0.1000` |
+| **M2: `S2 Capsule` (NEW)** | `31.4%` / `82.6` | **`28.2%` (#1 vox)** / `47.5` | `0.7076` / **`0.4013`** | `0.7139` | `0.126` | **`0.0922`** |
+| **M3: `S3 Superellipse` (NEW)** | `30.3%` / `92.8` | `26.2%` / **`52.9` (#1 $V$)** | `0.7091` / `0.4234` | `0.7147` | `0.136` | `0.0944` |
+| **M4: `S4 Fish`** | `28.6%` / `67.7` | `23.0%` / `30.7` | `0.7313` / `0.4725` | `0.7510` | `0.148` | `0.1037` |
+| **M5: `S5 Gielis-9D`** | **`33.4%` / `94.9`** | `27.9%` / `48.7` | **`0.6870`** / `0.4054` | **`0.6979`** | **`0.117`** | `0.0927` |
+| **`Int_5Member` (`S1–S5`, 0% Rect)** | **`36.1%` / `117.8`** | **`31.1%` / `65.7`** | **`0.6870` / `0.3935`** | **`0.6979`** | **`0.108`** | **`0.0922`** |
+
+### 2. Key Physical Findings (`G4`–`G5`, 42 Pure-Micro + 12 Co-Design `M20` Solves)
+- **Strict `≥8.0 μm` Manufacturing Re-Ranking**: `S2 Capsule` suffers **0% tip-pinching loss (`Reg II → Reg III: 47.5 → 47.5`)**, claiming #1 single-member 3D voxel coverage (`1,835`) and #1 2D `m=0` winner-territory share (`33.5%`), while `S3 Superellipse` claims #1 single-member 3D Riemannian volume (`52.9`), and `S5 Gielis-9D` holds the `15°–30°` rotator hard-zone record (`0.6870` at `N=40`, `0.6979` at `N=150`).
+- **Super-Additive 5-Member Synergy**: Integrating all 5 members simultaneously boosts strict `Reg III` Riemannian volume by **`+24.2%`** over the single best member (`52.9 → 65.7`) and **`+69.8%`** over `S0 Rect` (`38.7`), with four members contributing irreplaceable exclusive 3D voxels (`S2: 68`, `S1: 41`, `S3: 32`, `S5: 32`). In `Reg I`, `Int_5Member` reaches `V = 117.8 (+194% vs Paper V2)` and leaves **`0`** exclusive voxels for `S0 Rect`.
+- **All-6-Devices Controlled `M20` EM & Pure 5-Member Co-Design**: Across all 6 devices, no single shape family dominates every task (`S2` wins cloaks, `S1` wins `comp_rot`, `S4/S5` win `comp_conc`, `S5` wins `circ_rot`), whereas `Int_5Member` recruits all 5 members simultaneously in every device, beats every single member on `6/6` devices in shell-mean $d_{\text{SPD}}$ (`0.108`), and under full co-design (**0% rectangles!**) achieves 6-device mean `L = 0.0483 (-84.5% vs Paper)`, setting new `M20` records on `comp_conc` (`0.0282, -91.6%`) and `comp_rot` (`0.0196, -89.5%`).
