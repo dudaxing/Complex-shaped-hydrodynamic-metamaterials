@@ -79,11 +79,12 @@ Complete, self-contained Python numerical reproduction of all simulations, micro
     ├── __init__.py
     ├── nature_style.py         # Nature Communications 180 mm vector/600 DPI Arial TrueType styling & panel helpers
     ├── build_nature_figures.py # Generates pure submission-grade Fig1–Fig6 (.pdf local + .png 600 DPI)
+    ├── build_device_gallery.py # Generates complete 50x50 CAD blueprints, binary photomasks & 5x zooms (FigS1–S3 + 6 standalone)
     ├── generate_latex_tables.py # Automated JSON -> booktabs LaTeX table generator (Tables 1–2 & S1–S4)
     ├── manuscript.tex          # Full English Nature Communications manuscript LaTeX skeleton
     ├── supplementary.tex       # Supplementary Information LaTeX skeleton (Tables S1–S4, Notes S1–S7)
     ├── tables/                 # Auto-generated booktabs LaTeX tables (table1–2, tableS1–S4)
-    └── figures/                # Fig1–Fig6 (600 DPI PNG tracked; local vector PDFs gitignored)
+    └── figures/                # Fig1–Fig6, FigS1–FigS3 & devices/device_01..06 (PNG tracked; local vector PDFs gitignored)
 ```
 
 ## Quick Start
