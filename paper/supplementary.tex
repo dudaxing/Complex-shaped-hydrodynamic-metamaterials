@@ -1,17 +1,19 @@
-% Nature Communications Supplementary Information Skeleton
+% Nature Communications — Complete Supplementary Information
+% Compile with pdflatex + bibtex (ensure figures/ and tables/ are generated)
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=22mm]{geometry}
 \usepackage{amsmath,amssymb,bm}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{hyperref}
+\usepackage{xcolor}
 
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\thefigure}{S\arabic{figure}}
 \renewcommand{\thesection}{Supplementary Note S\arabic{section}:}
 
 \title{\textbf{Supplementary Information}\\[4pt]
-\large Overcoming Fixed-Lattice Fluid Coupling and Finite-Unit Discretization in Hydrodynamic Metamaterials via Matrix-Log SPD Active Discovery and Multi-Fidelity Co-Design}
+\large Overcoming Fixed-Lattice Fluid Coupling and Finite-Unit Discretization in Hydrodynamic Metamaterials via Five-Member Super-Shape Integration, Matrix-Log SPD Active Discovery, and Multi-Fidelity Co-Design}
 \author{Author List}
 \date{}
 
@@ -20,40 +22,111 @@
 \tableofcontents
 \clearpage
 
+% ==============================================================================
 \section{Coordinate Transformation Audit, Exact Pre-Compensated Maps, and Finite-Difference Jacobian Verification}
-% Details: Paper Eq. (5) typo & linear singularity, exact det(K*/K0)=1 4D boundary-aware radial,
-% 7D helical concentrator-rotator, and 5D complex angle-precompensated radial maps;
-% 65x256 continuous global invertibility gate (min det F > 0.08) and Cartesian FD Jacobian checks (<1e-9).
+% ==============================================================================
+In transformation hydrodynamics for two-dimensional creeping flow governed by Darcy's law $\nabla\cdot(\mathbf{K}\nabla p) = 0$, a smooth diffeomorphism $\mathbf{x}' = \mathbf{F}(\mathbf{x})$ transforms an isotropic background permeability $K_0\mathbf{I}$ into an inhomogeneous anisotropic permeability tensor
+\begin{equation}
+  \mathbf{K}^*(\mathbf{x}') = K_0 \frac{\mathbf{J}\mathbf{J}^\top}{\det\mathbf{J}}, \qquad J_{ij} = \frac{\partial x'_i}{\partial x_j},
+\end{equation}
+which identically satisfies $\det(\mathbf{K}^*/K_0) \equiv 1$ everywhere inside the metamaterial shell $R_1(\theta) < r < R_2(\theta)$ and guarantees reflectionless impedance matching at the outer boundary $R_2(\theta)$ when $\mathbf{F}|_{R_2} = \mathrm{id}$.
 
+\subsection*{Audit of Original-Paper Transformation Equations}
+Reproducing Zhu \textit{et al.}~\cite{zhu2026design} reveals two important mathematical details. First, the printed scalar radial transformation Eq.~(5) contains a typographical mismatch relative to the functional-unit permeability benchmarks $\boldsymbol{\kappa}_1, \boldsymbol{\kappa}_2, \boldsymbol{\kappa}_3$ reported in their Fig.~4; back-solving the exact tensor entries confirms that their simulations employed a non-singular exponential radial map matching $\boldsymbol{\kappa}_1, \boldsymbol{\kappa}_2, \boldsymbol{\kappa}_3$ to within $\le 6\times 10^{-5}$. Second, conventional linear radial cloak mappings exhibit a near-inner-boundary Jacobian singularity as $r\to R_1^+$, generating extreme anisotropy demands that exceed any fixed-lattice microstructure ceiling.
+
+\subsection*{Globally Invertible Pre-Compensated Co-Design Maps}
+To maintain exact $\det(\mathbf{K}^*/K_0) \equiv 1$ while providing smooth degrees of freedom that compensate for finite-unit discretization and $R_1/R_2$ interfacial coupling, we introduce three exact diffeomorphism families parameterized in normalized radial coordinate $s = \ln(r/R_1)/\ln(R_2/R_1) \in [0, 1]$:
+\begin{enumerate}
+  \item \textbf{4D Boundary-Aware Radial Map} $(A, B, C, \eta_{\mathrm{pre}})$ for circular cloaks and concentrators, where $\ln(r'/R_2) = (1 - \phi(s))\ln(\eta_{\mathrm{pre}} R_1 / R_2)$ with $\phi(0)=0, \phi(1)=1$ and polynomial-trigonometric boundary-slope shaping controlled by $(A,B,C)$.
+  \item \textbf{7D Helical Concentrator--Rotator Map} $(A_\theta, B_\theta, C_\theta, \theta_{0,\mathrm{pre}}, \eta_{\mathrm{pre}}, B_r, \beta_4)$ for the circular $60^\circ$ rotator, coupling radial impedance pre-compensation $\eta_{\mathrm{pre}}$, angular twist pre-compensation $\theta_{0,\mathrm{pre}}$, and a $D_4$-lattice-aware fourth-harmonic angular modulation $\beta_4 s(1-s)\sin(4\theta)$ that shifts target principal axes away from the $15^\circ$--$30^\circ$ square-lattice dead zone.
+  \item \textbf{5D Complex Angle-Pre-Compensated Radial Map} $(A, B, C, \eta_{\mathrm{pre}}, \theta_{\mathrm{pre}})$ for non-axisymmetric three-lobe cloaks, concentrators, and rotators, simultaneously neutralizing parasitic core rotation ($\theta_{\mathrm{pre}}$) and core gain bias ($\eta_{\mathrm{pre}}$) along polar curves $R_1(\theta), R_2(\theta)$.
+\end{enumerate}
+Every candidate parameter vector passes a continuous $65\times 256$ global invertibility gate ($\min\det\mathbf{J} > 0.08$) and direct Cartesian finite-difference Jacobian verification (relative Frobenius error $2.14\times 10^{-10}$ to $8.23\times 10^{-10}$).
+
+% ==============================================================================
 \section{Cut-Cell Stokes Solver Formulation, High-Resolution Mesh Convergence ($M_{20}\to M_{25}$), and Isotropic Lithography Tolerance Audit}
-% Details: Shortley-Weller cut-cell alpha guard, PARDISO mtype=-2 residual gate (<=1e-8),
-% N=40->100->150 unit convergence, M20->M25 (1250x1250, ~3.4M DOFs) all-6 convergence,
-% and exact Euclidean SDF +-0.5 / +-1.0 um wafer-level etching tolerance audit (figV38).
+% ==============================================================================
+All pore-scale flow validations solve the exact two-dimensional incompressible Stokes equations $-\mu\nabla^2\mathbf{u} + \nabla p = \mathbf{0}$, $\nabla\cdot\mathbf{u}=0$ with no-slip boundary conditions $\mathbf{u}=\mathbf{0}$ on every solid micropillar surface, discretized on a staggered Marker-and-Cell (MAC) grid using Shortley--Weller cut-cell linear distance interpolation $\alpha = \max(d_{\mathrm{fluid}}/(d_{\mathrm{fluid}}-d_{\mathrm{solid}}), 0.05)$ derived from exact analytical Euclidean signed distance functions (SDFs). Sparse symmetric indefinite saddle-point systems (up to $3.42\times 10^6$ degrees of freedom at $M_{25}=1250\times 1250$) are factored directly with Intel MKL PARDISO (\texttt{mtype=-2}) under a mandatory relative residual gate $\le 10^{-8}$ (achieved $4.3\times 10^{-10}$ to $5.6\times 10^{-10}$ across all six final devices).
+
+By linearity of creeping Stokes flow, two orthogonal boundary-value solves driven by unit $x$- and $y$-pressure gradients yield exact continuous $360^\circ$ omnidirectional scattering via generalized Rayleigh quotients:
+\begin{equation}
+  E_{\mathrm{worst}} = \sqrt{\lambda_{\max}(\mathbf{G}_{\mathrm{ext}})}, \qquad
+  (\mathbf{G}_{\mathrm{ext}})_{ab} = \frac{1}{|\Omega_{\mathrm{ext}}|\,u_0^2}\int_{\Omega_{\mathrm{ext}}} \Delta\mathbf{u}_a \cdot \Delta\mathbf{u}_b\,\mathrm{d}A,
+\end{equation}
+and exact core response matrix $\mathbf{C} = u_0^{-1}[\langle\mathbf{u}_x\rangle_{\mathrm{core}}, \langle\mathbf{u}_y\rangle_{\mathrm{core}}]$, decomposed via polar decomposition $\mathbf{C} = \mathbf{R}(\theta_{\mathrm{core}})\mathbf{U}$ into isotropic gain, rotation angle, and parasitic anisotropy.
+
+Table~\ref{tab:S3_m25_tolerance} summarizes both reviewer-defense stress tests: (i) refining from $M_{20}$ ($1000\times 1000$) to $M_{25}$ ($1250\times 1250$, $3.18\text{M}$--$3.42\text{M}$ DOFs) improves \emph{every single one} of the six final $\ge 8.0\,\mu\mathrm{m}$ designs monotonically (6-device mean $L$: $0.0486\to 0.0422$, $-13.2\%$; circular $60^\circ$ rotator improves $+55.62^\circ \to +56.22^\circ$), eliminating grid-artifact bias; (ii) applying wafer-level isotropic etching/deposition wall offsets $\delta\in\{-0.5, +0.5\}\,\mu\mathrm{m}$ (plus extreme $\pm 1.0\,\mu\mathrm{m}$ stress tests on the tightest shells) via exact Euclidean SDF shifting $\phi_\delta = \phi + \delta$ to both shell and background pillars causes zero channel clogging and preserves $72.2\%$--$90.8\%$ loss reduction over the original paper across all six devices.
+
 \input{tables/tableS3_m25_and_tolerance}
 
-\section{Microscale Audit of Paper Figs.~3 and 4, Four-Way Database Ablation, and Corner-Free Circular Background}
-% Details: Exact 2,295-cell N=40 fixed-lattice audit of Paper Fig. 3, Paper Fig. 4 (k1, k2, k3),
-% V4 formal 4-way DB ablation, matched-V3-density Ellipse L2 control (+39.1% V),
-% and SO(2)-invariant circular background pillar (d_bg = 50.36 um, figV22-figV24).
+% ==============================================================================
+\section{Microscale Audit of Paper Figs.~3 and 4, Complete Five-Member Exploration vs.\ Simultaneous Integration, and $N=150$ Confirmation}
+% ==============================================================================
+Evaluating all $2{,}295$ shell units of the original paper's six rectangular designs~\cite{zhu2026design} with true fixed-lattice full-tensor homogenization reveals that claimed apparent matching errors $\sigma=3.4\%$--$7.4\%$ mask true fixed-lattice errors of $22.0\%$--$72.6\%$ ($d_{\mathrm{SPD}}=0.626$--$1.166$; Table~\ref{tab:S1_fig3_fig4}). Replacing analytical rotation with our strict $\ge 8.0\,\mu\mathrm{m}$ fixed-lattice library slashes true shell-mean $d_{\mathrm{SPD}}$ by $81.2\%$ on identical paper target fields ($89\%$--$93\%$ across five devices) and reduces homogeneous $50\times 50$ plate diagonal RMS pressure errors on Paper Fig.~4 ($\boldsymbol{\kappa}_1,\boldsymbol{\kappa}_2,\boldsymbol{\kappa}_3$) by $80.2\%$--$91.6\%$ ($44.6/36.1/8.0\to 5.20/3.03/1.58\,\mathrm{mPa}$).
+
 \input{tables/tableS1_fig3_fig4_unit_audit}
 
-\section{Four-Family 3D $\mathrm{SPD}(2)$ Reachable Manifold and Strict Concave-Safe Thickness Verification}
-% Details: S0-S5 geometry definitions, odd-m closure/symmetry enforcement, multi-crossing horizontal
-% & vertical solid-segment guard strict_gielis_min_thickness_um, and Reg I/II/III tables (figV25-figV27).
+To isolate the microscale contribution of each non-rectangular shape geometry before integration, we built parity-density $N=40$ cut-cell fixed-lattice full-tensor databases with exact $D_4$ group expansion for all five super-shape members---S1~Ellipse ($33{,}750$), S2~Capsule ($26{,}994$), S3~Superellipse ($n\in\{1.2,1.5,2.5,3,4,6,8\}$, $59{,}130$), S4~Fish ($40{,}884$), and S5~Gielis-9D ($70{,}864$)---and compared every single member against the S0~Rectangle baseline ($11{,}928$) and their simultaneous five-member integration ($\mathrm{Int}_{5}=\mathrm{S1}\cup\mathrm{S2}\cup\mathrm{S3}\cup\mathrm{S4}\cup\mathrm{S5}$, $230{,}591$ Reg~I entries, $0\%$ rectangles; Table~\ref{tab:S2_3d_space}). Under strict Reg~III manufacturability ($h_{\mathrm{eff}}, g_{\mathrm{per}}\ge 8.0\,\mu\mathrm{m}$), tip-pinching severely penalizes S4~Fish ($V: 67.7\to 30.7$) and S1~Ellipse ($79.8\to 40.0$), whereas S2~Capsule suffers $0\%$ Reg~II$\to$III collapse ($47.5\to 47.5$, ranking \#1 in 3D voxels at $1{,}835$ and \#1 in 2D $m=0$ winner share at $33.5\%$) and S3~Superellipse ranks \#1 in strict Riemannian volume ($V=52.9$). Integrating all five members simultaneously boosts strict Reg~III volume to $V=65.7$ ($+24.2\%$ over the best single member, $+69.8\%$ over S0~Rectangle) and Reg~I volume to $V=117.8$ ($+194\%$ vs.\ Paper~V2, with $0$ exclusive S0~Rectangle voxels remaining), while cutting pure-microstructure unit $d_{\mathrm{SPD}}$ on all 6/6 devices and achieving $L=0.0483$ ($-84.5\%$ vs.\ Paper) under zero-rectangle co-design.
+
 \input{tables/tableS2_four_family_3d_space}
 
-\section{Five-Member Matrix-Log $\mathrm{SPD}(2)$ Deep Ensemble, Active Learning, and Parallel CMA-ES Details}
-% Details: 16D D4-harmonic feature encoding, Residual-MLP architecture, CUDA training hyper-parameters,
-% uncertainty calibration (r=0.568), 6-round LCB active learning, 5 parallel CMA-ES campaigns,
-% and 5-criterion Layer-2 entry-gate evaluation (figV21, figV28-figV29).
+% ==============================================================================
+\section{Matrix-Log $\mathrm{SPD}(2)$ Deep Ensemble, Closed-Loop Active Discovery, and TOMAS Layer-3 Continuous Field Optimization}
+% ==============================================================================
+To explore the full continuous nine-dimensional Gielis super-shape space~\cite{gielis2003generic,padhy2024tomas} without violating positive-definiteness or orientation continuity, we train a five-member CUDA Residual-MLP ensemble~\cite{lakshminarayanan2017simple} mapping 16D $D_4$-harmonic geometric features ($\cos 2\theta, \sin 2\theta, \cos 4\theta, \sin 4\theta$, one-hot $m\in\{2,3,4,6\}$, $\ln(b/a), \ln n_{1,2,3}$) directly to the symmetric matrix logarithm $\mathbf{S}=\log(\mathbf{K}/K_0)$~\cite{arsigny2006log,pennec2006riemannian}, guaranteeing $100\%$ SPD outputs $\hat{\mathbf{K}}=K_0\exp(\mathbf{S})$ (held-out median $d_{\mathrm{SPD}}=0.0248$, mean $0.0400$, uncertainty--error correlation $r=0.568$). Six rounds of GPU lower-confidence-bound active learning combined with five parallel 24-core CMA-ES campaigns~\cite{hansen2001completely} under a multi-crossing concave-safe thickness guard (\texttt{strict\_gielis\_min\_thickness\_um}) discover flat-flanked beveled bars breaking the $0.700$ ceiling in the $15^\circ$--$30^\circ$ hard zone ($d_{N40}=0.6870\to d_{N150}=0.6979$, $h_{\mathrm{eff}}=9.59\,\mu\mathrm{m}$, $g=29.4\,\mu\mathrm{m}$).
 
-\section{Generalized $3\times 3$ Non-Periodic Stokes Homogenization and Interfacial Coupling}
-% Details: 120x120 MAC cut-cell supercell solver, uniform control verification (d_SPD ~ 1e-14),
-% mid-shell vs. R1/R2 interface coupling table, and neighborhood-compatibility objective (figV18, figV20).
+Extending to TOMAS Layer-3 end-to-end differentiable co-optimization, we embed the differentiable Matrix-Log SPD surrogate inside an exact discrete-adjoint $50\times 50$ Q1-FEM Darcy solver (gradient verified against finite differences to relative error $3.15\times 10^{-8}$) to jointly optimize all $N_{\mathrm{shell}}\times 7$ continuous shell parameters ($4{,}326$--$6{,}076$ continuous geometric DOFs) under an exact strict manufacturability guard ($h_{\mathrm{eff}}\ge 8.1\,\mu\mathrm{m}$, $g_{\min}\ge 8.5\,\mu\mathrm{m}$, $0$ overlaps on 3/3 tested devices). On the circular cloak, Layer-3 continuous field optimization slashes $M_{20}$ loss by a further $44.6\%$ beyond discrete co-design ($L: 0.0388\to 0.0215$, $-92.2\%$ vs.\ Paper; external scattering $E_{\mathrm{worst}}=0.0191$), and cuts external scattering by $9.7\%$ on the complex cloak ($0.0318$) and $43.7\%$ on the circular rotator ($0.0608$).
 
-\section{Complete Reproducible Co-Design Parameters, Shape Compositions, and Full 12-Case Visual Archive}
-% Details: Exact optimal parameter vectors and shape counts for all 6 final >=8 um devices,
-% plus full-resolution diagnostic visual archives (figV30-figV38).
+% ==============================================================================
+\section{Breaking Square-$D_4$ Lattice Symmetry: Staggered 2-Louver Micro-Vanes vs.\ Equal-Area Hexagonal $D_6$ Lattice}
+% ==============================================================================
+To test whether micro-topological splitting or higher crystallographic symmetry can bypass the square-lattice ($D_4$, $90^\circ$-periodic) $22.5^\circ$ anisotropy dead zone under strict $\ge 8.0\,\mu\mathrm{m}$ constraints, we benchmarked two beyond-single-pillar concepts:
+\begin{enumerate}
+  \item \textbf{Square-$D_4$ Staggered 2-Louver Split-Vanes ($22{,}224$ strict $\ge 8.0\,\mu\mathrm{m}$ entries)}: Splitting a single pillar into two parallel offset $\ge 8\,\mu\mathrm{m}$ capsules inside an $80\,\mu\mathrm{m}$ square cell doubles solid-feature and inter-vane channel overhead ($\ge 32\,\mu\mathrm{m}$ transverse budget) and internal boundary-layer drag, yielding strictly weaker $22.5^\circ$ realizability ($d_{N150}=0.8352$ vs.\ $0.6979$ for single Gielis-9D) and $<1\%$ organic adoption when offered alongside single pillars.
+  \item \textbf{Equal-Area Hexagonal $D_6$ Fixed Lattice ($a_{\mathrm{hex}} = \sqrt{2/\sqrt{3}}\,a_{\mathrm{sq}} = 85.97\,\mu\mathrm{m}$, $15{,}573$ strict $\ge 8.0\,\mu\mathrm{m}$ entries)}: Solved via an exact distortion-free centered-rectangular $1:\sqrt{3}$ periodic cut-cell supercell with exact 12-fold $D_6$ expansion and equal-area circular background ($d_{\mathrm{bg}}=50.86\,\mu\mathrm{m}$). Unfolding across $\psi\in[0^\circ, 90^\circ]$ proves the universal lattice-symmetry law: $D_6$ shifts high-anisotropy peaks to a $60^\circ$ period ($0^\circ, 60^\circ$) and reduces the $15^\circ$ oblique barrier to $d_{N80}=0.5175$, boosting pure uncompensated Log $60^\circ$ rotation to $+47.48^\circ$ ($g=12.6\,\mu\mathrm{m}$, $0$ overlaps) in full $M_{20}$ Stokes EM.
+\end{enumerate}
+
+% ==============================================================================
+\section{Exact $D_4$-Equivariant $3\times 3$ Non-Periodic Neighborhood Coupling Surrogate}
+% ==============================================================================
+Because periodic $1\times 1$ homogenization breaks down at sharp $R_1/R_2$ macroscopic impedance jumps ($15\%$--$43\%$ local anisotropy shifts observed in $120\times 120$ supercells), we solved $1{,}380$ exact $90\times 90$ ($N_{\mathrm{cell}}=30$) real-device $3\times 3$ non-periodic Stokes patches across all six final designs (uniform control patch verified to $d_{\mathrm{SPD}}=8.01\times 10^{-16}$) to extract exact non-periodic matrix-log residuals $\Delta\mathbf{S}_{\mathrm{np}} = \log\mathbf{K}_{3\times 3} - \log\mathbf{K}_{1\times 1}$. Training a zero-centered neighbor-difference network with 8-fold $D_4$ augmentation and exact Reynolds $D_4$ group averaging enforces exact zero residual on uniform patches ($0.0$) and machine-precision $D_4$ equivariance ($2.3\times 10^{-10}$), slashing held-out non-periodic prediction error by $74.8\%$ overall ($0.1943\to 0.0489$) and $76.8\%$ at sharp $R_1/R_2$ interfaces ($0.2304\to 0.0535$). Applying closed-loop $3\times 3$ interfacial re-selection reduces core velocity nonuniformity (Core CV) on 4/5 devices ($-4.9\%$ to $-9.1\%$) and cuts external scattering on the complex concentrator ($-4.5\%$) and circular cloak ($-0.9\%$) with zero overlaps.
+
+% ==============================================================================
+\section{Real 3D Microfluidic Physics: Finite-Depth Hele-Shaw Brinkman Drag and Finite-Reynolds Navier--Stokes}
+% ==============================================================================
+Practical silicon/PDMS microfluidic chips possess finite channel height $H$, introducing top/bottom-wall Poiseuille drag $+\frac{12\mu}{H^2}\bar{\mathbf{u}}$ (Brinkman model~\cite{brinkman1949calculation}). Incorporating exact depth-averaged Brinkman resistance $+\frac{12\Delta x^2}{H^2}$ into both periodic unit-cell ($H\in\{30,50,80,160,\infty\}\,\mu\mathrm{m}$) and full $M_{20}$ ($1000\times 1000$) two-basis solvers demonstrates: (i) $45^\circ$ analytical-rotation breakdown remains severe at every realistic chip depth ($d_{\mathrm{SPD}}=1.95$ at $H=30\,\mu\mathrm{m}$ to $2.97$ at $H\to\infty$); (ii) dropping our 2D-designed strict $\ge 8.0\,\mu\mathrm{m}$ chips directly into shallow $H=50\,\mu\mathrm{m}$ (aspect ratio $6.3$) and $H=80\,\mu\mathrm{m}$ (aspect ratio $10$) 3D chips without re-optimization still cuts combined loss $L$ by $53.4\%$--$70.8\%$ over the original paper across all six devices.
+
+To establish the finite-inertia operating window beyond creeping flow ($Re_p = \rho U a/\mu > 0$), we implemented exact Oseen--Picard steady incompressible Navier--Stokes solvers on both periodic cut-cell units ($Re_p\in[0, 10]$) and full $M_{10}$ ($500\times 500$, PARDISO \texttt{mtype=11}) devices ($Re_p\in[0, 2.0]$). Symmetric units (S0~Rect, S2~Capsule) preserve exact zero forward/backward diode asymmetry ($<10^{-6}\%$) across $Re_p\le 10$, whereas head--tail asymmetric S4~Fish and polar $m=3$ Gielis break Purcell's time-reversibility~\cite{purcell1977life} at finite inertia ($2.56\%$--$3.69\%$ inertial permeability drop and $0.017\%$--$0.028\%$ diode asymmetry at $Re_p=10$). At the full-device level, all tested metamaterials preserve near-Stokes performance across $Re_p\le 1.0$ (circular concentrator gain drifts only $0.7\%$ up to $Re_p=2.0$; circular cloak $E_{\mathrm{ext}}=0.0388$ at $Re_p=1.0$; circular rotator angle even rises slightly from $+54.44^\circ$ to $+54.98^\circ$ at $Re_p=2.0$).
+
+% ==============================================================================
+\section{Complete Reproducible Co-Design Parameters and Full 50$\times$50 Device CAD Blueprints}
+% ==============================================================================
+Table~\ref{tab:S4_codesign_params} archives the exact optimal co-design coordinate-map vectors and per-family shell compositions for all six final strict $\ge 8.0\,\mu\mathrm{m}$ devices. Figures~\ref{fig:S1_blueprints}--\ref{fig:S3_complex_cad} present complete physical-scale $50\times 50$ ($4.0\times 4.0\,\mathrm{mm}$) vector CAD blueprints, binary lithography photomasks, and $5\times$ zoomed ($800\times 800\,\mu\mathrm{m}$) microstructure comparisons against the original paper.
+
 \input{tables/tableS4_codesign_parameters}
+
+\begin{figure*}[p]
+  \centering
+  \includegraphics[width=\textwidth]{figures/FigS1_all6_device_blueprints.pdf}
+  \caption{\textbf{Supplementary Figure S1: Complete $50\times 50$ ($4.0\times 4.0\,\mathrm{mm}$) vector CAD blueprints of all six final strict $\ge 8.0\,\mu\mathrm{m}$ hydrodynamic metamaterials.} Shell pillars are color-coded by microstructure family (S0--S5) with inner/outer boundaries $R_1(\theta), R_2(\theta)$ (dashed), $5\times$ zoom callout boxes (red), and verified $M_{25}$ ($1250\times 1250$) performance metrics.}
+  \label{fig:S1_blueprints}
+\end{figure*}
+
+\begin{figure*}[p]
+  \centering
+  \includegraphics[width=\textwidth]{figures/FigS2_circular_trio_cad_detail.pdf}
+  \caption{\textbf{Supplementary Figure S2: Full CAD layouts, binary lithography photomasks, and $5\times$ zoomed microstructure comparisons ($800\times 800\,\mu\mathrm{m}$) for all three circular metadevices} (cloak, concentrator, $60^\circ$ rotator) contrasting our strict $\ge 8.0\,\mu\mathrm{m}$ multi-family super-shape arrays against the original paper's rectangular-only layouts.}
+  \label{fig:S2_circ_cad}
+\end{figure*}
+
+\begin{figure*}[p]
+  \centering
+  \includegraphics[width=\textwidth]{figures/FigS3_complex_trio_cad_detail.pdf}
+  \caption{\textbf{Supplementary Figure S3: Full CAD layouts, binary lithography photomasks, and $5\times$ zoomed microstructure comparisons ($800\times 800\,\mu\mathrm{m}$) for all three complex-shaped three-lobe metadevices} (cloak, concentrator, $22.5^\circ$ rotator).}
+  \label{fig:S3_complex_cad}
+\end{figure*}
+
+\bibliographystyle{naturemag}
+\bibliography{references}
 
 \end{document}

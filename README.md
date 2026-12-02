@@ -75,17 +75,27 @@ Complete, self-contained Python numerical reproduction of all simulations, micro
     ├── study_five_member_integration.py   # 5-Member independent exploration (S1–S5, dense S2+S3) -> 5-Member simultaneous integration
     ├── plot_five_member_integration.py    # Figure generator for figV39–figV41 (3D synergy, all-6 M20 EM & 2x6 CAD showcase)
     ├── run_five_member_integration.py     # End-to-end cached runner for 5-member exploration & integration study
-    ├── REPORT.md               # Detailed quantitative report (V1–V6, 5-Member Integration, 1-to-1 & Reviewer Defense)
-    ├── data/                   # V1–V6 + S1–S5 periodic Stokes DBs & verification JSON archives
-    └── figures/                # figV1–figV41 PNGs
+    ├── study_3d_brinkman_and_inertia.py   # Track A: 2.5D Hele-Shaw Brinkman (H=30..inf) & finite-Re steady Navier-Stokes
+    ├── plot_3d_brinkman_and_inertia.py    # Figure generator for figV42 (Brinkman chip-depth transfer & Re=0..10 inertia)
+    ├── run_3d_brinkman_and_inertia.py     # End-to-end cached runner for Track A
+    ├── study_layer3_and_lattice_breakthrough.py # Track B: TOMAS Layer-3 adjoint 9D opt (B1) + 2-Louver vs Hex D6 lattice (B2)
+    ├── plot_layer3_and_lattice.py         # Figure generator for figV43 (D4 vs D6 symmetry law, Layer-3 & M20 EM)
+    ├── run_layer3_and_lattice.py          # End-to-end cached runner for Track B
+    ├── study_nonperiodic_gnn_surrogate.py # Track C: 1,380 3x3 supercells + exact D4-equivariant residual surrogate & R1/R2 tuning
+    ├── plot_nonperiodic_gnn_surrogate.py  # Figure generator for figV44 (3x3 coupling accuracy & M20 interface tuning)
+    ├── run_nonperiodic_gnn_surrogate.py   # End-to-end cached runner for Track C
+    ├── REPORT.md               # Detailed quantitative report (V1–V6, 5-Member Integration, Reviewer Defense & Tracks A/B/C/E)
+    ├── data/                   # V1–V6, S1–S5, 2-Louver, Hex-D6, 3x3 supercell DBs & verification JSON archives
+    └── figures/                # figV1–figV44 PNGs
 └── paper/                      # Nature Communications submission pipeline
     ├── __init__.py
     ├── nature_style.py         # Nature Communications 180 mm vector/600 DPI Arial TrueType styling & panel helpers
     ├── build_nature_figures.py # Generates pure submission-grade Fig1–Fig6 (.pdf local + .png 600 DPI)
     ├── build_device_gallery.py # Generates complete 50x50 CAD blueprints, binary photomasks & 5x zooms (FigS1–S3 + 6 standalone)
     ├── generate_latex_tables.py # Automated JSON -> booktabs LaTeX table generator (Tables 1–2 & S1–S4)
-    ├── manuscript.tex          # Full English Nature Communications manuscript LaTeX skeleton
-    ├── supplementary.tex       # Supplementary Information LaTeX skeleton (Tables S1–S4, Notes S1–S7)
+    ├── manuscript.tex          # Complete submission-ready English Nature Communications manuscript
+    ├── supplementary.tex       # Complete English Supplementary Information (Notes S1–S8, Tables S1–S4, Figs S1–S3)
+    ├── references.bib          # 23 DOI-verified BibTeX citations
     ├── tables/                 # Auto-generated booktabs LaTeX tables (table1–2, tableS1–S4)
     └── figures/                # Fig1–Fig6, FigS1–FigS3 & devices/device_01..06 (PNG tracked; local vector PDFs gitignored)
 ```
