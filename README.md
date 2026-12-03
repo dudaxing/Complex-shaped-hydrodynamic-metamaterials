@@ -80,13 +80,14 @@ Complete, self-contained Python numerical reproduction of all simulations, micro
     ├── run_3d_brinkman_and_inertia.py     # End-to-end cached runner for Track A
     ├── study_layer3_and_lattice_breakthrough.py # Track B: TOMAS Layer-3 adjoint 9D opt (B1) + 2-Louver vs Hex D6 lattice (B2)
     ├── plot_layer3_and_lattice.py         # Figure generator for figV43 (D4 vs D6 symmetry law, Layer-3 & M20 EM)
+    ├── plot_lattice_geometry_showcase.py  # High-res geometry, exact periodic Stokes flow & full-shell showcase (figV45a/b)
     ├── run_layer3_and_lattice.py          # End-to-end cached runner for Track B
     ├── study_nonperiodic_gnn_surrogate.py # Track C: 1,380 3x3 supercells + exact D4-equivariant residual surrogate & R1/R2 tuning
     ├── plot_nonperiodic_gnn_surrogate.py  # Figure generator for figV44 (3x3 coupling accuracy & M20 interface tuning)
     ├── run_nonperiodic_gnn_surrogate.py   # End-to-end cached runner for Track C
     ├── REPORT.md               # Detailed quantitative report (V1–V6, 5-Member Integration, Reviewer Defense & Tracks A/B/C/E)
     ├── data/                   # V1–V6, S1–S5, 2-Louver, Hex-D6, 3x3 supercell DBs & verification JSON archives
-    └── figures/                # figV1–figV44 PNGs
+    └── figures/                # figV1–figV45b PNGs
 └── paper/                      # Nature Communications submission pipeline
     ├── __init__.py
     ├── nature_style.py         # Nature Communications 180 mm vector/600 DPI Arial TrueType styling & panel helpers
