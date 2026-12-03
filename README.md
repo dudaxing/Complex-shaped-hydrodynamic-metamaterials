@@ -83,13 +83,17 @@ Each non-rectangular microscale family (`S1` Ellipse, `S2` Capsule, `S3` Superel
 Every final device is strictly verified with conservative solid feature width $h_{\text{eff}} \ge 8.0\,\mu\text{m}$, inter-pillar fluid clearance $g_{\min} \ge 8.0\,\mu\text{m}$, and `0` overlaps across the entire `50×50` (`4×4 mm`) chip:
 
 <p align="center">
-  <img src="paper/figures/FigS1_all6_device_blueprints.png" width="96%" alt="Complete 50x50 CAD Blueprints of All 6 Metamaterial Devices">
+  <img src="paper/figures/all6_devices_microstructure_schematic.png" width="98%" alt="Single-Sheet Microstructure Schematic of All 6 Hydrodynamic Metamaterial Devices with 6x Zooms">
   <br>
-  <em><b>Supplementary Figure S1 | Complete 50×50 micropillar CAD blueprints of all 6 strict ≥8.0 μm devices</b> (color-coded by organically selected microscale shape family S0–S5 across 85%–93% non-rectangular adoption).</em>
+  <em><b>All-in-One 6-Device Microstructure Schematic:</b> Complete 50×50 (4×4 mm) multi-family super-shape blueprints paired with connected 6× magnified shell details (8×8 unit cells, a = 80 μm), actual micro-pillar silhouette legend (BG + S0–S5), family composition bars, and M25 performance metrics (85%–93% non-rectangular adoption, 0 overlaps).</em>
 </p>
 
 <details>
-<summary><b>Click to view individual standalone high-resolution CAD blueprints &amp; 5× zooms for all 6 devices</b></summary>
+<summary><b>Click to view Fig. S1 &amp; individual standalone high-resolution CAD blueprints for all 6 devices</b></summary>
+
+<p align="center">
+  <img src="paper/figures/FigS1_all6_device_blueprints.png" width="92%" alt="Supplementary Figure S1: Full 50x50 CAD Blueprints">
+</p>
 
 <table>
   <tr>
@@ -271,6 +275,7 @@ For full technical documentation, quantitative tables across all studies (V1–V
     ├── nature_style.py      # Nature Communications 180 mm vector/600 DPI Arial TrueType styling
     ├── build_nature_figures.py # Generates pure submission-grade Fig1–Fig6 (.pdf local + .png 600 DPI)
     ├── build_device_gallery.py # Generates complete 50x50 CAD blueprints, photomasks & 5x zooms (FigS1–S3)
+    ├── build_all6_microstructure_schematic.py # Single-sheet all-6 microstructure schematic with 6x zooms & icons
     ├── generate_latex_tables.py # Automated JSON -> booktabs LaTeX tables (Tables 1–2 & S1–S4)
     ├── manuscript.tex       # Complete submission-ready English Nature Communications manuscript
     ├── supplementary.tex    # Complete English Supplementary Information (Notes S1–S8, Tables S1–S4, Figs S1–S3)
