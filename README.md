@@ -276,6 +276,7 @@ For full technical documentation, quantitative tables across all studies (V1–V
     ├── build_nature_figures.py # Generates pure submission-grade Fig1–Fig6 (.pdf local + .png 600 DPI)
     ├── build_device_gallery.py # Generates complete 50x50 CAD blueprints, photomasks & 5x zooms (FigS1–S3)
     ├── build_all6_microstructure_schematic.py # Single-sheet all-6 microstructure schematic with 6x zooms & icons
+    ├── build_seven_micropillar_legend.py    # Minimalist 1x7 vector legend of the 7 real solid micropillar families
     ├── generate_latex_tables.py # Automated JSON -> booktabs LaTeX tables (Tables 1–2 & S1–S4)
     ├── manuscript.tex       # Complete submission-ready English Nature Communications manuscript
     ├── supplementary.tex    # Complete English Supplementary Information (Notes S1–S8, Tables S1–S4, Figs S1–S3)
