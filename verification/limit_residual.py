@@ -312,10 +312,19 @@ def solve_bounded(micro, cap, sid, params, m, r, cache, *, steps=4):
     if size < SMALL_SYSTEM:
         backsolve = splu((upper+upper.T-sparse.diags(upper.diagonal())).tocsc()).solve
     else:
-        solver = op.pypardiso.PyPardisoSolver(mtype=-2)
+        try:
+            import pypardiso
+            solver = pypardiso.PyPardisoSolver(mtype=-2)
 
-        def backsolve(b):
-            return solver.solve(upper, np.asfortranarray(b))
+            def backsolve(b):
+                return solver.solve(upper, np.asfortranarray(b))
+        except ImportError as exc:
+            if size <= 20000:
+                backsolve = splu((upper+upper.T-sparse.diags(upper.diagonal())).tocsc()).solve
+            else:
+                raise ModuleNotFoundError(
+                    f"pypardiso (Intel MKL) is required for large-scale R6 residual lifting (size={size})."
+                ) from exc
 
     try:
         if solver is not None:

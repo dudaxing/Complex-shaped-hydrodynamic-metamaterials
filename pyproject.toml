@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "complex-hydrodynamic-metamaterials"
+version = "1.0.0"
+description = "Reproducible modeling, reduced-order interface condensation, cross-grid minimax design, and certified verification for complex-shaped 2D hydrodynamic metamaterials."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+    { name = "dudaxing" },
+]
+keywords = [
+    "hydrodynamic-metamaterials",
+    "stokes-flow",
+    "homogenization",
+    "schur-complement",
+    "model-order-reduction",
+    "robust-optimization",
+    "verified-numerics",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.11",
+    "matplotlib>=3.7",
+]
+
+[project.optional-dependencies]
+mkl = [
+    "pypardiso>=0.4.6",
+]
+
+[project.scripts]
+paper-design = "verification.paper_design:main"
+
+[project.urls]
+Repository = "https://github.com/dudaxing/Complex-shaped-hydrodynamic-metamaterials"
+
+[tool.setuptools.packages.find]
+include = ["reproduction*", "verification*"]
+exclude = ["*data*", "*figures*"]

@@ -19,7 +19,14 @@ COLUMNS = ("L_comb", "E_worst", "J_core_spectral", "polar_iso_gain", "polar_rot_
 def read_reference():
     def read(name):
         key = f"{REV}:verification/data/{name}_results.json"
-        return json.loads(subprocess.check_output(["git", "show", key], cwd=DATA))
+        try:
+            raw = subprocess.check_output(["git", "show", key], cwd=DATA)
+        except (OSError, subprocess.CalledProcessError) as exc:
+            raise RuntimeError(
+                f"Historical V6 reference '{name}_results.json' at Git commit {REV[:7]} is not available locally. "
+                "Run 'git fetch origin v6-tomas-supershapes' before re-running this audit."
+            ) from exc
+        return json.loads(raw)
     old = read("capstone_paper_vs_current")["devices"]
     refined = read("reviewer_defense")["r1_m25_grid_convergence"]["devices"]
     out = {}

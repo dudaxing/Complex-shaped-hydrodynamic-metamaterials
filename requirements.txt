@@ -1,0 +1,10 @@
+# Core dependencies (sufficient for all 213+ offline/theory/small-grid unit tests,
+# figure inspection, layout export, and continuum Darcy simulations)
+numpy>=1.24
+scipy>=1.11
+matplotlib>=3.7
+
+# Optional high-performance direct sparse solver (Intel MKL PARDISO).
+# Required ONLY for live full-domain 50x50 Stokes MAC solves (~2M-8M DOFs) and
+# full-scale R6 / 6-step residual certification campaigns.
+# Install with: pip install pypardiso

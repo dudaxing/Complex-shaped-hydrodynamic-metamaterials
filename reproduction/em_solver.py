@@ -20,8 +20,8 @@ Discretization:
 import time
 import numpy as np
 import scipy.sparse as sp
+import scipy.sparse.linalg as spla
 from scipy.sparse.csgraph import connected_components
-import pypardiso
 
 from .geometry import (
     DOMAIN_SIZE_MM, N_UNITS, MU_WATER, DP_APPLIED, device_region_masks,
@@ -329,9 +329,19 @@ def solve_stokes_mac(dx, sdf_p, sdf_u, sdf_v, direction="LR", mu=MU_WATER, dP=DP
     t_asm = time.time() - t0
     t1 = time.time()
     A_upper = sp.triu(A, format="csr")
-    solver = pypardiso.PyPardisoSolver(mtype=-2)
-    sol = solver.solve(A_upper, rhs)
-    solver.free_memory(everything=True)
+    try:
+        import pypardiso
+        solver = pypardiso.PyPardisoSolver(mtype=-2)
+        sol = solver.solve(A_upper, rhs)
+        solver.free_memory(everything=True)
+    except ImportError as exc:
+        if ndof <= 60000:
+            sol = spla.spsolve(A.tocsc(), rhs)
+        else:
+            raise ModuleNotFoundError(
+                "pypardiso (Intel MKL) is required for large-scale 2D Stokes EM solves "
+                f"(ndof={ndof}). Install pypardiso or see README.md."
+            ) from exc
     t_sol = time.time() - t1
 
     rel_res = float(np.linalg.norm(A @ sol - rhs) / np.linalg.norm(rhs))

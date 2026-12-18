@@ -20,7 +20,6 @@ import scipy.linalg as sla
 import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 from scipy.sparse.csgraph import connected_components
-import pypardiso
 
 from reproduction.geometry import (
     DOMAIN_SIZE_MM, N_UNITS, MU_WATER, DP_APPLIED, BG_PILLAR_N,
@@ -557,19 +556,31 @@ def solve_stokes_mac_two_basis(dx, sdf_p, sdf_u, sdf_v, mu=MU_WATER, dP=DP_APPLI
     A = sp.coo_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))),
                       shape=(ndof, ndof)).tocsr()
     A_upper = sp.triu(A, format="csr")
-    solver = pypardiso.PyPardisoSolver(mtype=-2)
     # Passing all RHS together avoids two independent phase-13 factorizations.
     loads = [rhs_x, rhs_y]
     if also_solve_45deg:
         loads.append((rhs_x + rhs_y) / np.sqrt(2.0))
-    solutions = solver.solve(A_upper, np.asfortranarray(np.column_stack(loads)))
+    rhs_mat = np.asfortranarray(np.column_stack(loads))
+    try:
+        import pypardiso
+        solver = pypardiso.PyPardisoSolver(mtype=-2)
+        try:
+            solutions = solver.solve(A_upper, rhs_mat)
+        finally:
+            solver.free_memory(everything=True)
+    except ImportError as exc:
+        if ndof <= 150000:
+            solutions = spla.splu(A.tocsc(), diag_pivot_thresh=0.01).solve(rhs_mat)
+        else:
+            raise ModuleNotFoundError(
+                f"pypardiso (Intel MKL) is required for full-domain two-basis EM solves (ndof={ndof})."
+            ) from exc
     sol_x, sol_y = solutions[:, 0], solutions[:, 1]
     superpos_err = None
     if also_solve_45deg:
         sol_45 = solutions[:, 2]
         sol_45_lin = (sol_x + sol_y) / np.sqrt(2.0)
         superpos_err = float(np.linalg.norm(sol_45 - sol_45_lin) / np.linalg.norm(sol_45))
-    solver.free_memory(everything=True)
 
     res_x = float(np.linalg.norm(A @ sol_x - rhs_x) / np.linalg.norm(rhs_x))
     res_y = float(np.linalg.norm(A @ sol_y - rhs_y) / np.linalg.norm(rhs_y))

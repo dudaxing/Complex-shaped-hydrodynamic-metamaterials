@@ -14,7 +14,7 @@ Notice that both P(x, y) and v / v_b depend ONLY on the dimensionless tensor kap
 
 import numpy as np
 import scipy.sparse as sp
-import pypardiso
+import scipy.sparse.linalg as spla
 
 from .geometry import DOMAIN_SIZE_MM, DP_APPLIED, device_region_masks
 from .transforms import permeability_tensor_field
@@ -109,7 +109,12 @@ def solve_darcy_fem(K_func, N=240, direction="LR", L_dom=DOMAIN_SIZE_MM, dP=DP_A
     p = np.zeros(M * M)
     p[bc_nodes] = bc_vals
     rhs = -A[free, :] @ p
-    p[free] = pypardiso.spsolve(A[free, :][:, free], rhs)
+    A_ff = A[free, :][:, free]
+    try:
+        import pypardiso
+        p[free] = pypardiso.spsolve(A_ff, rhs)
+    except ImportError:
+        p[free] = spla.spsolve(A_ff.tocsc(), rhs)
     P = p.reshape(M, M)
 
     # Element-center pressure and gradient

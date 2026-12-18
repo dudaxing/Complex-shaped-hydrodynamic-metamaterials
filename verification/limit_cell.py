@@ -16,7 +16,6 @@ import numpy as np
 from scipy.sparse import triu
 from scipy.sparse.csgraph import connected_components
 from scipy.sparse.linalg import splu
-import pypardiso
 
 from reproduction.em_solver import _cutcell_alpha, rect_sdf
 from . import lattice_fem
@@ -94,6 +93,7 @@ def linear(a, f):
     if len(f) < 10000:
         x = splu(a.tocsc(), diag_pivot_thresh=.01).solve(f)
     else:
+        import pypardiso
         lu = pypardiso.PyPardisoSolver(mtype=-2)
         try:
             upper = triu(a, format="csr")

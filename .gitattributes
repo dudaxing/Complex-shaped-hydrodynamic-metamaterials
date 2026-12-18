@@ -1,0 +1,2 @@
+# Preserve exact byte digests of SHA-256-pinned frozen V6 modules across Windows/macOS/Linux
+verification/_v6_frozen/*.py -text

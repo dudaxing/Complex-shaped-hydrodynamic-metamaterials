@@ -1,0 +1,69 @@
+name: Verification CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install core dependencies (no MKL required)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run full unit test suite (no pypardiso, no sibling branches)
+        run: |
+          python -B -m unittest discover -s verification -t . -p "test_*.py" -v
+
+      - name: Run offline paper-mainline inspector smoke checks
+        run: |
+          python -B -m verification.paper_design inspect
+          python -B -m verification.paper_design inspect --arm circ_cloak_free
+
+      - name: Audit JSON archives and local Markdown links
+        run: |
+          python -B -c '
+          import json, re
+          from pathlib import Path
+
+          root = Path(".")
+          for p in sorted(root.rglob("*.json")):
+              if ".git" in p.parts:
+                  continue
+              json.loads(p.read_text(encoding="utf8"))
+
+          link_re = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
+          broken = []
+          for md in sorted(root.rglob("*.md")):
+              if ".git" in md.parts:
+                  continue
+              text = md.read_text(encoding="utf8")
+              for target in link_re.findall(text):
+                  if target.startswith(("http://", "https://", "mailto:", "#")):
+                      continue
+                  clean = target.split("#", 1)[0].strip()
+                  if not clean:
+                      continue
+                  if not (md.parent / clean).exists():
+                      broken.append((str(md), target))
+          if broken:
+              raise SystemExit(f"Broken local Markdown links: {broken}")
+          print("JSON and Markdown link audit passed.")
+          '

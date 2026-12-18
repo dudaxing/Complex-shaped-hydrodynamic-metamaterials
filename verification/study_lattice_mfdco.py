@@ -9,12 +9,15 @@ from functools import lru_cache
 from concurrent.futures import ProcessPoolExecutor, as_completed
 import hashlib
 import importlib
+import importlib.util
 import io
 import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import time
+import types
 import zipfile
 
 import numpy as np
@@ -29,6 +32,13 @@ MODELS = ("rigid", "two", "three", "five", "direct", "hybrid", "zero_beta")
 FULL_MODELS = ("full_direct", "deployed")
 V6FILES = ("study_v6_tomas_micro", "study_v6_tomas_macro", "study_ellipse_reachability",
            "study_capstone_paper_vs_current")
+V6_FROZEN = Path(__file__).resolve().parent / "_v6_frozen"
+V6_SHA256 = {
+    "study_v6_tomas_micro": "374fa122a34779fd7904442fbb9c10ce276efea44b59532a2ec2c4f2c69ffd07",
+    "study_v6_tomas_macro": "291820eba945c6d87c4bcd686657f637d27d58aa1cfa113561161799e8207693",
+    "study_ellipse_reachability": "e567861ed81f5e0ec93e03bf75695e3b0a76af394e5d7dde79b26946242e48ee",
+    "study_capstone_paper_vs_current": "4d05178d49fbb570d74f488978f2570ce417d33b851e7391bdecbbd8378bba4e",
+}
 PANEL = np.arange(0., 46., 5.)
 DEGREES = np.arange(-85, 91, 5)
 SHA_FIELDS = ("shape_id", "params", "h_eff_um", "g_per_um", "max_box", "bbox4")
@@ -41,22 +51,69 @@ def dump(p, blob):
     tmp.replace(p)
 
 
+def read_v6_sources():
+    """Return {module_name: bytes} from vendored _v6_frozen (SHA-256 verified) or Git REV."""
+    local = {name: V6_FROZEN / f"{name}.py" for name in V6FILES}
+    if all(p.is_file() for p in local.values()):
+        sources = {}
+        for name, p in local.items():
+            code = p.read_bytes()
+            if hashlib.sha256(code).hexdigest() != V6_SHA256[name]:
+                raise RuntimeError(f"Checksum mismatch in frozen V6 module: {p}")
+            sources[name] = code
+        return sources
+    names = [f"verification/{name}.py" for name in V6FILES]
+    try:
+        raw = subprocess.check_output(["git", "archive", "--format=zip", REV, *names], cwd=DATA.parents[1])
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise RuntimeError(
+            f"Frozen V6 modules not found in {V6_FROZEN} and Git object {REV[:7]} is unavailable. "
+            "Run 'git fetch origin v6-tomas-supershapes' or restore verification/_v6_frozen/."
+        ) from exc
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        return {name: z.read(f"verification/{name}.py") for name in V6FILES}
+
+
+def _git_v6_output(args, cwd):
+    try:
+        return subprocess.check_output(args, cwd=cwd)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise RuntimeError(
+            f"V6 catalog Git object {REV[:7]} is not available locally. "
+            "Run 'git fetch origin v6-tomas-supershapes' before rebuilding the raw 100,741-row V6 catalog."
+        ) from exc
+
+
+class _MissingPyPardiso(types.ModuleType):
+    """Placeholder allowing geometry-only imports from frozen V6 modules without Intel MKL."""
+
+    def __getattr__(self, attr):
+        raise ModuleNotFoundError(
+            f"pypardiso (Intel MKL) is required for '{attr}' in large-scale Stokes solves. "
+            "Install optional dependency 'pypardiso' (see pyproject.toml / README.md)."
+        )
+
+
 @lru_cache(maxsize=1)
 def archived_workflow(work):
-    """Load exactly the four V6 modules, verified against their Git blobs."""
+    """Load exactly the four V6 modules, verified against their pinned SHA-256 digests."""
     base = work / REV
     base.mkdir(exist_ok=True, parents=True)
-    names = [f"verification/{name}.py" for name in V6FILES]
-    raw = subprocess.check_output(["git", "archive", "--format=zip", REV, *names], cwd=DATA.parents[1])
-    with zipfile.ZipFile(io.BytesIO(raw)) as z:
-        for name in names:
-            p = base / Path(name).name
-            code = z.read(name)
-            if not p.is_file() or p.read_bytes() != code:
-                p.write_bytes(code)
+    for name, code in read_v6_sources().items():
+        p = base / f"{name}.py"
+        if not p.is_file() or p.read_bytes() != code:
+            p.write_bytes(code)
     if str(base) not in verification.__path__:
         verification.__path__.append(str(base))
-    modules = [importlib.import_module(f"verification.{name}") for name in V6FILES]
+    injected_stub = False
+    if "pypardiso" not in sys.modules and importlib.util.find_spec("pypardiso") is None:
+        sys.modules["pypardiso"] = _MissingPyPardiso("pypardiso")
+        injected_stub = True
+    try:
+        modules = [importlib.import_module(f"verification.{name}") for name in V6FILES]
+    finally:
+        if injected_stub and isinstance(sys.modules.get("pypardiso"), _MissingPyPardiso):
+            sys.modules.pop("pypardiso", None)
     for mod in modules:
         if Path(mod.__file__).parent.resolve() != base.resolve():
             raise RuntimeError("run from main, without local V6 module overrides")
@@ -127,7 +184,7 @@ def prepare_panel(work):
     """Bind all angular models to identical rows, geometry, masks and orientation order."""
     micro, _, _ = archived_workflow(work)
     files = [f"verification/data/stokes_full_tensor_{tag}_N40.npz" for tag in TAGS[:6]]
-    raw = subprocess.check_output(["git", "archive", "--format=zip", REV, *files], cwd=DATA.parents[1])
+    raw = _git_v6_output(["git", "archive", "--format=zip", REV, *files], cwd=DATA.parents[1])
     keys = []
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         for sid, file in enumerate(files):
@@ -210,7 +267,7 @@ def v6_catalog(work):
     _, _, cap = archived_workflow(work.parent)
     tags = ("v6_tomas_enriched", "ellipse_dense", "s4_fish_dense", "gielis_active9d")
     files = [f"verification/data/stokes_full_tensor_{tag}_N40.npz" for tag in tags]
-    raw = subprocess.check_output(["git", "archive", "--format=zip", REV, *files], cwd=DATA.parents[1])
+    raw = _git_v6_output(["git", "archive", "--format=zip", REV, *files], cwd=DATA.parents[1])
     folder = work / REV
     folder.mkdir(exist_ok=True, parents=True)
     with zipfile.ZipFile(io.BytesIO(raw)) as z:

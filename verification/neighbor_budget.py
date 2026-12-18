@@ -18,7 +18,7 @@ from .neighbor_fields import (DATA, DEVICES, REV, archived_workflow, bind, cache
                               darcy, geometry_id, masks, observation, read_report, velocity)
 from .neighbor_periodic import periodic_grid
 from .neighbor_search import menu
-from .study_lattice_mfdco import TENSOR_KEYS, V6FILES, dump
+from .study_lattice_mfdco import TENSOR_KEYS, V6FILES, dump, read_v6_sources
 
 
 def check_work(work):
@@ -26,14 +26,10 @@ def check_work(work):
     if not (work / "mac_manifest.json").is_file():
         raise FileNotFoundError("Precompute the neighbor_fields cache first")
     bind(work)
-    names = [f"verification/{name}.py" for name in V6FILES]
-    raw = subprocess.check_output(["git", "archive", "--format=zip", REV, *names],
-                                  cwd=DATA.parents[1])
-    with ZipFile(io.BytesIO(raw)) as archive:
-        for name in names:
-            path = work / REV / Path(name).name
-            if path.read_bytes() != archive.read(name):
-                raise ValueError(f"Invalid archived module: {path}")
+    for name, expected in read_v6_sources().items():
+        path = work / REV / f"{name}.py"
+        if path.read_bytes() != expected:
+            raise ValueError(f"Invalid archived module: {path}")
 
 
 def cached_mac(work, mesh, key, mask):

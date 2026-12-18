@@ -4,7 +4,6 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import numpy as np
-import pypardiso
 from scipy.ndimage import distance_transform_cdt
 from scipy import sparse
 
@@ -42,6 +41,7 @@ def pullback(u, v, bg, mask, goal):
 
 
 def solve_symmetric(upper, f):
+    import pypardiso
     solver = pypardiso.PyPardisoSolver(mtype=-2)
     try:
         u = solver.solve(upper, np.asfortranarray(f))

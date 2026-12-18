@@ -14,8 +14,8 @@
 import time
 import numpy as np
 import scipy.sparse as sp
+import scipy.sparse.linalg as spla
 from scipy.sparse.csgraph import connected_components
-import pypardiso
 
 from reproduction.geometry import (
     DOMAIN_SIZE_MM, N_UNITS, MU_WATER, KAPPA_0, DP_APPLIED, COMP_ROT_ANGLE,
@@ -154,6 +154,7 @@ def _stokes_energy_and_flux_metrics(dx, sdf_p, sdf_u, sdf_v, direction="LR",
 
     A = sp.coo_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))),
                       shape=(ndof, ndof)).tocsr()
+    import pypardiso
     solver = pypardiso.PyPardisoSolver(mtype=-2)
     sol = solver.solve(sp.triu(A, format="csr"), rhs)
     solver.free_memory(everything=True)
@@ -422,7 +423,12 @@ def solve_darcy_fem_angled(K_func, alpha_rad, N=180, L_dom=DOMAIN_SIZE_MM, dP=DP
     p = np.zeros(M * M)
     p[is_bc_f] = (0.5 * dP - grad_bg * (XN * ca + YN * sa)).ravel()[is_bc_f]
     rhs = -A[free, :] @ p
-    p[free] = pypardiso.spsolve(A[free, :][:, free], rhs)
+    A_ff = A[free, :][:, free]
+    try:
+        import pypardiso
+        p[free] = pypardiso.spsolve(A_ff, rhs)
+    except ImportError:
+        p[free] = spla.spsolve(A_ff.tocsc(), rhs)
     P = p.reshape(M, M)
 
     dPdx = 0.5 * ((P[1:, :-1] - P[:-1, :-1]) + (P[1:, 1:] - P[:-1, 1:])) / h
@@ -591,6 +597,7 @@ def solve_stokes_mac_all_pressure(dx, sdf_p, sdf_u, sdf_v, alpha_rad, mu=MU_WATE
 
     A = sp.coo_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))),
                       shape=(ndof, ndof)).tocsr()
+    import pypardiso
     solver = pypardiso.PyPardisoSolver(mtype=-2)
     sol = solver.solve(sp.triu(A, format="csr"), rhs)
     solver.free_memory(everything=True)

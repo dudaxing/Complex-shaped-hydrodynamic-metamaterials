@@ -108,7 +108,8 @@ def action(A, x):
 
 def evaluate(A, rhs, d, h, ids, bg, core, outer, tangent=None):
     """Factor A once. The state and JVP share factors. FD uses fresh A(t)."""
-    solve = op.pypardiso.PyPardisoSolver(mtype=-2)
+    import pypardiso
+    solve = pypardiso.PyPardisoSolver(mtype=-2)
     try:
         solve.factorize(A)
         x = solve.solve(A, np.asfortranarray(rhs))

@@ -116,9 +116,13 @@ def solve_unit_cell_stokes_kx(args):
         A_red = A.tocsc()[:-1, :-1]
         sol = spla.spsolve(A_red, rhs)
     else:
-        import pypardiso
-        A_red = A.tocsr()[:-1, :-1]
-        sol = pypardiso.spsolve(A_red, rhs)
+        try:
+            import pypardiso
+            A_red = A.tocsr()[:-1, :-1]
+            sol = pypardiso.spsolve(A_red, rhs)
+        except ImportError:
+            A_red = A.tocsc()[:-1, :-1]
+            sol = spla.spsolve(A_red, rhs)
 
     return (nx, ny, float(sol[:nu].sum() / (N * N)))
 

@@ -25,8 +25,16 @@ def archive(tag):
     if tag == "3d":
         source = DATA / filename
     else:
-        source = io.BytesIO(subprocess.check_output(
-            ["git", "show", f"{REV}:verification/data/{filename}"], cwd=DATA))
+        try:
+            raw = subprocess.check_output(
+                ["git", "show", f"{REV}:verification/data/{filename}"], cwd=DATA
+            )
+        except (OSError, subprocess.CalledProcessError) as exc:
+            raise RuntimeError(
+                f"V6 catalog archive '{filename}' at Git commit {REV[:7]} is not available locally. "
+                "Run 'git fetch origin v6-tomas-supershapes' to enable raw catalog recomputation."
+            ) from exc
+        source = io.BytesIO(raw)
     with np.load(source, allow_pickle=False) as f:
         return {k: f[k] for k in ("Kxx", "Kxy", "Kyy", "params", "w", "h", "theta",
                                  "shape_id", "g_per_um", "h_eff_um", "max_box") if k in f}

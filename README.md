@@ -1,177 +1,96 @@
-# Complex-Shaped Hydrodynamic Metamaterials — Numerical Reproduction
+# Complex-Shaped Hydrodynamic Metamaterials
 
-Complete, self-contained Python numerical reproduction of all simulations, microstructure homogenization databases, and figures in:
+Reproducible numerical modeling, reduced-order Stokes interface condensation (**R6**), cross-grid minimax design, and computable residual-bound verification for complex-shaped 2D hydrodynamic metamaterials—building upon and systematically auditing:
 
 > X. Zhu, W. Sha, X. Huang, Z. Zhou, W. Ma, H. Zhang, *"Design of complex-shaped hydrodynamic metamaterials based on functional unit assembly"*, **International Journal of Heat and Mass Transfer** 269 (2026) 129131.
 
-## Fixed-lattice rotation study
+> **Publication & Reviewer Navigation**: See [`PAPER_GUIDE_ZH.md`](PAPER_GUIDE_ZH.md) for the complete Chinese guide dividing the repository into **Paper Mainline (Core)** vs. **Supplementary Information (SI)**, physical scope boundaries, and the 3-tier reproducibility protocol.
 
-The [derivation and numerical validation in Chinese](verification/LATTICE_COUPLING_ZH.md)
-cover the weak-deformation scaling on square and hexagonal lattices, few-angle
-permeability prediction and an inverse lookup test. The [figure](verification/figures/lattice_prediction.png)
-and [archived results](verification/data/lattice_coupling_results.json) can be
-viewed without rebuilding the databases.
-
-The follow-up derives the coupling coefficients from the circular reference
-cell with [first and second shape derivatives](verification/SHAPE_DERIVATIVE_ZH.md)
-and checks the first derivative by [wall integration](verification/LATTICE_WALL_SHEAR_ZH.md).
-The [six-device MF-DCO study](verification/LATTICE_MFDCO_ZH.md) compares seven
-angular models on a common catalog and tests a mixed predictor on the full
-V6 catalog. See the [case table](verification/data/lattice_mfdco_summary.csv)
-and [both iterations of every layout](verification/data/lattice_mfdco_layouts.npz).
-
-## Nonperiodic coupling between neighboring cells
-
-The [complex rotator study](verification/ROTATOR_DIAGNOSIS_ZH.md) separates
-changes in transformation parameters from changes in cell selection.
-The [interface derivation](verification/NEIGHBOR_SCHUR_ZH.md) constructs two
-arrays with identical periodic cell tensors and different effective transport.
-See the [field error decomposition](verification/NEIGHBOR_BUDGET_ZH.md) and
-[coupled MF-DCO benchmark](verification/NEIGHBOR_MFDCO_ZH.md) for the six
-devices, the boundary-compatible rotator and instructions to rerun them.
-The [comparison table](verification/data/neighbor_mfdco_summary.csv) and
-[locked layouts](verification/data/neighbor_mfdco_layouts.npz) are available
-without rebuilding the catalog.
-
-## Reduced Stokes interfaces and matched boundaries
-
-The [interface derivation](verification/PORT_OPERATOR_ZH.md) and
-[fixed-layout benchmark](verification/PORT_BENCHMARK_ZH.md) test cached
-cell operators with a small number of shared velocity modes. The
-[paired three-start study](verification/PORT_MFDCO_ZH.md) compares
-unconstrained and [first-order matched maps](verification/PORT_MAPS_ZH.md)
-on six devices. It includes [discrete interface measurements](verification/PORT_INTERFACES_ZH.md),
-[a device table](verification/data/port_mfdco_summary.csv) and a
-[single-device design command](verification/deploy_port.py).
-
-## Finite-thickness matching on the physical lattice
-
-The [six-device study](verification/BAND_MFDCO_ZH.md) compares center sampling,
-first-layer contact penalties and two-layer conservation under the same
-three-start MF-DCO budget. It includes the [derivation](verification/BAND_RULE_ZH.md),
-[independent strip tests](verification/BAND_LAMINATE_ZH.md), [column constraints](verification/BAND_CONSERVATION_ZH.md)
-and [108 frozen-design results](verification/data/band_all_grids.csv) at
-20, 25 and 30 Stokes grid cells per pitch. The complex-cloak analysis
-separates [mapping and catalog errors](verification/BAND_DIAGNOSIS_ZH.md),
-[whole-device region swaps](verification/BAND_SWAP_ZH.md) and
-[six-mode adjoint contributions](verification/BAND_ADJOINT_ZH.md).
-Use [the replay script](verification/replay_band.py) to check a stored response
-or run one design.
-
-## Cross-grid prediction and robust selection
-
-The [cross-grid study](verification/GRID_MFDCO_ZH.md) tests the same 84
-conservative layouts at M20, M25 and M30, with a separate M35 check of the
-original and robust winners. See the [response transfer and regret bounds](verification/GRID_THEORY_ZH.md),
-[complex cloak reversal](verification/GRID_REVERSAL_ZH.md),
-[background sensitivity](verification/GRID_GEOMETRY_ZH.md),
-[wall sampling](verification/GRID_ALIGNMENT_ZH.md), and
-[trace residual analysis](verification/GRID_RESIDUAL_ZH.md).
-The [candidate panel](verification/data/grid_panel.csv) and
-[decision table](verification/data/grid_decisions.csv) distinguish full MAC
-validation from the two M20 evaluations allowed during [design](verification/grid_design.py).
-
-## Common wall sampling and adaptive MF-DCO
-
-The [six-device benchmark](verification/LIMIT_MFDCO_ZH.md) compares two
-candidate generation objectives using three starts and two M20 device
-observations per strategy. It evaluates 152 distinct layouts on M20, M25
-and M30 and tests subsets on M33, M35 and M40. See the
-[mathematical derivation](verification/LIMIT_THEORY_ZH.md),
-[wall stencils](verification/LIMIT_STENCIL_ZH.md),
-[periodic cells and fitted finite elements](verification/LIMIT_CELL_ZH.md)
-and [residual bounds](verification/LIMIT_RESIDUAL_ZH.md).
-The [adaptive design](verification/limit_design.py) and
-[residual stopping rule](verification/limit_guard.py) use the same
-six-mode response model. Their [decision table](verification/data/limit_decisions.csv)
-and [interval checks](verification/data/limit_guard_decisions.csv) distinguish
-finite-grid performance from a conditional continuum prediction.
-
-## Layout-dependent cross-grid response
-
-The [layout derivative study](verification/TANGENT_MFDCO_ZH.md) examines
-the round rotator and complex cloak regressions with
-[locked-menu counterfactuals](verification/TANGENT_DIAGNOSIS_ZH.md).
-It derives the [response derivative and sampling rule](verification/TANGENT_THEORY_ZH.md)
-and tests finite changes in [local patches](verification/TANGENT_SCHUR_ZH.md)
-and [full 50 × 50 arrays](verification/TANGENT_GLOBAL_ZH.md).
-[Historical data](verification/TANGENT_TRANSFER_ZH.md) distinguish the accuracy
-of a measured six-mode interaction from the accuracy of interpolating it.
-
-The new [MF-DCO driver](verification/tangent_design.py) compares five generation
-rules and three sampling policies under the same search, six-mode and full-device
-budgets. The [decision table](verification/data/tangent_decisions.csv) and
-[summary](verification/data/tangent_summary.json) cover six devices with free
-and matched boundaries. Use the [geometry exporter](verification/tangent_export.py)
-to inspect any finalist without rebuilding the solvers.
-
-## Repository Structure
-
-```text
-.
-├── README.md
-├── AGENTS.md
-├── .gitignore
-├── reproduction/
-│   ├── __init__.py
-│   ├── geometry.py          # Polar boundaries R1(θ), R2(θ), R3(θ) (Eqs. 11–12)
-│   ├── transforms.py        # Coordinate-transformation permeability tensors (all 6 devices)
-│   ├── homogenization.py    # 50×50 2D periodic Stokes database (2,500 units) & unit matching
-│   ├── continuum_solver.py  # 2D anisotropic Darcy Q1 FEM solver (Figs. 2, 4a–c, 5m–o, 7d–f, j–l)
-│   ├── em_solver.py         # Full-domain 1000×1000 2D Stokes MAC cut-cell solver (Figs. 4, 5, 7)
-│   ├── plotting.py          # Publication-quality reproduction of Figs. 1(g) and 2–7
-│   ├── run_all.py           # End-to-end driver script
-│   ├── README.md            # Detailed technical notes & findings
-│   ├── data/
-│   │   ├── stokes_database_50x50.npz   # Cached 2,500-entry periodic Stokes homogenization DB
-│   │   └── summary_metrics.json        # Machine-readable quantitative benchmark results
-│   └── figures/
-│       ├── fig1g_cloak_schematic.png
-│       ├── fig2_continuum_simulations.png
-│       ├── fig3_database_and_errors.png
-│       ├── fig4_functional_unit_validation.png
-│       ├── fig5_circular_metadevices.png
-│       ├── fig6_complex_structures.png
-│       └── fig7_complex_omnidirectional.png
-└── verification/
-    ├── __init__.py
-    ├── study_theory.py      # 8.1 Eq.(5) typo, 8.2 regularization vs exp, 8.3 DB audit, 8.7 rotator boundary
-    ├── study_microscale.py  # 8.4–8.5 scale & pillar convergence, 8.6 3D K_true(w,h,θ) DB, 8.8 SPD metric
-    ├── study_macro.py       # 8.9 6-metric Fig.4 & Brinkman, 8.6+8.8 EM upgrade, 8.10 360° omnidirectional
-    ├── study_v2.py          # V2 audit: P0-2 mtype=11 check, 4-way ablation, xi_max(psi), 2-basis 1000×1000 EM
-    ├── study_v3.py          # V3 realizability expansion: extended rectangle DB, 1000/1250 EM, tau-Pareto, 4-theta'
-    ├── study_v4.py          # V4 discretization-aware co-design: FD Jacobian tests, (A,B,C) interface maps, h_min, active comp
-    ├── study_v5.py          # V5 parsimony (3/4/5/6-param), h_min>=8um, MF-DCO Darcy+EM feedback, 3x3 non-periodic Stokes, complex
-    ├── plot_verification.py # Publication figures Fig. V1 – Fig. V6 (V1 baseline)
-    ├── plot_v2.py           # Publication figures Fig. V7 – Fig. V9 (V2 high-fidelity)
-    ├── plot_v3.py           # Publication figures Fig. V10 – Fig. V12 (V3 extended DB & co-design)
-    ├── plot_v4.py           # Publication figures Fig. V13 – Fig. V15 (V4 boundary-aware & active compensation)
-    ├── plot_v5.py           # Publication figures Fig. V16 – Fig. V18 (V5 parsimony, MF-DCO & 3x3 homogenization)
-    ├── run_verification.py  # End-to-end V1 verification driver
-    ├── run_v2.py            # End-to-end V2 verification driver
-    ├── run_v3.py            # End-to-end V3 extended-DB & co-design driver
-    ├── run_v4.py            # End-to-end V4 discretization-aware M20/M25 EM driver
-    ├── run_v5.py            # End-to-end V5 manufacturing-constrained & multi-fidelity M20/M25 EM driver
-    ├── REPORT.md            # Detailed quantitative report (V1–V5)
-    ├── data/                # V1–V5 periodic Stokes DBs & verification JSON archives
-    └── figures/             # figV1–figV18 PNGs
-```
+---
 
 ## Quick Start
 
-Install dependencies (`numpy`, `scipy`, `matplotlib`, `pypardiso`) and run from the repository root:
+### Tier 1 — Zero-MKL Offline Verification & Layout Export (~15 s, no `pypardiso`, no `.git` required)
+
+All **213 unit tests**, offline benchmark summaries, and SHA-256-verified $50\times 50$ layout exports run out of the box with standard `numpy`, `scipy`, and `matplotlib` (also verified automatically via [GitHub Actions CI](.github/workflows/ci.yml)):
+
+```bash
+pip install -r requirements.txt
+
+# Run all 213 unit tests (reproduction core + V1–V5 + all 7 verification tracks + paper_design CLI)
+python -B -m unittest discover -s verification -t . -p "test_*.py"
+
+# Inspect the 12-arm paper-mainline vs. SI benchmark summary (zero PDE solves)
+python -B -m verification.paper_design inspect
+
+# Reconstruct, SHA-256 verify, and export any locked 50x50 metamaterial layout
+python -B -m verification.paper_design inspect --arm circ_cloak_free --policy common --output circ_cloak_free.npz
+```
+
+### Tier 2 — Recommended Paper-Mainline Design Pipeline (`verification/paper_design.py`)
+
+For live full-domain ($1000\times 1000$ to $2000\times 2000$, ~2M–8M DOFs) 2D Stokes MAC solves and R6 interface sweeps, install Intel MKL PARDISO (`pip install pypardiso`) and fetch the raw V6 microstructure catalog branch once (`git fetch origin v6-tomas-supershapes`):
+
+```bash
+# Default lightweight paper mainline: unified wall + 3-start plain MF-DCO + common R6 (12 R6, 2 M20 MAC)
+python -B -m verification.paper_design run work_dir --device circ_cloak --policy common
+
+# Adaptive interval-enclosure screening (~16 R6) + optional 6-step Sylvester residual certification
+python -B -m verification.paper_design run work_dir --device circ_cloak --matched --policy screen --certify
+```
+
+### Tier 3 — Full Baseline Paper Reproduction (`reproduction/`)
 
 ```bash
 python -m reproduction.run_all
 ```
 
-The pipeline reproduces:
-1. **2D Periodic Stokes Homogenization Database** ($50 \times 50 = 2500$ rectangular microstructures) and permeability coverage (**Fig. 3b**).
-2. **Functional Unit Matching & Error Analysis** for all 6 devices (**Fig. 3c–d**, **Fig. 1g**).
-3. **Functional Unit Validation** ($\kappa_1, \kappa_2, \kappa_3$, Continuum Darcy vs. $50 \times 50$ EM Stokes — **Fig. 4**).
-4. **Continuum Darcy FEM & Full-Domain EM Stokes** ($1000 \times 1000$ MAC cut-cell grid, ~2M DOFs, relative residual $\sim 10^{-10}$) for all 9 flow cases (**Figs. 2, 5, 6, 7**).
+Reproduces the 2,500-unit periodic Stokes homogenization database (**Fig. 3b**), unit matching & error analysis (**Figs. 1g, 3c–d**), functional unit validation (**Fig. 4**), continuum Darcy FEM (**Fig. 2**), and full-domain $1000\times 1000$ cut-cell Stokes EM simulations (**Figs. 5–7**). See [`reproduction/README.md`](reproduction/README.md).
 
-## Key Quantitative Benchmarks
+---
+
+## Research Map: Paper Mainline vs. Supplementary Information (SI)
+
+To separate core methodological contributions from ablations and negative/falsification findings, the repository is organized into two tiers (all 39 technical reports in `verification/` are indexed below):
+
+### Part I — Paper Mainline (Core Methodology)
+
+| Track | Core Contribution & Verified Numbers | Documentation & Key Artifacts |
+| :--- | :--- | :--- |
+| **Foundation** (`reproduction/` + V1–V5) | Non-singular exponential radial map matching $\kappa_1,\kappa_2,\kappa_3 \le 7.4\times 10^{-5}$; Eq. (5) typo fix; 172× scale audit; periodic PARDISO `mtype=11` fix; extended rectangle DB (5.8× diagonal anisotropy jump); $h_{\min}\ge 8\,\mu\text{m}$; 4-param MF-DCO; $3\times 3$ non-periodic coupling | [`reproduction/README.md`](reproduction/README.md) · [`REPORT.md`](verification/REPORT.md) · [`summary_metrics.json`](reproduction/data/summary_metrics.json) · [`figV1`](verification/figures/figV1_theory_8_1_to_8_3.png)–[`figV18`](verification/figures/figV18_v5_3x3_nonperiodic.png) |
+| **Pillar 1: Lattice Rotation** (`lattice`) | $D_4$ $O(s)$ vs. $D_6$ $O(s^2)$ rotational coupling scaling; exact circular-cell 1st/2nd shape derivatives $\beta_4, \beta_6$; 2/3/5-angle Chebyshev-SPD predictor (**-91.1%** error on 9,023 held-out angles; **-32.51%** folded angles on full V6 catalog) | [`LATTICE_COUPLING_ZH.md`](verification/LATTICE_COUPLING_ZH.md) · [`SHAPE_DERIVATIVE_ZH.md`](verification/SHAPE_DERIVATIVE_ZH.md) · [`LATTICE_WALL_SHEAR_ZH.md`](verification/LATTICE_WALL_SHEAR_ZH.md) · [`LATTICE_MFDCO_ZH.md`](verification/LATTICE_MFDCO_ZH.md) · [`lattice_mfdco_summary.csv`](verification/data/lattice_mfdco_summary.csv) |
+| **Pillar 2: Neighbor Coupling** (`neighbor`) | **$\pm\pi/8$ checkerboard non-identifiability theorem** ($k_C=\Theta(\delta^2)$ vs. $k_U\ge k_*>0$; **37.79%** lower bound at $8.92\,\mu\text{m}$); complex rotator counterfactual (**95.07%** from map parameter $B$); exact MAC Schur identity ($\le 5.64\times 10^{-13}$) | [`ROTATOR_DIAGNOSIS_ZH.md`](verification/ROTATOR_DIAGNOSIS_ZH.md) · [`NEIGHBOR_SCHUR_ZH.md`](verification/NEIGHBOR_SCHUR_ZH.md) · [`NEIGHBOR_BUDGET_ZH.md`](verification/NEIGHBOR_BUDGET_ZH.md) · [`NEIGHBOR_MFDCO_ZH.md`](verification/NEIGHBOR_MFDCO_ZH.md) · [`neighbor_mfdco_summary.csv`](verification/data/neighbor_mfdco_summary.csv) |
+| **Pillar 3: R6 Static Condensation** (`port`) | 6-mode interface Schur condensation (**~2.1M → 63,802 DOFs, -97%**); **8.54×** hot-cache speedup vs. M14; **-84.21%** $e_W$; 10/12 top-1 hit (regret $7.2\times 10^{-6}$); 8th-order radial mode $d$ + continuous $\det J$ certificate; matched boundary improves core CV on 6/6 devices | [`PORT_OPERATOR_ZH.md`](verification/PORT_OPERATOR_ZH.md) · [`PORT_BENCHMARK_ZH.md`](verification/PORT_BENCHMARK_ZH.md) · [`PORT_MAPS_ZH.md`](verification/PORT_MAPS_ZH.md) · [`PORT_INTERFACES_ZH.md`](verification/PORT_INTERFACES_ZH.md) · [`PORT_MFDCO_ZH.md`](verification/PORT_MFDCO_ZH.md) · [`port_mfdco_summary.csv`](verification/data/port_mfdco_summary.csv) |
+| **Pillar 4: Cross-Grid Minimax** (`grid`) | Reversal decomposition (**86.4%** from signed core drift $t_*=-0.01064$); discovery of M25 `0.56` pillar tie bug (54,131 pressure points); cross-grid R6 transfer (**-78.3%** M30 MAE) + Minimax Regret (12/12 optimal vs. 5/12, **-58.02%** worst regret, independent M35 **7/7 wins**, **-5.99%** mean $L$) | [`GRID_THEORY_ZH.md`](verification/GRID_THEORY_ZH.md) · [`GRID_REVERSAL_ZH.md`](verification/GRID_REVERSAL_ZH.md) · [`GRID_GEOMETRY_ZH.md`](verification/GRID_GEOMETRY_ZH.md) · [`GRID_ALIGNMENT_ZH.md`](verification/GRID_ALIGNMENT_ZH.md) · [`GRID_RESIDUAL_ZH.md`](verification/GRID_RESIDUAL_ZH.md) · [`GRID_MFDCO_ZH.md`](verification/GRID_MFDCO_ZH.md) · [`grid_decisions.csv`](verification/data/grid_decisions.csv) |
+| **Pillar 5: Unified Wall & Residual Bounds** (`limit` core) | Unified unit-pitch wall sampling ($|\phi|\le 10^{-12}\to 0$) cuts M25 background CV from `0.02188` to **`3.0e-6`** (correcting 75/252 M25 pair flips); 6-step local-relaxation CG + Sylvester residual-bound certificates (**72/72 = 100%** coverage, **23/24** pairs separated) | [`LIMIT_THEORY_ZH.md`](verification/LIMIT_THEORY_ZH.md) · [`LIMIT_STENCIL_ZH.md`](verification/LIMIT_STENCIL_ZH.md) · [`LIMIT_CELL_ZH.md`](verification/LIMIT_CELL_ZH.md) · [`LIMIT_RESIDUAL_ZH.md`](verification/LIMIT_RESIDUAL_ZH.md) · [`LIMIT_MFDCO_ZH.md`](verification/LIMIT_MFDCO_ZH.md) · [`limit_decisions.csv`](verification/data/limit_decisions.csv) |
+
+### Part II — Supplementary Information (SI): Ablations, Negative Results & High-Budget Reference
+
+| Track | Key Finding (Diagnostic / Ablation / Falsification) | Documentation & Data |
+| :--- | :--- | :--- |
+| **SI-A: Finite-Thickness Band Rules** (`band`) | Proves complex cloak is **99% catalog-limited** in the mid-shell via region swaps and 6-mode adjoints; finite-thickness Rule B worsens M30 (`+0.78%`), while conservative Rule C gives only marginal M30 gain (`-1.32%`, 5/12 arms better) | [`BAND_DIAGNOSIS_ZH.md`](verification/BAND_DIAGNOSIS_ZH.md) · [`BAND_SWAP_ZH.md`](verification/BAND_SWAP_ZH.md) · [`BAND_ADJOINT_ZH.md`](verification/BAND_ADJOINT_ZH.md) · [`BAND_RULE_ZH.md`](verification/BAND_RULE_ZH.md) · [`BAND_LAMINATE_ZH.md`](verification/BAND_LAMINATE_ZH.md) · [`BAND_CONSERVATION_ZH.md`](verification/BAND_CONSERVATION_ZH.md) · [`BAND_MFDCO_ZH.md`](verification/BAND_MFDCO_ZH.md) · [`band_all_grids.csv`](verification/data/band_all_grids.csv) |
+| **SI-B: Leave-One-Out Bounds & Generation Ablations** (`limit` SI) | Shows 6 devices are insufficient for distribution-free 90% finite-sample ordering bounds (307/756 resolved, 1 error), motivating deterministic residual bounds; documents negative results for continuum proxy `phase` (0/24 changes) and `early` generation (+72.4% mean $R$, round rotator F regression) | [`LIMIT_HISTORY_ZH.md`](verification/LIMIT_HISTORY_ZH.md) · [`LIMIT_MFDCO_ZH.md`](verification/LIMIT_MFDCO_ZH.md) · [`limit_guard_decisions.csv`](verification/data/limit_guard_decisions.csv) |
+| **SI-C: Layout-Dependent Tangent & Path-Integral Sampling** (`tangent`) | Falsifies 1st-order JVP linearization on full discrete swaps (median rel. err `1.08–1.22`); path-integrated projection + active variance sampling achieves best 3-grid $R$ (`mixed/active`: `0.00157`) and best held-out M35/M40 (`integral/active`: `0.03561 / 0.03439`) at ~2.4× the cost of lightweight `plain/common` | [`TANGENT_THEORY_ZH.md`](verification/TANGENT_THEORY_ZH.md) · [`TANGENT_DIAGNOSIS_ZH.md`](verification/TANGENT_DIAGNOSIS_ZH.md) · [`TANGENT_SCHUR_ZH.md`](verification/TANGENT_SCHUR_ZH.md) · [`TANGENT_GLOBAL_ZH.md`](verification/TANGENT_GLOBAL_ZH.md) · [`TANGENT_TRANSFER_ZH.md`](verification/TANGENT_TRANSFER_ZH.md) · [`TANGENT_MFDCO_ZH.md`](verification/TANGENT_MFDCO_ZH.md) · [`tangent_decisions.csv`](verification/data/tangent_decisions.csv) |
+
+---
+
+## 12-Arm Paper-Mainline Benchmark Summary (Unified Wall)
+
+Reproduced offline by `python -B -m verification.paper_design inspect` across all 6 devices × 2 boundary conditions (free & matched):
+
+| Tier | Policy | Mean 3-Grid $R$ | Max $R$ | M30 $L$ | Held-out M35 $L$ | Held-out M40 $L$ | R6 Solves | Lift Solves | Proxy Time (s/arm) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Mainline Baseline | `plain / legacy` (M20 only) | `0.00304` | `0.00970` | `0.03848` | `0.03847` | — | `8.0` | `0.0` | `379.3` |
+| **Mainline Default** | **`plain / common` (12 R6)** | **`0.00192`** | **`0.00440`** | **`0.03646`** | **`0.03619`** | — | **`12.0`** | **`0.0`** | **`418.1`** |
+| **Mainline Enhanced** | **`plain / screen` (~16 R6)** | **`0.00160`** | **`0.00379`** | **`0.03657`** | **`0.03620`** | — | **`15.8`** | **`0.0`** | **`505.1`** |
+| Mainline Certified | `plain / certified` (`screen` + 6-step) | `0.00160` | `0.00379` | `0.03657` | `0.03620` | — | `15.8` | `4.2` | `842.7` |
+| SI Reference | `SI: plain / flat` (22 R6 + lift) | `0.00177` | `0.00334` | `0.03652` | `0.03612` | `0.03497` | `22.0` | `6.0` | `1027.1` |
+| SI Reference | `SI: mixed / active` | `0.00157` | `0.00311` | `0.03636` | `0.03612` | `0.03484` | `22.0` | `6.0` | `1041.0` |
+| SI Reference | `SI: integral / active` | `0.00165` | `0.00402` | `0.03575` | `0.03561` | `0.03439` | `22.0` | `6.0` | `989.7` |
+
+---
+
+## Baseline Reproduction Benchmarks (Zhu et al., IJHMT 2026)
 
 | Device | Avg Unit Error $\sigma$ (Euclid / Rel-Opt / Paper) | Continuum Core Ratio / Rot (Paper) | EM Core Grad Ratio / Rot | Paper Perf Err (Paper) |
 | :--- | :---: | :---: | :---: | :---: |
@@ -182,4 +101,46 @@ The pipeline reproduces:
 | Complex Concentrator (L→R / T→B) | 3.41% / 3.24% / 3.50% | `1.642` / `1.642` | `1.392` / `1.394` | `25.0%` / `24.9%` |
 | Complex Rotator (L→R / T→B) | 3.42% / 3.27% / 3.35% | `+23.4°` / `+23.4°` | `+14.9°` / `+14.2°` | — |
 
-For detailed numerical and physical notes (including the non-singular exponential radial coordinate transformation verified against $\kappa_1, \kappa_2, \kappa_3$ to $\le 6 \times 10^{-5}$, the `match_metric` option in `homogenization.py`, and $M_{\text{cell}}=20\text{ vs }30$ grid convergence), see [`reproduction/README.md`](reproduction/README.md) and [`reproduction/data/summary_metrics.json`](reproduction/data/summary_metrics.json).
+---
+
+## Repository Structure
+
+```text
+.
+├── README.md                      # Top-level overview & Paper Mainline / SI research map
+├── PAPER_GUIDE_ZH.md              # Publication-oriented guide & reviewer reproducibility protocol (ZH)
+├── pyproject.toml                 # Package metadata, core & optional [mkl] dependencies, CLI entry point
+├── requirements.txt               # Core zero-MKL dependencies (numpy, scipy, matplotlib)
+├── LICENSE                        # MIT License
+├── .github/workflows/ci.yml       # Automated GitHub Actions CI (Python 3.11 & 3.13, zero-MKL)
+├── reproduction/                  # Complete reproduction of Zhu et al. (IJHMT 2026)
+│   ├── geometry.py                # Polar curves R1(θ), R2(θ), R3(θ) (Eqs. 11–12) & region masks
+│   ├── transforms.py              # Unimodular permeability tensor fields (exponential & linear modes)
+│   ├── homogenization.py          # 50×50 periodic 2D Stokes DB (2,500 units) & unit matching
+│   ├── continuum_solver.py        # 2D anisotropic Darcy Q1 FEM solver
+│   ├── em_solver.py               # Full-domain 2D Stokes MAC cut-cell solver (lazy pypardiso + SciPy fallback)
+│   ├── plotting.py / run_all.py   # Figure generation (Figs. 1g, 2–7) & end-to-end driver
+│   ├── README.md                  # Technical reproduction notes
+│   ├── data/                      # Cached 50×50 Stokes DB & summary_metrics.json
+│   └── figures/                   # Reproduced publication figures (fig1g, fig2–fig7)
+└── verification/                  # Systematic audit, reduced-order methods, robust design & certification
+    ├── paper_design.py            # Recommended Paper-Mainline CLI (`inspect` offline / `run` live)
+    ├── REPORT.md                  # Detailed quantitative audit report (V1–V5)
+    ├── study_*.py / run_*.py      # V1–V5 verification studies, plots (figV1–figV18), and drivers
+    ├── lattice_*.py               # Pillar 1: D4/D6 rotational coupling, shape derivatives & MF-DCO
+    ├── neighbor_*.py              # Pillar 2: checkerboard non-identifiability & exact MAC Schur operators
+    ├── port_*.py / deploy_port.py # Pillar 3: 6-mode interface static condensation (R6) & matched maps
+    ├── grid_*.py                  # Pillar 4: cross-grid drift decomposition, transfer & minimax selection
+    ├── limit_*.py                 # Pillar 5 (+ SI-B): unified wall sampling, residual bounds & guard rules
+    ├── band_*.py / replay_band.py # SI-A: mid-shell catalog diagnosis, adjoints & finite-thickness ablations
+    ├── tangent_*.py               # SI-C: JVP falsification, path-integral projection & active sampling
+    ├── _v6_frozen/                # 4 SHA-256-verified frozen V6 geometry/macro modules (zero-.git portability)
+    ├── test_*.py                  # 39 unittest suites (213 tests, zero-MKL & zero-.git verified)
+    ├── *_ZH.md                    # 38 Chinese technical derivations & study reports (all indexed above)
+    ├── data/                      # Frozen JSON/CSV/NPZ verification tables & locked layouts
+    └── figures/                   # 47 publication figures across V1–V5 and all 7 research tracks
+```
+
+## License
+
+Released under the [MIT License](LICENSE).

@@ -8,7 +8,6 @@ from functools import lru_cache
 import numpy as np
 from scipy import sparse as sp
 from scipy.sparse.linalg import splu
-import pypardiso
 
 from .neighbor_schur import mac
 
@@ -149,6 +148,7 @@ def _global(blocks, n, r):
         S = upper+upper.T-sp.diags(diagonal)
         y = splu(S.tocsc()).solve(rhs)
     else:
+        import pypardiso
         solver = pypardiso.PyPardisoSolver(mtype=-2)
         try:
             y = solver.solve(upper, np.asfortranarray(rhs))
