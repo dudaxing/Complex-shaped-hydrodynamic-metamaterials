@@ -61,11 +61,13 @@ def certified(dev, x):
     return None
 
 
-def search(task, design=proposed, *, observation=None, refine=None, prefix=""):
+def search(task, design=proposed, *, observation=None, refine=None, prefix="", strategy=None):
     """Use the same optimizer and budget with optional measurement and stage-two score.
 
     refine(h0, goal, anchor_D, first_D) returns a function of the corrected
     Darcy field. The first three searches have already finished at this point.
+    Alternatively strategy.initialize receives the three feasible records and
+    the index of the anchor. strategy.evaluate also sees the layout and seed.
     """
     work, dev, matched = task
     name = prefix+label(dev, matched)
@@ -79,6 +81,9 @@ def search(task, design=proposed, *, observation=None, refine=None, prefix=""):
     active = maps.free(dev, matched)
     lo, hi = np.array(maps.bounds(dev)).T
     records, audits, runs, selected = {}, {}, [], []
+    if strategy is not None and refine is not None:
+        raise ValueError("choose only one refinement callback")
+    score = None
     now = perf_counter()
     audit_time = 0.
 
@@ -107,7 +112,10 @@ def search(task, design=proposed, *, observation=None, refine=None, prefix=""):
                 f[:-2] *= 1.02
             else:
                 f += offset
-            loss = score(f) if stage and score is not None else norms(f, goal)["L"]
+            if stage and strategy is not None:
+                loss = strategy.evaluate(seed, f, records[key]["idx"])
+            else:
+                loss = score(f) if stage and score is not None else norms(f, goal)["L"]
             trace.append(loss)
             order.setdefault(key, (loss, x))
             return loss
@@ -160,6 +168,8 @@ def search(task, design=proposed, *, observation=None, refine=None, prefix=""):
     anchor_time = perf_counter()-t
     print(name, "anchor", win, round(met["L"], 6), "sec", round(anchor_time, 1), flush=True)
     delta = h0-records[anchor]["D"]
+    if strategy is not None:
+        strategy.initialize(h0, goal, win, [records[k] for k, _, _ in first])
     score = None if refine is None else refine(
         h0, goal, records[anchor]["D"], np.stack([records[k]["D"] for k, _, _ in first]))
     pools = [run(i, first[i][2], 1, delta) for i in SEEDS]

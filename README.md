@@ -87,6 +87,24 @@ six-mode response model. Their [decision table](verification/data/limit_decision
 and [interval checks](verification/data/limit_guard_decisions.csv) distinguish
 finite-grid performance from a conditional continuum prediction.
 
+## Layout-dependent cross-grid response
+
+The [layout derivative study](verification/TANGENT_MFDCO_ZH.md) examines
+the round rotator and complex cloak regressions with
+[locked-menu counterfactuals](verification/TANGENT_DIAGNOSIS_ZH.md).
+It derives the [response derivative and sampling rule](verification/TANGENT_THEORY_ZH.md)
+and tests finite changes in [local patches](verification/TANGENT_SCHUR_ZH.md)
+and [full 50 × 50 arrays](verification/TANGENT_GLOBAL_ZH.md).
+[Historical data](verification/TANGENT_TRANSFER_ZH.md) distinguish the accuracy
+of a measured six-mode interaction from the accuracy of interpolating it.
+
+The new [MF-DCO driver](verification/tangent_design.py) compares five generation
+rules and three sampling policies under the same search, six-mode and full-device
+budgets. The [decision table](verification/data/tangent_decisions.csv) and
+[summary](verification/data/tangent_summary.json) cover six devices with free
+and matched boundaries. Use the [geometry exporter](verification/tangent_export.py)
+to inspect any finalist without rebuilding the solvers.
+
 ## Repository Structure
 
 ```text
