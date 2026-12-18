@@ -20,6 +20,19 @@ angular models on a common catalog and tests a mixed predictor on the full
 V6 catalog. See the [case table](verification/data/lattice_mfdco_summary.csv)
 and [both iterations of every layout](verification/data/lattice_mfdco_layouts.npz).
 
+## Nonperiodic coupling between neighboring cells
+
+The [complex rotator study](verification/ROTATOR_DIAGNOSIS_ZH.md) separates
+changes in transformation parameters from changes in cell selection.
+The [interface derivation](verification/NEIGHBOR_SCHUR_ZH.md) constructs two
+arrays with identical periodic cell tensors and different effective transport.
+See the [field error decomposition](verification/NEIGHBOR_BUDGET_ZH.md) and
+[coupled MF-DCO benchmark](verification/NEIGHBOR_MFDCO_ZH.md) for the six
+devices, the boundary-compatible rotator and instructions to rerun them.
+The [comparison table](verification/data/neighbor_mfdco_summary.csv) and
+[locked layouts](verification/data/neighbor_mfdco_layouts.npz) are available
+without rebuilding the catalog.
+
 ## Repository Structure
 
 ```text

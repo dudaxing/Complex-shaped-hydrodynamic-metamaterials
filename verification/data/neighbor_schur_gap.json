@@ -1,0 +1,654 @@
+{
+  "theta_rad": 0.39269908169872414,
+  "pitch": 1.0,
+  "rows": [
+    {
+      "m": 80,
+      "gap": 0.24,
+      "width": 0.5816788171949364,
+      "gap_mesh_intervals": 19.2,
+      "uniform": {
+        "k": 0.005796578071031884,
+        "isotropy_error": 6.423323718668771e-15,
+        "ndof": 12587,
+        "direct_residual": 1.4571250358412893e-13,
+        "energy_error": 9.582616092475035e-15,
+        "reciprocity": 4.169640156069925e-15,
+        "work_error": 2.4679684833827756e-15,
+        "min_eigenvalue": 0.005796578071031846
+      },
+      "checker": {
+        "k": 0.004751128048517795,
+        "isotropy_error": 2.6820838186838093e-15,
+        "ndof": 50351,
+        "direct_residual": 1.7388103364199255e-13,
+        "energy_error": 2.6675262829379224e-15,
+        "reciprocity": 2.3388158271716035e-15,
+        "work_error": 7.852479655295338e-16,
+        "min_eigenvalue": 0.004751128048517781
+      },
+      "checker_over_gap2": 0.08248486195343395,
+      "ratio": 0.8196435880440093,
+      "minimax_relative_lower": 0.09911633967279349,
+      "minimax_d_AI_lower": 0.14063341437912508
+    },
+    {
+      "m": 80,
+      "gap": 0.18,
+      "width": 0.6276008290787473,
+      "gap_mesh_intervals": 14.399999999999999,
+      "uniform": {
+        "k": 0.0036640585071052714,
+        "isotropy_error": 4.4353610867250204e-15,
+        "ndof": 11495,
+        "direct_residual": 1.0008052254156308e-13,
+        "energy_error": 4.723134967893685e-15,
+        "reciprocity": 1.979880158035938e-15,
+        "work_error": 1.5482649189444626e-15,
+        "min_eigenvalue": 0.0036640585071052553
+      },
+      "checker": {
+        "k": 0.0024767596368086807,
+        "isotropy_error": 3.4319424523151473e-15,
+        "ndof": 45983,
+        "direct_residual": 9.413068165541438e-14,
+        "energy_error": 1.850124736099522e-15,
+        "reciprocity": 6.048135414340744e-16,
+        "work_error": 1.1680983330302253e-15,
+        "min_eigenvalue": 0.0024767596368086716
+      },
+      "checker_over_gap2": 0.0764431986669346,
+      "ratio": 0.6759607227902601,
+      "minimax_relative_lower": 0.19334538859016692,
+      "minimax_d_AI_lower": 0.2769173747360352,
+      "gap_slope": 2.2644127957852693
+    },
+    {
+      "m": 80,
+      "gap": 0.12,
+      "width": 0.673522840962558,
+      "gap_mesh_intervals": 9.6,
+      "uniform": {
+        "k": 0.0022433003071244987,
+        "isotropy_error": 1.4587626585225235e-15,
+        "ndof": 10347,
+        "direct_residual": 1.3886634848187382e-13,
+        "energy_error": 5.781714324117407e-15,
+        "reciprocity": 9.382494279917446e-16,
+        "work_error": 1.4739959552573896e-15,
+        "min_eigenvalue": 0.0022433003071244953
+      },
+      "checker": {
+        "k": 0.0011399571604242599,
+        "isotropy_error": 8.278896739082755e-16,
+        "ndof": 41391,
+        "direct_residual": 1.3116197580186686e-13,
+        "energy_error": 2.5353138535750493e-15,
+        "reciprocity": 1.3093280905617442e-15,
+        "work_error": 1.3517706584424823e-15,
+        "min_eigenvalue": 0.0011399571604242583
+      },
+      "checker_over_gap2": 0.07916369169612916,
+      "ratio": 0.5081607472721638,
+      "minimax_relative_lower": 0.32611858756928547,
+      "minimax_d_AI_lower": 0.4786812033420988,
+      "gap_slope": 1.9137538819746163
+    },
+    {
+      "m": 80,
+      "gap": 0.09,
+      "width": 0.6964838469044634,
+      "gap_mesh_intervals": 7.199999999999999,
+      "uniform": {
+        "k": 0.001675728652439486,
+        "isotropy_error": 1.1095690287739106e-15,
+        "ndof": 9743,
+        "direct_residual": 5.891306660830062e-14,
+        "energy_error": 8.363941052799699e-16,
+        "reciprocity": 1.2678840808527808e-15,
+        "work_error": 1.8205427834414993e-15,
+        "min_eigenvalue": 0.0016757286524394842
+      },
+      "checker": {
+        "k": 0.0006387344580350941,
+        "isotropy_error": 8.734852387356567e-16,
+        "ndof": 38975,
+        "direct_residual": 1.3658435674880942e-13,
+        "energy_error": 1.7267231217317686e-15,
+        "reciprocity": 1.7214581596818682e-16,
+        "work_error": 1.5787127162695879e-15,
+        "min_eigenvalue": 0.0006387344580350935
+      },
+      "checker_over_gap2": 0.07885610593025853,
+      "ratio": 0.38116819039003697,
+      "minimax_relative_lower": 0.4480495669649089,
+      "minimax_d_AI_lower": 0.682014783574608,
+      "gap_slope": 2.0135323268214274
+    },
+    {
+      "m": 80,
+      "gap": 0.06,
+      "width": 0.7194448528463687,
+      "gap_mesh_intervals": 4.8,
+      "uniform": {
+        "k": 0.0011897391253381346,
+        "isotropy_error": 4.551663059941629e-16,
+        "ndof": 9111,
+        "direct_residual": 4.3839870490268814e-14,
+        "energy_error": 2.5347105159316345e-15,
+        "reciprocity": 8.240091565228648e-16,
+        "work_error": 2.066430461347865e-15,
+        "min_eigenvalue": 0.0011897391253381342
+      },
+      "checker": {
+        "k": 0.00023046890418498874,
+        "isotropy_error": 1.1620422110077556e-15,
+        "ndof": 36447,
+        "direct_residual": 1.0472352197789288e-13,
+        "energy_error": 2.2594282857638154e-15,
+        "reciprocity": 9.050899898571169e-16,
+        "work_error": 1.6147403311638053e-15,
+        "min_eigenvalue": 0.00023046890418498855
+      },
+      "checker_over_gap2": 0.06401914005138576,
+      "ratio": 0.19371381446288688,
+      "minimax_relative_lower": 0.6754434570231581,
+      "minimax_d_AI_lower": 1.1606262561218141,
+      "gap_slope": 2.514082818915545
+    },
+    {
+      "m": 80,
+      "gap": 0.045,
+      "width": 0.7309253558173214,
+      "gap_mesh_intervals": 3.5999999999999996,
+      "uniform": {
+        "k": 0.0010304055671881873,
+        "isotropy_error": 6.36847108066898e-16,
+        "ndof": 8787,
+        "direct_residual": 4.5369183055540884e-14,
+        "energy_error": 3.613711439315471e-15,
+        "reciprocity": 8.919445491708542e-16,
+        "work_error": 1.8104122624241007e-15,
+        "min_eigenvalue": 0.0010304055671881865
+      },
+      "checker": {
+        "k": 0.00017957627780180844,
+        "isotropy_error": 8.510389042648222e-16,
+        "ndof": 35151,
+        "direct_residual": 1.879003381160503e-14,
+        "energy_error": 2.4584170059289267e-15,
+        "reciprocity": 1.5536098666094278e-16,
+        "work_error": 2.5459297363587167e-15,
+        "min_eigenvalue": 0.0001795762778018083
+      },
+      "checker_over_gap2": 0.08867964335891776,
+      "ratio": 0.17427727830687434,
+      "minimax_relative_lower": 0.7031752525124983,
+      "minimax_d_AI_lower": 1.23539169834236,
+      "gap_slope": 0.8673320574068873
+    },
+    {
+      "m": 80,
+      "gap": 0.03,
+      "width": 0.7424058587882741,
+      "gap_mesh_intervals": 2.4,
+      "uniform": {
+        "k": 0.0008451999709528817,
+        "isotropy_error": 5.326730306694915e-16,
+        "ndof": 8459,
+        "direct_residual": 3.845326456991265e-14,
+        "energy_error": 9.48702648596221e-16,
+        "reciprocity": 5.386857139794122e-16,
+        "work_error": 1.0654816761093546e-15,
+        "min_eigenvalue": 0.0008451999709528812
+      },
+      "checker": {
+        "k": 6.313317279062719e-05,
+        "isotropy_error": 1.672884573600663e-15,
+        "ndof": 33839,
+        "direct_residual": 4.852579809987459e-14,
+        "energy_error": 2.6994698482524243e-15,
+        "reciprocity": 2.6784997412730315e-15,
+        "work_error": 2.4334331425917966e-15,
+        "min_eigenvalue": 6.313317279062714e-05
+      },
+      "checker_over_gap2": 0.07014796976736355,
+      "ratio": 0.0746961369620619,
+      "minimax_relative_lower": 0.8609911501622922,
+      "minimax_d_AI_lower": 1.8344661451668174,
+      "gap_slope": 2.578159485405177
+    },
+    {
+      "m": 120,
+      "gap": 0.24,
+      "width": 0.5816788171949364,
+      "gap_mesh_intervals": 28.799999999999997,
+      "uniform": {
+        "k": 0.005748391806878849,
+        "isotropy_error": 1.1745054400585735e-14,
+        "ndof": 28415,
+        "direct_residual": 4.617295525748033e-13,
+        "energy_error": 1.193071661468115e-14,
+        "reciprocity": 7.760522221580491e-15,
+        "work_error": 2.678903176107385e-15,
+        "min_eigenvalue": 0.0057483918068787785
+      },
+      "checker": {
+        "k": 0.004660228957199095,
+        "isotropy_error": 6.5140379959282085e-15,
+        "ndof": 113663,
+        "direct_residual": 8.695335632758248e-13,
+        "energy_error": 8.711633764413127e-15,
+        "reciprocity": 1.6601302753660914e-15,
+        "work_error": 3.798404741178845e-15,
+        "min_eigenvalue": 0.004660228957199064
+      },
+      "checker_over_gap2": 0.08090675272915096,
+      "ratio": 0.8107013428733933,
+      "minimax_relative_lower": 0.10454438434679099,
+      "minimax_d_AI_lower": 0.14839028286562672
+    },
+    {
+      "m": 120,
+      "gap": 0.18,
+      "width": 0.6276008290787473,
+      "gap_mesh_intervals": 21.599999999999998,
+      "uniform": {
+        "k": 0.003701956834346055,
+        "isotropy_error": 1.203216025251822e-14,
+        "ndof": 25987,
+        "direct_residual": 3.0030899875823094e-13,
+        "energy_error": 1.235603939762767e-14,
+        "reciprocity": 6.4018885458163636e-15,
+        "work_error": 2.7085275786692925e-15,
+        "min_eigenvalue": 0.003701956834346011
+      },
+      "checker": {
+        "k": 0.00253214020270485,
+        "isotropy_error": 1.1453287306403701e-15,
+        "ndof": 103951,
+        "direct_residual": 2.705001927909692e-13,
+        "energy_error": 6.8477818621839944e-15,
+        "reciprocity": 1.2150335986048278e-15,
+        "work_error": 2.85830041909474e-15,
+        "min_eigenvalue": 0.0025321402027048464
+      },
+      "checker_over_gap2": 0.078152475392125,
+      "ratio": 0.6840004667834406,
+      "minimax_relative_lower": 0.18764812685601015,
+      "minimax_d_AI_lower": 0.26855680714204005,
+      "gap_slope": 2.1203952652064046
+    },
+    {
+      "m": 120,
+      "gap": 0.12,
+      "width": 0.673522840962558,
+      "gap_mesh_intervals": 14.399999999999999,
+      "uniform": {
+        "k": 0.0022234820669187597,
+        "isotropy_error": 5.021885834075126e-15,
+        "ndof": 23391,
+        "direct_residual": 1.910635183720449e-13,
+        "energy_error": 6.957928825950623e-15,
+        "reciprocity": 3.610988798882775e-15,
+        "work_error": 1.1028340519824002e-15,
+        "min_eigenvalue": 0.0022234820669187485
+      },
+      "checker": {
+        "k": 0.0010859987017767631,
+        "isotropy_error": 3.4128689755251143e-15,
+        "ndof": 93567,
+        "direct_residual": 2.4012740121616747e-13,
+        "energy_error": 2.671298010784837e-15,
+        "reciprocity": 6.042721550326171e-16,
+        "work_error": 2.0362470979838317e-15,
+        "min_eigenvalue": 0.0010859987017767594
+      },
+      "checker_over_gap2": 0.07541657651227522,
+      "ratio": 0.48842251436806516,
+      "minimax_relative_lower": 0.3437044795369369,
+      "minimax_d_AI_lower": 0.5066946454614191,
+      "gap_slope": 2.087885818144707
+    },
+    {
+      "m": 120,
+      "gap": 0.09,
+      "width": 0.6964838469044634,
+      "gap_mesh_intervals": 10.799999999999999,
+      "uniform": {
+        "k": 0.0016498128302359638,
+        "isotropy_error": 4.696161680444057e-15,
+        "ndof": 22027,
+        "direct_residual": 1.24027778115769e-13,
+        "energy_error": 7.258281085556372e-15,
+        "reciprocity": 3.173914709075762e-15,
+        "work_error": 9.374638132908348e-16,
+        "min_eigenvalue": 0.0016498128302359556
+      },
+      "checker": {
+        "k": 0.0005701405728071559,
+        "isotropy_error": 8.645993222708001e-16,
+        "ndof": 88111,
+        "direct_residual": 1.1085996448480569e-13,
+        "energy_error": 1.620650957314972e-15,
+        "reciprocity": 5.469072340751606e-17,
+        "work_error": 2.652105227283701e-15,
+        "min_eigenvalue": 0.0005701405728071553
+      },
+      "checker_over_gap2": 0.07038772503792048,
+      "ratio": 0.34557894226438507,
+      "minimax_relative_lower": 0.4863490629797857,
+      "minimax_d_AI_lower": 0.7513251202835277,
+      "gap_slope": 2.2398766464697384
+    },
+    {
+      "m": 120,
+      "gap": 0.06,
+      "width": 0.7194448528463687,
+      "gap_mesh_intervals": 7.199999999999999,
+      "uniform": {
+        "k": 0.0012205682044471393,
+        "isotropy_error": 1.8423705286543815e-15,
+        "ndof": 20607,
+        "direct_residual": 1.0610856823427904e-13,
+        "energy_error": 6.7192983068746795e-15,
+        "reciprocity": 2.527393665304179e-15,
+        "work_error": 1.6036161844550862e-15,
+        "min_eigenvalue": 0.001220568204447137
+      },
+      "checker": {
+        "k": 0.0002820689688677695,
+        "isotropy_error": 8.846511044398268e-17,
+        "ndof": 82431,
+        "direct_residual": 5.04749260595622e-14,
+        "energy_error": 3.750994257376819e-15,
+        "reciprocity": 1.2720217468132815e-16,
+        "work_error": 2.5963172253917397e-15,
+        "min_eigenvalue": 0.00028206896886776944
+      },
+      "checker_over_gap2": 0.0783524913521582,
+      "ratio": 0.23109644167368232,
+      "minimax_relative_lower": 0.6245680941787055,
+      "minimax_d_AI_lower": 1.035854978442348,
+      "gap_slope": 1.7356150352316155
+    },
+    {
+      "m": 120,
+      "gap": 0.045,
+      "width": 0.7309253558173214,
+      "gap_mesh_intervals": 5.3999999999999995,
+      "uniform": {
+        "k": 0.0010328504295659636,
+        "isotropy_error": 5.3494476781944116e-15,
+        "ndof": 19895,
+        "direct_residual": 9.397944382579407e-14,
+        "energy_error": 2.7328127945316125e-15,
+        "reciprocity": 2.0634257643722482e-15,
+        "work_error": 2.2010322552817856e-15,
+        "min_eigenvalue": 0.001032850429565958
+      },
+      "checker": {
+        "k": 0.00017193239639909299,
+        "isotropy_error": 8.812555948959565e-15,
+        "ndof": 79583,
+        "direct_residual": 3.8868427875775213e-13,
+        "energy_error": 8.788642583293465e-15,
+        "reciprocity": 1.2480481852938795e-14,
+        "work_error": 8.707374002636514e-16,
+        "min_eigenvalue": 0.00017193239639909093
+      },
+      "checker_over_gap2": 0.08490488711066321,
+      "ratio": 0.16646398304868248,
+      "minimax_relative_lower": 0.7145835868611897,
+      "minimax_d_AI_lower": 1.2678257080062345,
+      "gap_slope": 1.7208241442006305
+    },
+    {
+      "m": 120,
+      "gap": 0.03,
+      "width": 0.7424058587882741,
+      "gap_mesh_intervals": 3.5999999999999996,
+      "uniform": {
+        "k": 0.0008569913572460525,
+        "isotropy_error": 1.7382880143396943e-15,
+        "ndof": 19159,
+        "direct_residual": 8.533784420948787e-14,
+        "energy_error": 5.6274019364834896e-15,
+        "reciprocity": 1.897267509475323e-15,
+        "work_error": 9.904040706648336e-16,
+        "min_eigenvalue": 0.0008569913572460511
+      },
+      "checker": {
+        "k": 7.620084989642394e-05,
+        "isotropy_error": 1.0108783483143783e-15,
+        "ndof": 76639,
+        "direct_residual": 4.0318073606603515e-14,
+        "energy_error": 4.3351438787144326e-15,
+        "reciprocity": 2.597448417448387e-16,
+        "work_error": 3.4784132325600775e-15,
+        "min_eigenvalue": 7.620084989642386e-05
+      },
+      "checker_over_gap2": 0.08466761099602661,
+      "ratio": 0.08891670756318464,
+      "minimax_relative_lower": 0.83668777061532,
+      "minimax_d_AI_lower": 1.7112374551587985,
+      "gap_slope": 2.0069020070061514
+    },
+    {
+      "m": 160,
+      "gap": 0.24,
+      "width": 0.5816788171949364,
+      "gap_mesh_intervals": 38.4,
+      "uniform": {
+        "k": 0.005709219949885252,
+        "isotropy_error": 2.3849611227524428e-14,
+        "ndof": 50563,
+        "direct_residual": 1.1174911227723278e-12,
+        "energy_error": 2.564128303506366e-14,
+        "reciprocity": 1.826055827442579e-14,
+        "work_error": 2.9766150988627836e-15,
+        "min_eigenvalue": 0.0057092199498851165
+      },
+      "checker": {
+        "k": 0.004593913367887588,
+        "isotropy_error": 1.0197419238764851e-14,
+        "ndof": 202255,
+        "direct_residual": 1.5028560213497409e-12,
+        "energy_error": 1.0409930418438465e-14,
+        "reciprocity": 4.205236503001108e-15,
+        "work_error": 4.462061547722036e-15,
+        "min_eigenvalue": 0.004593913367887539
+      },
+      "checker_over_gap2": 0.07975544041471508,
+      "ratio": 0.804648167037236,
+      "minimax_relative_lower": 0.10824926239416574,
+      "minimax_d_AI_lower": 0.1536897696825249
+    },
+    {
+      "m": 160,
+      "gap": 0.18,
+      "width": 0.6276008290787473,
+      "gap_mesh_intervals": 28.799999999999997,
+      "uniform": {
+        "k": 0.0036786122892575367,
+        "isotropy_error": 1.5636354762764522e-14,
+        "ndof": 46295,
+        "direct_residual": 5.852574648354768e-13,
+        "energy_error": 2.2877440427120583e-14,
+        "reciprocity": 1.4791799355034765e-14,
+        "work_error": 2.375484896254892e-15,
+        "min_eigenvalue": 0.003678612289257475
+      },
+      "checker": {
+        "k": 0.002481894958569403,
+        "isotropy_error": 7.279977391793438e-15,
+        "ndof": 185183,
+        "direct_residual": 1.1932489146785154e-12,
+        "energy_error": 1.0903929270328608e-14,
+        "reciprocity": 3.4311064236697755e-15,
+        "work_error": 1.8699397835919643e-15,
+        "min_eigenvalue": 0.002481894958569384
+      },
+      "checker_over_gap2": 0.07660169625214207,
+      "ratio": 0.6746823974402395,
+      "minimax_relative_lower": 0.19425629782519363,
+      "minimax_d_AI_lower": 0.2782558671622366,
+      "gap_slope": 2.1402441819730673
+    },
+    {
+      "m": 160,
+      "gap": 0.12,
+      "width": 0.673522840962558,
+      "gap_mesh_intervals": 19.2,
+      "uniform": {
+        "k": 0.002232403904313526,
+        "isotropy_error": 1.058235324071643e-14,
+        "ndof": 41683,
+        "direct_residual": 4.1565598301641317e-13,
+        "energy_error": 1.832130089750902e-14,
+        "reciprocity": 6.7585856342691875e-15,
+        "work_error": 2.4599819125620114e-15,
+        "min_eigenvalue": 0.0022324039043135025
+      },
+      "checker": {
+        "k": 0.001094831831893731,
+        "isotropy_error": 4.894766633661461e-15,
+        "ndof": 166735,
+        "direct_residual": 4.943872913160459e-13,
+        "energy_error": 4.3612388731044635e-15,
+        "reciprocity": 1.9003143826159042e-16,
+        "work_error": 1.7551113761918663e-15,
+        "min_eigenvalue": 0.0010948318318937259
+      },
+      "checker_over_gap2": 0.07602998832595355,
+      "ratio": 0.4904273056404624,
+      "minimax_relative_lower": 0.3418970468610446,
+      "minimax_d_AI_lower": 0.50379817767491,
+      "gap_slope": 2.0184760043227588
+    },
+    {
+      "m": 160,
+      "gap": 0.09,
+      "width": 0.6964838469044634,
+      "gap_mesh_intervals": 14.399999999999999,
+      "uniform": {
+        "k": 0.001668543936597702,
+        "isotropy_error": 4.9674573139652166e-15,
+        "ndof": 39247,
+        "direct_residual": 3.2361706576963843e-13,
+        "energy_error": 1.142355721841937e-14,
+        "reciprocity": 2.9436323067257567e-15,
+        "work_error": 3.366547127024281e-15,
+        "min_eigenvalue": 0.0016685439365976935
+      },
+      "checker": {
+        "k": 0.000600229139692661,
+        "isotropy_error": 3.372641269704772e-15,
+        "ndof": 156991,
+        "direct_residual": 2.403766254665281e-13,
+        "energy_error": 4.198653702845818e-15,
+        "reciprocity": 8.599394266286075e-17,
+        "work_error": 1.6653446875830066e-15,
+        "min_eigenvalue": 0.000600229139692659
+      },
+      "checker_over_gap2": 0.07410236292501987,
+      "ratio": 0.35973229504317245,
+      "minimax_relative_lower": 0.470877765638786,
+      "minimax_d_AI_lower": 0.7229425429371313,
+      "gap_slope": 2.089266687199983
+    },
+    {
+      "m": 160,
+      "gap": 0.06,
+      "width": 0.7194448528463687,
+      "gap_mesh_intervals": 9.6,
+      "uniform": {
+        "k": 0.001221459542947191,
+        "isotropy_error": 7.456513020236927e-15,
+        "ndof": 36743,
+        "direct_residual": 2.647314755692241e-13,
+        "energy_error": 1.1606025977565274e-14,
+        "reciprocity": 3.946250213348268e-15,
+        "work_error": 4.5270140308190185e-16,
+        "min_eigenvalue": 0.0012214595429471816
+      },
+      "checker": {
+        "k": 0.0002770101106718321,
+        "isotropy_error": 7.831882124277729e-16,
+        "ndof": 146975,
+        "direct_residual": 1.180829685624746e-13,
+        "energy_error": 4.853167736412117e-15,
+        "reciprocity": 4.949763674843812e-17,
+        "work_error": 2.852755929956976e-15,
+        "min_eigenvalue": 0.0002770101106718319
+      },
+      "checker_over_gap2": 0.0769472529643978,
+      "ratio": 0.226786152903149,
+      "minimax_relative_lower": 0.6302759818955128,
+      "minimax_d_AI_lower": 1.0491681049371135,
+      "gap_slope": 1.907087589522124
+    },
+    {
+      "m": 160,
+      "gap": 0.045,
+      "width": 0.7309253558173214,
+      "gap_mesh_intervals": 7.199999999999999,
+      "uniform": {
+        "k": 0.0010323570404354092,
+        "isotropy_error": 2.2486274258440004e-15,
+        "ndof": 35467,
+        "direct_residual": 3.8604865177189654e-13,
+        "energy_error": 5.0916984546762836e-15,
+        "reciprocity": 2.7051291824290924e-15,
+        "work_error": 3.3397506237881978e-15,
+        "min_eigenvalue": 0.0010323570404354068
+      },
+      "checker": {
+        "k": 0.00016405945896365862,
+        "isotropy_error": 1.794651992266248e-15,
+        "ndof": 141871,
+        "direct_residual": 2.7726689463930227e-13,
+        "energy_error": 2.6882841496854867e-15,
+        "reciprocity": 1.5978967710016362e-15,
+        "work_error": 2.3130182512349635e-15,
+        "min_eigenvalue": 0.0001640594589636584
+      },
+      "checker_over_gap2": 0.0810170167721771,
+      "ratio": 0.15891736340991539,
+      "minimax_relative_lower": 0.7257485849684255,
+      "minimax_d_AI_lower": 1.3006316639772062,
+      "gap_slope": 1.8208471765502319
+    },
+    {
+      "m": 160,
+      "gap": 0.03,
+      "width": 0.7424058587882741,
+      "gap_mesh_intervals": 4.8,
+      "uniform": {
+        "k": 0.0008489324812281421,
+        "isotropy_error": 9.206456165340404e-15,
+        "ndof": 34163,
+        "direct_residual": 1.8673438310663958e-13,
+        "energy_error": 4.7847101199722924e-15,
+        "reciprocity": 2.180978993448578e-15,
+        "work_error": 3.3404542975826317e-15,
+        "min_eigenvalue": 0.0008489324812281342
+      },
+      "checker": {
+        "k": 6.106992791826761e-05,
+        "isotropy_error": 9.181441131220356e-16,
+        "ndof": 136655,
+        "direct_residual": 5.0631377304873673e-14,
+        "energy_error": 1.7529094793885149e-15,
+        "reciprocity": 8.527271018492741e-16,
+        "work_error": 1.1315926139004745e-15,
+        "min_eigenvalue": 6.106992791826754e-05
+      },
+      "checker_over_gap2": 0.06785547546474179,
+      "ratio": 0.07193732042142899,
+      "minimax_relative_lower": 0.8657807335355261,
+      "minimax_d_AI_lower": 1.861076826614785,
+      "gap_slope": 2.437224141094068
+    }
+  ]
+}
