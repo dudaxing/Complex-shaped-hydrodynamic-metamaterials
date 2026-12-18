@@ -48,12 +48,16 @@ def _periodic_rect_sdf(X, Y, w, h, theta):
     return sdf
 
 
-def solve_periodic_stokes_full_tensor(w, h_rect, theta, N=64, use_cutcell=True, alpha_min=0.05):
-    """Compute the exact 2x2 dimensionless effective permeability tensor K / a^2
-    for a rectangle (w*a, h_rect*a) rotated CCW by theta inside a FIXED [0, a]^2
+def solve_periodic_stokes_full_tensor(w, h_rect, theta, N=64, use_cutcell=True, alpha_min=0.05,
+                                     periodic_sdf=None, force_superlu=False):
+    """Compute the 2x2 dimensionless effective permeability tensor K / a^2
+    for an inclusion (w*a, h_rect*a) rotated CCW by theta inside a FIXED [0, a]^2
     Cartesian periodic square unit cell, by solving periodic 2D Stokes flow under
     both unit body forces e_x = (1, 0) and e_y = (0, 1) with a single LU factorization.
 
+    periodic_sdf(X, Y, w, h_rect, theta) supplies signed distances in pitch units
+    (negative in the solid). The default geometry is a centered periodic rectangle.
+    force_superlu=True keeps the small-grid SciPy backend on finer meshes too.
     Returns dict: Kxx, Kxy, Kyx, Kyy (all dimensionless K / a^2), sym_err, porosity.
     """
     dx = 1.0 / N
@@ -63,9 +67,10 @@ def solve_periodic_stokes_full_tensor(w, h_rect, theta, N=64, use_cutcell=True, 
     XU, YU = np.meshgrid(xf, xc, indexing="ij")
     XV, YV = np.meshgrid(xc, xf, indexing="ij")
 
-    sdf_p = _periodic_rect_sdf(XC, YC, w, h_rect, theta)
-    sdf_u = _periodic_rect_sdf(XU, YU, w, h_rect, theta)
-    sdf_v = _periodic_rect_sdf(XV, YV, w, h_rect, theta)
+    sdf = _periodic_rect_sdf if periodic_sdf is None else periodic_sdf
+    sdf_p = sdf(XC, YC, w, h_rect, theta)
+    sdf_u = sdf(XU, YU, w, h_rect, theta)
+    sdf_v = sdf(XV, YV, w, h_rect, theta)
 
     solid = sdf_p <= 0.0
     p_active = ~solid
@@ -183,7 +188,7 @@ def solve_periodic_stokes_full_tensor(w, h_rect, theta, N=64, use_cutcell=True, 
     rhs_x = np.zeros(ndof); rhs_x[:nu] = dx * dx
     rhs_y = np.zeros(ndof); rhs_y[nu:nu + nv] = dx * dx
 
-    if N <= 64:
+    if N <= 64 or force_superlu:
         lu = spla.splu(A.tocsc())
         sol_x = lu.solve(rhs_x)
         sol_y = lu.solve(rhs_y)

@@ -4,6 +4,14 @@ Complete, self-contained Python numerical reproduction of all simulations, micro
 
 > X. Zhu, W. Sha, X. Huang, Z. Zhou, W. Ma, H. Zhang, *"Design of complex-shaped hydrodynamic metamaterials based on functional unit assembly"*, **International Journal of Heat and Mass Transfer** 269 (2026) 129131.
 
+## Fixed-lattice rotation study
+
+The [derivation and numerical validation in Chinese](verification/LATTICE_COUPLING_ZH.md)
+cover the weak-deformation scaling on square and hexagonal lattices, few-angle
+permeability prediction and an inverse lookup test. The [figure](verification/figures/lattice_prediction.png)
+and [archived results](verification/data/lattice_coupling_results.json) can be
+viewed without rebuilding the databases.
+
 ## Repository Structure
 
 ```text
