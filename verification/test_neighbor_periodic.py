@@ -1,6 +1,4 @@
 """Cross-check the vectorized periodic solver against the frozen V6 assembly."""
-from pathlib import Path
-from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
@@ -8,7 +6,7 @@ import numpy as np
 from numpy.testing import assert_allclose
 
 from .neighbor_periodic import periodic_grid
-from .study_lattice_mfdco import archived_workflow
+from ._v6_fixture import micro_fixture
 
 
 def _layout():
@@ -21,8 +19,7 @@ def _layout():
 class PeriodicTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        with TemporaryDirectory() as folder:
-            cls.micro, _, _ = archived_workflow(Path(folder))
+        cls.micro = micro_fixture()
 
     def test_all_shapes_against_reference(self):
         sid, p = _layout()

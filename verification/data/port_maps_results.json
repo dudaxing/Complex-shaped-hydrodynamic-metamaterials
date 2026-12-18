@@ -1,0 +1,1262 @@
+{
+  "v6_commit": "38a13bf75838086cfc32d3edddf1dfb49212e1e2",
+  "gate": 0.08,
+  "ns": 256,
+  "nt": 1024,
+  "devices": {
+    "circ_cloak": {
+      "v6_initial": [
+        -0.15,
+        -0.45,
+        0.0,
+        0.285
+      ],
+      "v6_max_abs": 8.881784197001252e-16,
+      "matched_free": [
+        2,
+        3,
+        4
+      ],
+      "seeds": [
+        {
+          "seed": 0,
+          "unrestricted": {
+            "x": [
+              -0.15,
+              -0.45,
+              0.0,
+              0.285,
+              0.2
+            ],
+            "certificate": {
+              "sample_min": 1.65881124884708,
+              "interpolation_bound": 0.00016775379509179154,
+              "lower_bound": 1.6586434950519884
+            },
+            "max_det_K_error": 1.2212453270876722e-15,
+            "min_eig_K": 0.3426089661799611,
+            "fd_K_max_relative": 2.2241275400068905e-10,
+            "interfaces": {
+              "inner": {
+                "position_max": 5.551115123125783e-17,
+                "fd_gradient_max": 0.3285821103633865,
+                "shell_K_jump_max": 1.2712197171330097
+              },
+              "outer": {
+                "position_max": 6.661338147750939e-16,
+                "fd_gradient_max": 0.6588112490506981,
+                "shell_K_jump_max": 0.7692641035007203
+              }
+            }
+          },
+          "matched": {
+            "x": [
+              0.0,
+              -1.0,
+              0.0,
+              0.285,
+              0.2
+            ],
+            "certificate": {
+              "sample_min": 1.0,
+              "interpolation_bound": 0.00018848741021549608,
+              "lower_bound": 0.9998115125897845
+            },
+            "max_det_K_error": 1.6653345369377348e-15,
+            "min_eig_K": 0.2988014939080112,
+            "fd_K_max_relative": 3.2723768335132107e-10,
+            "interfaces": {
+              "inner": {
+                "position_max": 5.551115123125783e-17,
+                "fd_gradient_max": 8.990225967179561e-11,
+                "shell_K_jump_max": 0.0
+              },
+              "outer": {
+                "position_max": 1.3322676295501878e-15,
+                "fd_gradient_max": 4.4526978234509763e-10,
+                "shell_K_jump_max": 0.0
+              }
+            }
+          }
+        },
+        {
+          "seed": 1,
+          "unrestricted": {
+            "x": [
+              -0.15,
+              -0.45,
+              0.0,
+              0.285,
+              0.0
+            ],
+            "certificate": {
+              "sample_min": 1.65881124884708,
+              "interpolation_bound": 1.6963866919394652e-05,
+              "lower_bound": 1.6587942849801607
+            },
+            "max_det_K_error": 1.1102230246251565e-15,
+            "min_eig_K": 0.3299157179353162,
+            "fd_K_max_relative": 2.4932205127874694e-10,
+            "interfaces": {
+              "inner": {
+                "position_max": 5.551115123125783e-17,
+                "fd_gradient_max": 0.3285821103772643,
+                "shell_K_jump_max": 1.2712197171330097
+              },
+              "outer": {
+                "position_max": 6.661338147750939e-16,
+                "fd_gradient_max": 0.6588112491774046,
+                "shell_K_jump_max": 0.7692641035007203
+              }
+            }
+          },
+          "matched": {
+            "x": [
+              0.0,
+              -1.0,
+              0.0,
+              0.285,
+              0.0
+            ],
+            "certificate": {
+              "sample_min": 1.0,
+              "interpolation_bound": 3.769748204309922e-05,
+              "lower_bound": 0.9999623025179569
+            },
+            "max_det_K_error": 1.7763568394002505e-15,
+            "min_eig_K": 0.28817175742142154,
+            "fd_K_max_relative": 3.5616203753047573e-10,
+            "interfaces": {
+              "inner": {
+                "position_max": 5.551115123125783e-17,
+                "fd_gradient_max": 4.04699492445218e-11,
+                "shell_K_jump_max": 0.0
+              },
+              "outer": {
+                "position_max": 1.3322676295501878e-15,
+                "fd_gradient_max": 5.272900851191326e-10,
+                "shell_K_jump_max": 0.0
+              }
+            }
+          }
+        },
+        {
+          "seed": 2,
+          "unrestricted": {
+            "x": [
+              -0.15,
+              -0.45,
+              0.0,
+              0.285,
+              0.8
+            ],
+            "certificate": {
+              "sample_min": 1.65881124884708,
+              "interpolation_bound": 0.0006201235796089822,
+              "lower_bound": 1.658191125267471
+            },
+            "max_det_K_error": 1.1102230246251565e-15,
+            "min_eig_K": 0.3282257605549223,
+            "fd_K_max_relative": 2.6611759228706725e-10,
+            "interfaces": {
+              "inner": {
+                "position_max": 5.551115123125783e-17,
+                "fd_gradient_max": 0.32858211029562157,
+                "shell_K_jump_max": 1.2712197171330097
+              },
+              "outer": {
+                "position_max": 2.220446049250313e-16,
+                "fd_gradient_max": 0.6588112491301656,
+                "shell_K_jump_max": 0.7692641035007203
+              }
+            }
+          },
+          "matched": {
+            "x": [
+              0.0,
+              -1.0,
+              0.0,
+              0.285,
+              0.8
+            ],
+            "certificate": {
+              "sample_min": 1.0,
+              "interpolation_bound": 0.0006408571947326867,
+              "lower_bound": 0.9993591428052673
+            },
+            "max_det_K_error": 1.7763568394002505e-15,
+            "min_eig_K": 0.3359813311693058,
+            "fd_K_max_relative": 4.647027372519373e-10,
+            "interfaces": {
+              "inner": {
+                "position_max": 5.551115123125783e-17,
+                "fd_gradient_max": 2.409313150089115e-10,
+                "shell_K_jump_max": 0.0
+              },
+              "outer": {
+                "position_max": 2.220446049250313e-16,
+                "fd_gradient_max": 3.6135387637399946e-10,
+                "shell_K_jump_max": 0.0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "circ_conc": {
+      "v6_initial": [
+        0.0,
+        -0.3,
+        0.0,
+        1.57
+      ],
+      "v6_max_abs": 1.3322676295501878e-15,
+      "matched_free": [
+        2,
+        3,
+        4
+      ],
+      "seeds": [
+        {
+          "seed": 0,
+          "unrestricted": {
+            "x": [
+              0.0,
+              -0.3,
+              0.0,
+              1.57,
+              0.8
+            ],
+            "certificate": {
+              "sample_min": 0.299598065115787,
+              "interpolation_bound": 0.0002208073378042561,
+              "lower_bound": 0.29937725777798274
+            },
+            "max_det_K_error": 1.5543122344752192e-15,
+            "min_eig_K": 0.29968187291506815,
+            "fd_K_max_relative": 5.313167675509409e-10,
+            "interfaces": {
+              "inner": {
+                "position_max": 2.220446049250313e-16,
+                "fd_gradient_max": 0.6504475184884614,
+                "shell_K_jump_max": 0.8197498771567344
+              },
+              "outer": {
+                "position_max": 2.220446049250313e-16,
+                "fd_gradient_max": 0.41429778263878847,
+                "shell_K_jump_max": 0.8197498771567344
+              }
+            }
+          },
+          "matched": {
+            "x": [
+              0.0,
+              -1.0,
+              0.0,
+              1.57,
+              0.8
+            ],
+            "certificate": {
+              "sample_min": 0.2897752299219766,
+              "interpolation_bound": 0.00023028986151364133,
+              "lower_bound": 0.28954494006046294
+            },
+            "max_det_K_error": 1.3322676295501878e-15,
+            "min_eig_K": 0.2898032223326086,
+            "fd_K_max_relative": 3.731015216125651e-10,
+            "interfaces": {
+              "inner": {
+                "position_max": 2.220446049250313e-16,
+                "fd_gradient_max": 4.810921040829504e-10,
+                "shell_K_jump_max": 0.0
+              },
+              "outer": {
+                "position_max": 2.220446049250313e-16,
+                "fd_gradient_max": 2.871213248863726e-10,
+                "shell_K_jump_max": 0.0
+              }
+            }
+          }
+        },
+        {
+          "seed": 1,
+          "unrestricted": {
+            "x": [
+              0.0,
+              -0.3,
+              0.0,
+              1.5,
+              0.0
+            ],
+            "certificate": {
+              "sample_min": 0.38819004056790196,
+              "interpolation_bound": 3.653013567643461e-06,
+              "lower_bound": 0.3881863875543343
+            },
+            "max_det_K_error": 1.1102230246251565e-15,
+            "min_eig_K": 0.3882277835049481,
+            "fd_K_max_relative": 3.4085784923001747e-10,
+            "interfaces": {
+              "inner": {
+                "position_max": 2.220446049250313e-16,
+                "fd_gradient_max": 0.5586090935134396,
+                "shell_K_jump_max": 0.7005671745118611
+              },
+              "outer": {
+                "position_max": 2.220446049250313e-16,
+                "fd_gradient_max": 0.3724060623621297,
+                "shell_K_jump_max": 0.7005671745118611
+              }
+            }
+          },
+          "matched": {
+            "x": [
+              0.0,
+              -1.0,
+              0.0,
+              1.5,
+              0.0
+            ],
+            "certificate": {
+              "sample_min": 0.2019870094363938,
+              "interpolation_bound": 1.2176711892144872e-05,
+              "lower_bound": 0.20197483272450167
+            },
+            "max_det_K_error": 2.6645352591003757e-15,
+            "min_eig_K": 0.20211281922654745,
+            "fd_K_max_relative": 4.972070700489194e-10,
+            "interfaces": {
+              "inner": {
+                "position_max": 2.220446049250313e-16,
+                "fd_gradient_max": 1.8773353152964347e-10,
+                "shell_K_jump_max": 0.0
+              },
+              "outer": {
+                "position_max": 2.220446049250313e-16,
+                "fd_gradient_max": 3.10945509982721e-10,
+                "shell_K_jump_max": 0.0
+              }
+            }
+          }
+        },
+        {
+          "seed": 2,
+          "unrestricted": {
+            "x": [
+              0.0,
+              -0.3,
+              0.0,
+              1.57,
+              1.0
+            ],
+            "certificate": {
+              "sample_min": 0.2544154895897939,
+              "interpolation_bound": 0.0002749931875721717,
+              "lower_bound": 0.2541404964022217
+            },
+            "max_det_K_error": 1.3322676295501878e-15,
+            "min_eig_K": 0.2544342599597081,
+            "fd_K_max_relative": 6.764624077327144e-10,
+            "interfaces": {
+              "inner": {
+                "position_max": 2.220446049250313e-16,
+                "fd_gradient_max": 0.650447518420294,
+                "shell_K_jump_max": 0.8197498771567344
+              },
+              "outer": {
+                "position_max": 2.220446049250313e-16,
+                "fd_gradient_max": 0.41429778266277495,
+                "shell_K_jump_max": 0.8197498771567344
+              }
+            }
+          },
+          "matched": {
+            "x": [
+              0.0,
+              -1.0,
+              0.0,
+              1.57,
+              1.0
+            ],
+            "certificate": {
+              "sample_min": 0.334164278051853,
+              "interpolation_bound": 0.00028447571128155694,
+              "lower_bound": 0.33387980234057146
+            },
+            "max_det_K_error": 1.887379141862766e-15,
+            "min_eig_K": 0.3341642780518533,
+            "fd_K_max_relative": 3.759703707796868e-10,
+            "interfaces": {
+              "inner": {
+                "position_max": 2.220446049250313e-16,
+                "fd_gradient_max": 5.703741629491652e-10,
+                "shell_K_jump_max": 0.0
+              },
+              "outer": {
+                "position_max": 2.220446049250313e-16,
+                "fd_gradient_max": 2.813096211448635e-10,
+                "shell_K_jump_max": 0.0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "circ_rot": {
+      "v6_initial": [
+        -0.3,
+        -0.15,
+        0.4,
+        1.387536755335492,
+        1.57,
+        -0.55,
+        -0.41
+      ],
+      "v6_max_abs": 2.4868995751603507e-14,
+      "matched_free": [
+        2,
+        3,
+        4,
+        7,
+        8,
+        9
+      ],
+      "seeds": [
+        {
+          "seed": 0,
+          "unrestricted": {
+            "x": [
+              -0.3,
+              -0.15,
+              0.4,
+              1.387536755335492,
+              1.57,
+              -0.55,
+              -0.08,
+              0.9,
+              0.85,
+              -0.41
+            ],
+            "certificate": {
+              "sample_min": 0.22136021453547827,
+              "interpolation_bound": 0.0006169905400760175,
+              "lower_bound": 0.22074322399540225
+            },
+            "max_det_K_error": 6.750155989720952e-14,
+            "min_eig_K": 0.03227378709381952,
+            "fd_K_max_relative": 9.725171361157213e-10,
+            "interfaces": {
+              "inner": {
+                "position_max": 7.355227538141662e-16,
+                "fd_gradient_max": 3.4770898800530765,
+                "shell_K_jump_max": 7.620171142189663
+              },
+              "outer": {
+                "position_max": 6.800116025829084e-16,
+                "fd_gradient_max": 1.1378944024714237,
+                "shell_K_jump_max": 2.5776633499073016
+              }
+            }
+          },
+          "matched": {
+            "x": [
+              0.0,
+              -1.0,
+              0.4,
+              1.387536755335492,
+              1.57,
+              -1.0,
+              0.0,
+              0.9,
+              0.85,
+              -0.41
+            ],
+            "certificate": {
+              "sample_min": 0.17751477025312304,
+              "interpolation_bound": 0.0006128415433198099,
+              "lower_bound": 0.17690192870980323
+            },
+            "max_det_K_error": 6.217248937900877e-14,
+            "min_eig_K": 0.03621035612012369,
+            "fd_K_max_relative": 1.0840157773236335e-09,
+            "interfaces": {
+              "inner": {
+                "position_max": 4.440892098500626e-16,
+                "fd_gradient_max": 1.745422936193904e-09,
+                "shell_K_jump_max": 0.0
+              },
+              "outer": {
+                "position_max": 2.220446049250313e-16,
+                "fd_gradient_max": 5.34094947740149e-10,
+                "shell_K_jump_max": 0.0
+              }
+            }
+          }
+        },
+        {
+          "seed": 1,
+          "unrestricted": {
+            "x": [
+              -0.3,
+              -0.15,
+              0.4,
+              1.387536755335492,
+              1.45,
+              -0.55,
+              -0.41,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "certificate": {
+              "sample_min": 0.22325810712131905,
+              "interpolation_bound": 2.9702178881657087e-05,
+              "lower_bound": 0.2232284049424374
+            },
+            "max_det_K_error": 3.2862601528904634e-14,
+            "min_eig_K": 0.051265682261543155,
+            "fd_K_max_relative": 8.183209927920931e-10,
+            "interfaces": {
+              "inner": {
+                "position_max": 6.661338147750939e-16,
+                "fd_gradient_max": 3.8290939129677235,
+                "shell_K_jump_max": 9.883008075788236
+              },
+              "outer": {
+                "position_max": 6.661338147750939e-16,
+                "fd_gradient_max": 1.5548333028964554,
+                "shell_K_jump_max": 3.9730169649733593
+              }
+            }
+          },
+          "matched": {
+            "x": [
+              0.0,
+              -1.0,
+              0.4,
+              1.387536755335492,
+              1.45,
+              -1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "certificate": {
+              "sample_min": 0.2687100839906661,
+              "interpolation_bound": 1.115859857191977e-05,
+              "lower_bound": 0.26869892539209417
+            },
+            "max_det_K_error": 1.567634910770721e-13,
+            "min_eig_K": 0.03151473293710261,
+            "fd_K_max_relative": 1.2024406087066686e-09,
+            "interfaces": {
+              "inner": {
+                "position_max": 3.3306690738754696e-16,
+                "fd_gradient_max": 2.874237843807746e-10,
+                "shell_K_jump_max": 0.0
+              },
+              "outer": {
+                "position_max": 9.992007221626409e-16,
+                "fd_gradient_max": 6.918595013342652e-10,
+                "shell_K_jump_max": 0.0
+              }
+            }
+          }
+        },
+        {
+          "seed": 2,
+          "unrestricted": {
+            "x": [
+              -0.3,
+              -0.15,
+              0.4,
+              1.387536755335492,
+              1.5,
+              -0.55,
+              -0.16,
+              0.45,
+              1.0,
+              -0.25
+            ],
+            "certificate": {
+              "sample_min": 0.30750340134048343,
+              "interpolation_bound": 0.0005455139784413935,
+              "lower_bound": 0.30695788736204205
+            },
+            "max_det_K_error": 2.4868995751603507e-14,
+            "min_eig_K": 0.044199823114663195,
+            "fd_K_max_relative": 9.117550531992043e-10,
+            "interfaces": {
+              "inner": {
+                "position_max": 6.938893903907228e-16,
+                "fd_gradient_max": 3.474012926669218,
+                "shell_K_jump_max": 7.989890491719693
+              },
+              "outer": {
+                "position_max": 2.220446049250313e-16,
+                "fd_gradient_max": 1.2346864259685235,
+                "shell_K_jump_max": 2.8329705472852806
+              }
+            }
+          },
+          "matched": {
+            "x": [
+              0.0,
+              -1.0,
+              0.4,
+              1.387536755335492,
+              1.5,
+              -1.0,
+              0.0,
+              0.45,
+              1.0,
+              -0.25
+            ],
+            "certificate": {
+              "sample_min": 0.3011176928079714,
+              "interpolation_bound": 0.00048507692290108956,
+              "lower_bound": 0.30063261588507034
+            },
+            "max_det_K_error": 4.6629367034256575e-14,
+            "min_eig_K": 0.04605549653397967,
+            "fd_K_max_relative": 6.641563704931074e-10,
+            "interfaces": {
+              "inner": {
+                "position_max": 3.3306690738754696e-16,
+                "fd_gradient_max": 1.0672379547442155e-09,
+                "shell_K_jump_max": 0.0
+              },
+              "outer": {
+                "position_max": 6.800116025829084e-16,
+                "fd_gradient_max": 5.866843950392368e-10,
+                "shell_K_jump_max": 0.0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "comp_cloak": {
+      "v6_initial": [
+        -0.45,
+        -0.55,
+        0.05,
+        0.255,
+        -0.04363323129985824
+      ],
+      "v6_max_abs": 1.3322676295501878e-15,
+      "matched_free": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "seeds": [
+        {
+          "seed": 0,
+          "unrestricted": {
+            "x": [
+              -0.45,
+              -0.55,
+              0.05,
+              0.255,
+              -0.04363323129985824,
+              0.2
+            ],
+            "certificate": {
+              "sample_min": 1.0,
+              "interpolation_bound": 0.0017007750700800358,
+              "lower_bound": 0.99829922492992
+            },
+            "max_det_K_error": 2.886579864025407e-15,
+            "min_eig_K": 0.22789339571687917,
+            "fd_K_max_relative": 2.9811643546547567e-10,
+            "interfaces": {
+              "inner": {
+                "position_max": 1.6653345369377348e-16,
+                "fd_gradient_max": 0.5978364794142672,
+                "shell_K_jump_max": 2.4594338687865025
+              },
+              "outer": {
+                "position_max": 1.1102230246251565e-15,
+                "fd_gradient_max": 5.550071225273167e-10,
+                "shell_K_jump_max": 0.0
+              }
+            }
+          },
+          "matched": {
+            "x": [
+              0.0,
+              -1.0,
+              0.05,
+              0.255,
+              -0.04363323129985824,
+              0.2
+            ],
+            "certificate": {
+              "sample_min": 1.0,
+              "interpolation_bound": 0.0017293986963263276,
+              "lower_bound": 0.9982706013036736
+            },
+            "max_det_K_error": 2.6645352591003757e-15,
+            "min_eig_K": 0.20416320349586925,
+            "fd_K_max_relative": 6.946728948059506e-10,
+            "interfaces": {
+              "inner": {
+                "position_max": 5.551115123125783e-17,
+                "fd_gradient_max": 3.1042910794454856e-10,
+                "shell_K_jump_max": 0.0
+              },
+              "outer": {
+                "position_max": 1.1102230246251565e-15,
+                "fd_gradient_max": 7.593517932167444e-10,
+                "shell_K_jump_max": 0.0
+              }
+            }
+          }
+        },
+        {
+          "seed": 1,
+          "unrestricted": {
+            "x": [
+              -0.45,
+              -0.55,
+              0.05,
+              0.255,
+              -0.04363323129985824,
+              0.0
+            ],
+            "certificate": {
+              "sample_min": 1.0,
+              "interpolation_bound": 0.0012697664766964537,
+              "lower_bound": 0.9987302335233036
+            },
+            "max_det_K_error": 1.7763568394002505e-15,
+            "min_eig_K": 0.22117033639938688,
+            "fd_K_max_relative": 3.052841057063482e-10,
+            "interfaces": {
+              "inner": {
+                "position_max": 1.6653345369377348e-16,
+                "fd_gradient_max": 0.5978364794796043,
+                "shell_K_jump_max": 2.4594338687865025
+              },
+              "outer": {
+                "position_max": 1.1102230246251565e-15,
+                "fd_gradient_max": 3.8467398676359487e-10,
+                "shell_K_jump_max": 0.0
+              }
+            }
+          },
+          "matched": {
+            "x": [
+              0.0,
+              -1.0,
+              0.05,
+              0.255,
+              -0.04363323129985824,
+              0.0
+            ],
+            "certificate": {
+              "sample_min": 1.0,
+              "interpolation_bound": 0.0012983901029427454,
+              "lower_bound": 0.9987016098970573
+            },
+            "max_det_K_error": 2.886579864025407e-15,
+            "min_eig_K": 0.1960598835907352,
+            "fd_K_max_relative": 3.6824312596922053e-10,
+            "interfaces": {
+              "inner": {
+                "position_max": 5.551115123125783e-17,
+                "fd_gradient_max": 8.864872993541497e-11,
+                "shell_K_jump_max": 0.0
+              },
+              "outer": {
+                "position_max": 1.1102230246251565e-15,
+                "fd_gradient_max": 5.56876407000853e-10,
+                "shell_K_jump_max": 0.0
+              }
+            }
+          }
+        },
+        {
+          "seed": 2,
+          "unrestricted": {
+            "x": [
+              -0.45,
+              -0.55,
+              0.05,
+              0.255,
+              -0.04363323129985824,
+              0.8
+            ],
+            "certificate": {
+              "sample_min": 1.0,
+              "interpolation_bound": 0.0029938008502307842,
+              "lower_bound": 0.9970061991497692
+            },
+            "max_det_K_error": 1.7763568394002505e-15,
+            "min_eig_K": 0.21367855392594015,
+            "fd_K_max_relative": 7.016888897111117e-10,
+            "interfaces": {
+              "inner": {
+                "position_max": 1.6653345369377348e-16,
+                "fd_gradient_max": 0.597836479236129,
+                "shell_K_jump_max": 2.4594338687865025
+              },
+              "outer": {
+                "position_max": 6.661338147750939e-16,
+                "fd_gradient_max": 1.485999250404225e-09,
+                "shell_K_jump_max": 0.0
+              }
+            }
+          },
+          "matched": {
+            "x": [
+              0.0,
+              -1.0,
+              0.05,
+              0.255,
+              -0.04363323129985824,
+              0.8
+            ],
+            "certificate": {
+              "sample_min": 1.0,
+              "interpolation_bound": 0.003022424476477076,
+              "lower_bound": 0.996977575523523
+            },
+            "max_det_K_error": 1.7763568394002505e-15,
+            "min_eig_K": 0.23299324286728812,
+            "fd_K_max_relative": 1.7752411989727576e-09,
+            "interfaces": {
+              "inner": {
+                "position_max": 5.551115123125783e-17,
+                "fd_gradient_max": 1.0074277627822142e-09,
+                "shell_K_jump_max": 0.0
+              },
+              "outer": {
+                "position_max": 2.220446049250313e-16,
+                "fd_gradient_max": 1.5328796925277598e-09,
+                "shell_K_jump_max": 0.0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "comp_conc": {
+      "v6_initial": [
+        0.0,
+        -0.5,
+        0.0,
+        1.78,
+        0.0
+      ],
+      "v6_max_abs": 5.329070518200751e-15,
+      "matched_free": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "seeds": [
+        {
+          "seed": 0,
+          "unrestricted": {
+            "x": [
+              0.0,
+              -0.5,
+              0.0,
+              1.78,
+              0.0,
+              0.9
+            ],
+            "certificate": {
+              "sample_min": 0.18999856911987179,
+              "interpolation_bound": 0.0005172367721972921,
+              "lower_bound": 0.1894813323476745
+            },
+            "max_det_K_error": 1.1102230246251565e-15,
+            "min_eig_K": 0.18919150370093418,
+            "fd_K_max_relative": 1.5060302953752904e-09,
+            "interfaces": {
+              "inner": {
+                "position_max": 2.220446049250313e-16,
+                "fd_gradient_max": 0.634944600676113,
+                "shell_K_jump_max": 0.6563863264806773
+              },
+              "outer": {
+                "position_max": 2.220446049250313e-16,
+                "fd_gradient_max": 0.39526012120906323,
+                "shell_K_jump_max": 0.7155860291773976
+              }
+            }
+          },
+          "matched": {
+            "x": [
+              0.0,
+              -1.0,
+              0.0,
+              1.78,
+              0.0,
+              0.9
+            ],
+            "certificate": {
+              "sample_min": 0.18162655171141773,
+              "interpolation_bound": 0.0005637383387706857,
+              "lower_bound": 0.18106281337264704
+            },
+            "max_det_K_error": 2.4424906541753444e-15,
+            "min_eig_K": 0.18268604123073828,
+            "fd_K_max_relative": 9.437624916410074e-10,
+            "interfaces": {
+              "inner": {
+                "position_max": 1.1102230246251565e-16,
+                "fd_gradient_max": 1.7886083250897396e-09,
+                "shell_K_jump_max": 0.0
+              },
+              "outer": {
+                "position_max": 2.220446049250313e-16,
+                "fd_gradient_max": 2.934688515578197e-10,
+                "shell_K_jump_max": 0.0
+              }
+            }
+          }
+        },
+        {
+          "seed": 1,
+          "unrestricted": {
+            "x": [
+              0.0,
+              -0.5,
+              0.0,
+              1.61,
+              0.0,
+              0.0
+            ],
+            "certificate": {
+              "sample_min": 0.27321753732055953,
+              "interpolation_bound": 0.00010191067815187972,
+              "lower_bound": 0.2731156266424076
+            },
+            "max_det_K_error": 1.1102230246251565e-15,
+            "min_eig_K": 0.2758248594510946,
+            "fd_K_max_relative": 2.8890525663101663e-10,
+            "interfaces": {
+              "inner": {
+                "position_max": 1.1102230246251565e-16,
+                "fd_gradient_max": 0.4743266933475605,
+                "shell_K_jump_max": 0.5094396592888828
+              },
+              "outer": {
+                "position_max": 2.220446049250313e-16,
+                "fd_gradient_max": 0.3264516416568996,
+                "shell_K_jump_max": 0.557308038847133
+              }
+            }
+          },
+          "matched": {
+            "x": [
+              0.0,
+              -1.0,
+              0.0,
+              1.61,
+              0.0,
+              0.0
+            ],
+            "certificate": {
+              "sample_min": 0.12786104478467142,
+              "interpolation_bound": 0.00014031706404246045,
+              "lower_bound": 0.12772072772062895
+            },
+            "max_det_K_error": 1.9984014443252818e-15,
+            "min_eig_K": 0.13187242146976064,
+            "fd_K_max_relative": 3.1129160603946466e-10,
+            "interfaces": {
+              "inner": {
+                "position_max": 1.1102230246251565e-16,
+                "fd_gradient_max": 1.397641345352142e-10,
+                "shell_K_jump_max": 0.0
+              },
+              "outer": {
+                "position_max": 2.220446049250313e-16,
+                "fd_gradient_max": 2.3019799860574605e-10,
+                "shell_K_jump_max": 0.0
+              }
+            }
+          }
+        },
+        {
+          "seed": 2,
+          "unrestricted": {
+            "x": [
+              0.0,
+              -0.5,
+              0.0,
+              1.78,
+              0.0,
+              1.0
+            ],
+            "certificate": {
+              "sample_min": 0.166100248036528,
+              "interpolation_bound": 0.0005609974024919016,
+              "lower_bound": 0.1655392506340361
+            },
+            "max_det_K_error": 2.4424906541753444e-15,
+            "min_eig_K": 0.17060614024413656,
+            "fd_K_max_relative": 1.7064200013663938e-09,
+            "interfaces": {
+              "inner": {
+                "position_max": 2.220446049250313e-16,
+                "fd_gradient_max": 0.6349446006214428,
+                "shell_K_jump_max": 0.6563863264806773
+              },
+              "outer": {
+                "position_max": 2.220446049250313e-16,
+                "fd_gradient_max": 0.39526012116689435,
+                "shell_K_jump_max": 0.7155860291773976
+              }
+            }
+          },
+          "matched": {
+            "x": [
+              0.0,
+              -1.0,
+              0.0,
+              1.78,
+              0.0,
+              1.0
+            ],
+            "certificate": {
+              "sample_min": 0.20802569520459802,
+              "interpolation_bound": 0.0006074989690652952,
+              "lower_bound": 0.20741819623553273
+            },
+            "max_det_K_error": 2.886579864025407e-15,
+            "min_eig_K": 0.2042088494038583,
+            "fd_K_max_relative": 1.0759372941636732e-09,
+            "interfaces": {
+              "inner": {
+                "position_max": 1.1102230246251565e-16,
+                "fd_gradient_max": 1.974087774869934e-09,
+                "shell_K_jump_max": 0.0
+              },
+              "outer": {
+                "position_max": 2.220446049250313e-16,
+                "fd_gradient_max": 3.1975969458534555e-10,
+                "shell_K_jump_max": 0.0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "comp_rot": {
+      "v6_initial": [
+        0.0,
+        -0.3,
+        0.0,
+        1.02,
+        0.4162610266006476
+      ],
+      "v6_max_abs": 1.3322676295501878e-15,
+      "matched_free": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "seeds": [
+        {
+          "seed": 0,
+          "unrestricted": {
+            "x": [
+              0.0,
+              -0.3,
+              0.0,
+              1.02,
+              0.4162610266006476,
+              0.0
+            ],
+            "certificate": {
+              "sample_min": 0.5750371076872782,
+              "interpolation_bound": 0.0007339422621166998,
+              "lower_bound": 0.5743031654251616
+            },
+            "max_det_K_error": 8.881784197001252e-16,
+            "min_eig_K": 0.36242451447109336,
+            "fd_K_max_relative": 2.90712089913181e-10,
+            "interfaces": {
+              "inner": {
+                "position_max": 2.7755575615628914e-16,
+                "fd_gradient_max": 0.5669258661405848,
+                "shell_K_jump_max": 0.9111142689216433
+              },
+              "outer": {
+                "position_max": 2.220446049250313e-16,
+                "fd_gradient_max": 0.5878915980149213,
+                "shell_K_jump_max": 1.092540253209626
+              }
+            }
+          },
+          "matched": {
+            "x": [
+              0.0,
+              -1.0,
+              0.0,
+              1.02,
+              0.4162610266006476,
+              0.0
+            ],
+            "certificate": {
+              "sample_min": 0.48578942631391053,
+              "interpolation_bound": 0.0011604676290679135,
+              "lower_bound": 0.4846289586848426
+            },
+            "max_det_K_error": 1.5543122344752192e-15,
+            "min_eig_K": 0.25949439173788846,
+            "fd_K_max_relative": 2.42956357672853e-10,
+            "interfaces": {
+              "inner": {
+                "position_max": 2.220446049250313e-16,
+                "fd_gradient_max": 1.5130861078587977e-10,
+                "shell_K_jump_max": 0.0
+              },
+              "outer": {
+                "position_max": 3.3306690738754696e-16,
+                "fd_gradient_max": 3.6203510260366457e-10,
+                "shell_K_jump_max": 0.0
+              }
+            }
+          }
+        },
+        {
+          "seed": 1,
+          "unrestricted": {
+            "x": [
+              0.0,
+              -0.3,
+              0.0,
+              1.02,
+              0.4162610266006476,
+              0.4
+            ],
+            "certificate": {
+              "sample_min": 0.5274050629693836,
+              "interpolation_bound": 0.0012987907230229416,
+              "lower_bound": 0.5261062722463606
+            },
+            "max_det_K_error": 1.1102230246251565e-15,
+            "min_eig_K": 0.3565991958794723,
+            "fd_K_max_relative": 3.9145264719913315e-10,
+            "interfaces": {
+              "inner": {
+                "position_max": 2.7755575615628914e-16,
+                "fd_gradient_max": 0.5669258659664093,
+                "shell_K_jump_max": 0.9111142689216433
+              },
+              "outer": {
+                "position_max": 2.914335439641036e-16,
+                "fd_gradient_max": 0.5878915977712547,
+                "shell_K_jump_max": 1.092540253209626
+              }
+            }
+          },
+          "matched": {
+            "x": [
+              0.0,
+              -1.0,
+              0.0,
+              1.02,
+              0.4162610266006476,
+              0.4
+            ],
+            "certificate": {
+              "sample_min": 0.5247532316422464,
+              "interpolation_bound": 0.0017253160899741555,
+              "lower_bound": 0.5230279155522722
+            },
+            "max_det_K_error": 1.2212453270876722e-15,
+            "min_eig_K": 0.2979586137657768,
+            "fd_K_max_relative": 5.014746140129391e-10,
+            "interfaces": {
+              "inner": {
+                "position_max": 2.220446049250313e-16,
+                "fd_gradient_max": 7.056376028277453e-10,
+                "shell_K_jump_max": 0.0
+              },
+              "outer": {
+                "position_max": 2.220446049250313e-16,
+                "fd_gradient_max": 3.5737543340906325e-10,
+                "shell_K_jump_max": 0.0
+              }
+            }
+          }
+        },
+        {
+          "seed": 2,
+          "unrestricted": {
+            "x": [
+              0.0,
+              -0.3,
+              0.0,
+              1.02,
+              0.4162610266006476,
+              0.9
+            ],
+            "certificate": {
+              "sample_min": 0.4356427306493996,
+              "interpolation_bound": 0.0020048512991557438,
+              "lower_bound": 0.4336378793502439
+            },
+            "max_det_K_error": 1.3322676295501878e-15,
+            "min_eig_K": 0.2870851161130752,
+            "fd_K_max_relative": 8.150477084844331e-10,
+            "interfaces": {
+              "inner": {
+                "position_max": 2.7755575615628914e-16,
+                "fd_gradient_max": 0.566925865705095,
+                "shell_K_jump_max": 0.9111142689216433
+              },
+              "outer": {
+                "position_max": 2.914335439641036e-16,
+                "fd_gradient_max": 0.5878915975154948,
+                "shell_K_jump_max": 1.092540253209626
+              }
+            }
+          },
+          "matched": {
+            "x": [
+              0.0,
+              -1.0,
+              0.0,
+              1.02,
+              0.4162610266006476,
+              0.9
+            ],
+            "certificate": {
+              "sample_min": 0.5335483827690741,
+              "interpolation_bound": 0.0024313766661069576,
+              "lower_bound": 0.5311170061029672
+            },
+            "max_det_K_error": 8.881784197001252e-16,
+            "min_eig_K": 0.34318960240982044,
+            "fd_K_max_relative": 8.916689710071397e-10,
+            "interfaces": {
+              "inner": {
+                "position_max": 2.220446049250313e-16,
+                "fd_gradient_max": 1.3742227705120533e-09,
+                "shell_K_jump_max": 0.0
+              },
+              "outer": {
+                "position_max": 2.220446049250313e-16,
+                "fd_gradient_max": 6.498230706189154e-10,
+                "shell_K_jump_max": 0.0
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

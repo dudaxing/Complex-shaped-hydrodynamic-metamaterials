@@ -33,6 +33,17 @@ The [comparison table](verification/data/neighbor_mfdco_summary.csv) and
 [locked layouts](verification/data/neighbor_mfdco_layouts.npz) are available
 without rebuilding the catalog.
 
+## Reduced Stokes interfaces and matched boundaries
+
+The [interface derivation](verification/PORT_OPERATOR_ZH.md) and
+[fixed-layout benchmark](verification/PORT_BENCHMARK_ZH.md) test cached
+cell operators with a small number of shared velocity modes. The
+[paired three-start study](verification/PORT_MFDCO_ZH.md) compares
+unconstrained and [first-order matched maps](verification/PORT_MAPS_ZH.md)
+on six devices. It includes [discrete interface measurements](verification/PORT_INTERFACES_ZH.md),
+[a device table](verification/data/port_mfdco_summary.csv) and a
+[single-device design command](verification/deploy_port.py).
+
 ## Repository Structure
 
 ```text
