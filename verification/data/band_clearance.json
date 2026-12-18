@@ -1,0 +1,1736 @@
+{
+  "center": {
+    "circ_cloak_free": {
+      "key": "43628bc35e7c1fffee51ee43b2bc75ad5ff891f17af0dc8a40abdb783ebc184b",
+      "320": {
+        "min_gap_um": 8.0108360460921,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            24,
+            35
+          ],
+          [
+            25,
+            35
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 8.00833290015703,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            24,
+            14
+          ],
+          [
+            25,
+            14
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 8.00833290015703,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            24,
+            14
+          ],
+          [
+            25,
+            14
+          ]
+        ]
+      }
+    },
+    "circ_cloak_matched": {
+      "key": "782036623714b5fd6e5dc55213baaeedc389bde9e582359d44391d74ec113fbc",
+      "320": {
+        "min_gap_um": 10.955649166232746,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            24,
+            11
+          ],
+          [
+            25,
+            11
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 10.954543142359423,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            24,
+            11
+          ],
+          [
+            25,
+            11
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 10.954264302820778,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            24,
+            37
+          ],
+          [
+            25,
+            37
+          ]
+        ]
+      }
+    },
+    "circ_conc_free": {
+      "key": "7b6e29bb8d97953dbbaa642afaf7fece6625eb70911f0fe1f7bad07d0588d626",
+      "320": {
+        "min_gap_um": 14.87868884700433,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            12,
+            25
+          ],
+          [
+            13,
+            25
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 14.877480362289361,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            12,
+            25
+          ],
+          [
+            13,
+            25
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 14.877116431281788,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            12,
+            25
+          ],
+          [
+            13,
+            25
+          ]
+        ]
+      }
+    },
+    "circ_conc_matched": {
+      "key": "0e8ed34459a82cfdef60c304dc51f3b45e5404a640842d0c08e9a945ff6a64e2",
+      "320": {
+        "min_gap_um": 16.903001896494366,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            14,
+            24
+          ],
+          [
+            15,
+            24
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 16.902317014261985,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            13,
+            24
+          ],
+          [
+            14,
+            24
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 16.9019940831058,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            14,
+            24
+          ],
+          [
+            15,
+            24
+          ]
+        ]
+      }
+    },
+    "circ_rot_free": {
+      "key": "14a15b638211b427a8d7696047e105e67768605f78439bd20ab2b438614728ed",
+      "320": {
+        "min_gap_um": 8.088170715849216,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            34,
+            21
+          ],
+          [
+            34,
+            22
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 8.088123319055727,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            34,
+            21
+          ],
+          [
+            34,
+            22
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 8.08794591393653,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            34,
+            21
+          ],
+          [
+            34,
+            22
+          ]
+        ]
+      }
+    },
+    "circ_rot_matched": {
+      "key": "0ed62c5214e0a878e3ca478c92689b1d0c09d44b635ca498b11831801d814dbe",
+      "320": {
+        "min_gap_um": 8.072666213076108,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            20,
+            12
+          ],
+          [
+            21,
+            12
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 8.071957006141737,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            20,
+            12
+          ],
+          [
+            21,
+            12
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 8.071953383586282,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            20,
+            12
+          ],
+          [
+            21,
+            12
+          ]
+        ]
+      }
+    },
+    "comp_cloak_free": {
+      "key": "aae1b829c2bdd15357b82c030e8d9cb7d13c53ce14cc112856e3e1eed8f34750",
+      "320": {
+        "min_gap_um": 8.062981368186785,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            15,
+            21
+          ],
+          [
+            15,
+            22
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 8.062122048791213,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            15,
+            21
+          ],
+          [
+            15,
+            22
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 8.062110364725262,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            15,
+            21
+          ],
+          [
+            15,
+            22
+          ]
+        ]
+      }
+    },
+    "comp_cloak_matched": {
+      "key": "719d5cbf098679818f513a04730648ebbc2c94930fd3f44c1acbd04f53fc88b3",
+      "320": {
+        "min_gap_um": 8.010836046092109,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            13,
+            20
+          ],
+          [
+            13,
+            21
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 8.008332900157033,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            13,
+            20
+          ],
+          [
+            13,
+            21
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 8.008332900157033,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            13,
+            20
+          ],
+          [
+            13,
+            21
+          ]
+        ]
+      }
+    },
+    "comp_conc_free": {
+      "key": "8525ab6c8f993d65808c24caa938802c169f56900579afc908c2feb3e6092d13",
+      "320": {
+        "min_gap_um": 16.227040692466375,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            15,
+            24
+          ],
+          [
+            16,
+            24
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 16.219523709140837,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            15,
+            24
+          ],
+          [
+            16,
+            24
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 16.219251922127242,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            15,
+            24
+          ],
+          [
+            16,
+            24
+          ]
+        ]
+      }
+    },
+    "comp_conc_matched": {
+      "key": "c54f7ac7c811fadf995808ec4b0f64e04afdcfc6eac841909730805045f012b0",
+      "320": {
+        "min_gap_um": 12.867838744245086,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            16,
+            24
+          ],
+          [
+            17,
+            24
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 12.86418957226367,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            16,
+            24
+          ],
+          [
+            17,
+            24
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 12.857664023735783,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            16,
+            24
+          ],
+          [
+            17,
+            24
+          ]
+        ]
+      }
+    },
+    "comp_rot_free": {
+      "key": "debb0aa9076f7f1aab7030d457508777d0870c1e9a32287a1b66a19494693c21",
+      "320": {
+        "min_gap_um": 9.672259675359236,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            28,
+            32
+          ],
+          [
+            29,
+            32
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 9.674716161740553,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            28,
+            32
+          ],
+          [
+            29,
+            32
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 9.672899405286628,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            28,
+            32
+          ],
+          [
+            29,
+            32
+          ]
+        ]
+      }
+    },
+    "comp_rot_matched": {
+      "key": "7e8e6994202360dc3e50eca5271372b2d6e872201c5e1250a67284b08542721d",
+      "320": {
+        "min_gap_um": 11.454773433347857,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            36,
+            20
+          ],
+          [
+            36,
+            21
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 11.454066910259012,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            36,
+            20
+          ],
+          [
+            36,
+            21
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 11.453813511908566,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            36,
+            20
+          ],
+          [
+            36,
+            21
+          ]
+        ]
+      }
+    }
+  },
+  "band": {
+    "circ_cloak_free": {
+      "key": "6cb5024f6068534500dcdf3cf86ad2824b405c0652f506c75ce9d7110f374f98",
+      "320": {
+        "min_gap_um": 10.21285938389532,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            14,
+            24
+          ],
+          [
+            14,
+            25
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 10.21285938389532,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            14,
+            24
+          ],
+          [
+            14,
+            25
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 10.21211412778612,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            14,
+            24
+          ],
+          [
+            14,
+            25
+          ]
+        ]
+      }
+    },
+    "circ_cloak_matched": {
+      "key": "8d154d727e5543a313011f83b00f887796afe9120126c16faeff6634efe29b6c",
+      "320": {
+        "min_gap_um": 10.21285938389532,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            11,
+            24
+          ],
+          [
+            11,
+            25
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 10.21285938389532,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            11,
+            24
+          ],
+          [
+            11,
+            25
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 10.21211412778612,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            11,
+            24
+          ],
+          [
+            11,
+            25
+          ]
+        ]
+      }
+    },
+    "circ_conc_free": {
+      "key": "3104cfbe4e3d5f43be1c76408d993966ed81e43b0f8937149f3c05cfb39749c5",
+      "320": {
+        "min_gap_um": 11.652588710488573,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            35,
+            24
+          ],
+          [
+            36,
+            24
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 11.651230086027645,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            35,
+            24
+          ],
+          [
+            36,
+            24
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 11.651230086027645,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            35,
+            24
+          ],
+          [
+            36,
+            24
+          ]
+        ]
+      }
+    },
+    "circ_conc_matched": {
+      "key": "f101e5424b80881d1ef308349e8813326dab74f0dc823948e661fc68cf9b79a4",
+      "320": {
+        "min_gap_um": 14.4666687740762,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            24,
+            35
+          ],
+          [
+            24,
+            36
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 14.466541071146736,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            24,
+            35
+          ],
+          [
+            24,
+            36
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 14.466235791147353,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            24,
+            35
+          ],
+          [
+            24,
+            36
+          ]
+        ]
+      }
+    },
+    "circ_rot_free": {
+      "key": "c19d2db48da19dc442aab10f3052dbe8cce7de73ea7dc2f4e59b6e214301632d",
+      "320": {
+        "min_gap_um": 8.088170715849216,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            34,
+            21
+          ],
+          [
+            34,
+            22
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 8.088123319055727,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            34,
+            21
+          ],
+          [
+            34,
+            22
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 8.08794591393653,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            34,
+            21
+          ],
+          [
+            34,
+            22
+          ]
+        ]
+      }
+    },
+    "circ_rot_matched": {
+      "key": "2050e7a09f24550bba8d970fefc36e80269512dd2b40da82f9a31f2b4f579819",
+      "320": {
+        "min_gap_um": 8.072666213076108,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            19,
+            11
+          ],
+          [
+            20,
+            11
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 8.071957006141737,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            19,
+            11
+          ],
+          [
+            20,
+            11
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 8.071953383586282,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            19,
+            11
+          ],
+          [
+            20,
+            11
+          ]
+        ]
+      }
+    },
+    "comp_cloak_free": {
+      "key": "ff816e635555a7788f0e83f493ff083873e0eb02f6657ac5739e3afc8de145ec",
+      "320": {
+        "min_gap_um": 8.377297522863987,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            25,
+            34
+          ],
+          [
+            26,
+            34
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 8.377297522863987,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            25,
+            34
+          ],
+          [
+            26,
+            34
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 8.377297522863987,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            25,
+            34
+          ],
+          [
+            26,
+            34
+          ]
+        ]
+      }
+    },
+    "comp_cloak_matched": {
+      "key": "3fe912620ddb0134762ed3e4953c0d3f76955a0dce43766795dd8e0af05794d5",
+      "320": {
+        "min_gap_um": 8.132253312773683,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            25,
+            34
+          ],
+          [
+            26,
+            34
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 8.132021651282772,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            25,
+            34
+          ],
+          [
+            26,
+            34
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 8.131883108647349,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            25,
+            34
+          ],
+          [
+            26,
+            34
+          ]
+        ]
+      }
+    },
+    "comp_conc_free": {
+      "key": "fd1801ec9db6ccd938d7d8f32668fe4ea9cb6d7d7e1823b496824f6818bfa200",
+      "320": {
+        "min_gap_um": 14.505964341953659,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            12,
+            22
+          ],
+          [
+            13,
+            22
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 14.489803488265377,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            12,
+            22
+          ],
+          [
+            13,
+            22
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 14.489803488265377,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            12,
+            22
+          ],
+          [
+            13,
+            22
+          ]
+        ]
+      }
+    },
+    "comp_conc_matched": {
+      "key": "601a55dcd59a41322f1aa4ea664d271b27e3440ed72589c588adcddaaaf52e4c",
+      "320": {
+        "min_gap_um": 14.950120050794446,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            14,
+            23
+          ],
+          [
+            15,
+            23
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 14.948679969027571,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            14,
+            23
+          ],
+          [
+            15,
+            23
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 14.948679969027571,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            14,
+            23
+          ],
+          [
+            15,
+            23
+          ]
+        ]
+      }
+    },
+    "comp_rot_free": {
+      "key": "77b1bcfa76ce4b2c08c1cd2cae5bbac14b199e541be9b8bac149be5c0d192ee3",
+      "320": {
+        "min_gap_um": 13.054602107537665,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            32,
+            19
+          ],
+          [
+            32,
+            20
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 13.054602107537665,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            32,
+            19
+          ],
+          [
+            32,
+            20
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 13.048998731634029,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            32,
+            19
+          ],
+          [
+            32,
+            20
+          ]
+        ]
+      }
+    },
+    "comp_rot_matched": {
+      "key": "4789b92c3c54b58e9ebfa01cd745a378b68ffb8d9f6a565cd3a148f5bddcf7e1",
+      "320": {
+        "min_gap_um": 14.862342001367974,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            32,
+            19
+          ],
+          [
+            32,
+            20
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 14.857461938286693,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            32,
+            19
+          ],
+          [
+            32,
+            20
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 14.856313052015306,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            32,
+            19
+          ],
+          [
+            32,
+            20
+          ]
+        ]
+      }
+    }
+  },
+  "conserve": {
+    "circ_cloak_free": {
+      "key": "0cd2aac02313fa7eb4d5600e2ff31545d49408acf5e80165ebbbaa118b4f59a0",
+      "320": {
+        "min_gap_um": 10.875480785242592,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            24,
+            34
+          ],
+          [
+            25,
+            34
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 10.87411081687237,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            24,
+            15
+          ],
+          [
+            25,
+            15
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 10.87411081687237,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            24,
+            15
+          ],
+          [
+            25,
+            15
+          ]
+        ]
+      }
+    },
+    "circ_cloak_matched": {
+      "key": "f3b6dec63bca5e93694fa90a27d0c4a7b5b8a904989a1e44e47fce2fe1226248",
+      "320": {
+        "min_gap_um": 10.955649166232746,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            24,
+            13
+          ],
+          [
+            25,
+            13
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 10.954543142359423,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            24,
+            13
+          ],
+          [
+            25,
+            13
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 10.954264302820778,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            24,
+            36
+          ],
+          [
+            25,
+            36
+          ]
+        ]
+      }
+    },
+    "circ_conc_free": {
+      "key": "ff745f97765589aa9da55aab8f593e78f44bc68288897bb75df3d84dce75fb93",
+      "320": {
+        "min_gap_um": 12.674351008971549,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            25,
+            14
+          ],
+          [
+            25,
+            15
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 12.67108116254706,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            25,
+            34
+          ],
+          [
+            25,
+            35
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 12.670855594671249,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            25,
+            34
+          ],
+          [
+            25,
+            35
+          ]
+        ]
+      }
+    },
+    "circ_conc_matched": {
+      "key": "262e981ecfc246f68c4b1c05f5852d0c5b42d429adea825e322abae8f7a7c605",
+      "320": {
+        "min_gap_um": 13.336423384844947,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            14,
+            24
+          ],
+          [
+            15,
+            24
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 13.330736234022956,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            14,
+            24
+          ],
+          [
+            15,
+            24
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 13.330514236610929,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            14,
+            24
+          ],
+          [
+            15,
+            24
+          ]
+        ]
+      }
+    },
+    "circ_rot_free": {
+      "key": "b11ffe5dfc38119167d169c0e41bffcbf2433e504021b7636ea7d724af668450",
+      "320": {
+        "min_gap_um": 8.072666213076117,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            15,
+            28
+          ],
+          [
+            15,
+            29
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 8.071957006141746,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            15,
+            28
+          ],
+          [
+            15,
+            29
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 8.071953383586287,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            15,
+            28
+          ],
+          [
+            15,
+            29
+          ]
+        ]
+      }
+    },
+    "circ_rot_matched": {
+      "key": "13bed4856447237800b71d92fc231d1b3de070b82ea90a501e90d39660ebfcb4",
+      "320": {
+        "min_gap_um": 8.072666213076108,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            19,
+            11
+          ],
+          [
+            20,
+            11
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 8.071957006141737,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            19,
+            11
+          ],
+          [
+            20,
+            11
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 8.071953383586282,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            19,
+            11
+          ],
+          [
+            20,
+            11
+          ]
+        ]
+      }
+    },
+    "comp_cloak_free": {
+      "key": "09f4f5490035f7a722e03710aaeb43f9b040267a14a4f6c64284ca4d78f7d543",
+      "320": {
+        "min_gap_um": 8.269678995024938,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            16,
+            21
+          ],
+          [
+            16,
+            22
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 8.268209682087772,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            16,
+            21
+          ],
+          [
+            16,
+            22
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 8.267784923698617,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            16,
+            21
+          ],
+          [
+            16,
+            22
+          ]
+        ]
+      }
+    },
+    "comp_cloak_matched": {
+      "key": "0e0e50c012f413fee34a161413010339d1b9513dfc364b8ba46bf1bb91c6cb5d",
+      "320": {
+        "min_gap_um": 8.25527074527189,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            25,
+            35
+          ],
+          [
+            26,
+            35
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 8.2538453941524,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            25,
+            35
+          ],
+          [
+            26,
+            35
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 8.253505266888862,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            25,
+            35
+          ],
+          [
+            26,
+            35
+          ]
+        ]
+      }
+    },
+    "comp_conc_free": {
+      "key": "d52c8008b7b608d02b0687b428b78735ccbb320bae4e0db508d900693d3e18e1",
+      "320": {
+        "min_gap_um": 15.387469064954363,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            15,
+            23
+          ],
+          [
+            16,
+            23
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 15.387469064954363,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            15,
+            23
+          ],
+          [
+            16,
+            23
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 15.387424994850942,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            15,
+            23
+          ],
+          [
+            16,
+            23
+          ]
+        ]
+      }
+    },
+    "comp_conc_matched": {
+      "key": "8db6f4059cb8ef0a57406b687971c9d8a8bfe7fa964c21fe3705f9eee3dd1a37",
+      "320": {
+        "min_gap_um": 14.950120050794446,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            14,
+            23
+          ],
+          [
+            15,
+            23
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 14.948679969027571,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            14,
+            23
+          ],
+          [
+            15,
+            23
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 14.948679969027571,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            14,
+            23
+          ],
+          [
+            15,
+            23
+          ]
+        ]
+      }
+    },
+    "comp_rot_free": {
+      "key": "119a23753b5291ad82c3574268136c5bd7d57e6a01d013a288fad18d3d3f62c6",
+      "320": {
+        "min_gap_um": 13.028633610729912,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            33,
+            20
+          ],
+          [
+            33,
+            21
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 13.026844647596343,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            33,
+            20
+          ],
+          [
+            33,
+            21
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 13.026844647596343,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            33,
+            20
+          ],
+          [
+            33,
+            21
+          ]
+        ]
+      }
+    },
+    "comp_rot_matched": {
+      "key": "7459ab7756d9fe4e2016a282489545e513f72e4291c07a560fb3bfffeb89f497",
+      "320": {
+        "min_gap_um": 12.34737102575644,
+        "pass_8um": true,
+        "n_pts": 320,
+        "closest_cells": [
+          [
+            37,
+            19
+          ],
+          [
+            37,
+            20
+          ]
+        ]
+      },
+      "640": {
+        "min_gap_um": 12.346083867058166,
+        "pass_8um": true,
+        "n_pts": 640,
+        "closest_cells": [
+          [
+            37,
+            19
+          ],
+          [
+            37,
+            20
+          ]
+        ]
+      },
+      "1280": {
+        "min_gap_um": 12.346048353315988,
+        "pass_8um": true,
+        "n_pts": 1280,
+        "closest_cells": [
+          [
+            37,
+            19
+          ],
+          [
+            37,
+            20
+          ]
+        ]
+      }
+    }
+  }
+}

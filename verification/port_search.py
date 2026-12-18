@@ -61,7 +61,8 @@ def certified(dev, x):
     return None
 
 
-def search(task):
+def search(task, design=proposed):
+    """Use the same budget and optimizer with an optional cell target rule."""
     work, dev, matched = task
     name = label(dev, matched)
     if (work/f"{name}_menu.json").exists():
@@ -86,7 +87,7 @@ def search(task):
             x = start.copy()
             x[active] = z
             try:
-                des = proposed(cap, dev, x, db)
+                des = design(cap, dev, x, db)
             except ValueError as exc:
                 if not str(exc).startswith("bounds"):
                     raise

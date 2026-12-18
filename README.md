@@ -44,6 +44,20 @@ on six devices. It includes [discrete interface measurements](verification/PORT_
 [a device table](verification/data/port_mfdco_summary.csv) and a
 [single-device design command](verification/deploy_port.py).
 
+## Finite-thickness matching on the physical lattice
+
+The [six-device study](verification/BAND_MFDCO_ZH.md) compares center sampling,
+first-layer contact penalties and two-layer conservation under the same
+three-start MF-DCO budget. It includes the [derivation](verification/BAND_RULE_ZH.md),
+[independent strip tests](verification/BAND_LAMINATE_ZH.md), [column constraints](verification/BAND_CONSERVATION_ZH.md)
+and [108 frozen-design results](verification/data/band_all_grids.csv) at
+20, 25 and 30 Stokes grid cells per pitch. The complex-cloak analysis
+separates [mapping and catalog errors](verification/BAND_DIAGNOSIS_ZH.md),
+[whole-device region swaps](verification/BAND_SWAP_ZH.md) and
+[six-mode adjoint contributions](verification/BAND_ADJOINT_ZH.md).
+Use [the replay script](verification/replay_band.py) to check a stored response
+or run one design.
+
 ## Repository Structure
 
 ```text
