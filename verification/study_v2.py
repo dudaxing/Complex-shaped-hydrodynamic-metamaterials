@@ -558,12 +558,15 @@ def solve_stokes_mac_two_basis(dx, sdf_p, sdf_u, sdf_v, mu=MU_WATER, dP=DP_APPLI
                       shape=(ndof, ndof)).tocsr()
     A_upper = sp.triu(A, format="csr")
     solver = pypardiso.PyPardisoSolver(mtype=-2)
-    sol_x = solver.solve(A_upper, rhs_x)
-    sol_y = solver.solve(A_upper, rhs_y)
+    # Passing all RHS together avoids two independent phase-13 factorizations.
+    loads = [rhs_x, rhs_y]
+    if also_solve_45deg:
+        loads.append((rhs_x + rhs_y) / np.sqrt(2.0))
+    solutions = solver.solve(A_upper, np.asfortranarray(np.column_stack(loads)))
+    sol_x, sol_y = solutions[:, 0], solutions[:, 1]
     superpos_err = None
     if also_solve_45deg:
-        rhs_45 = (rhs_x + rhs_y) / np.sqrt(2.0)
-        sol_45 = solver.solve(A_upper, rhs_45)
+        sol_45 = solutions[:, 2]
         sol_45_lin = (sol_x + sol_y) / np.sqrt(2.0)
         superpos_err = float(np.linalg.norm(sol_45 - sol_45_lin) / np.linalg.norm(sol_45))
     solver.free_memory(everything=True)

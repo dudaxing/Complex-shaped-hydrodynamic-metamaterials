@@ -8,8 +8,12 @@ from scipy.sparse import coo_matrix, bmat
 from scipy.sparse.linalg import splu
 
 
-def mesh(n, fraction, s, theta, sides, layers):
-    """Radial rings, each quadrilateral split symmetrically into 4 triangles."""
+def mesh(n, fraction, s, theta, sides, layers, *, with_topology=False):
+    """Radial rings, each quadrilateral split symmetrically into 4 triangles.
+
+    The optional topology gives the wall vertices and connectivity needed
+    to differentiate the triangle coordinates without changing any DOFs.
+    """
     if n not in (4, 6) or min(sides, layers) < 2 or not 0 < fraction < 1:
         raise ValueError("require square or hexagon, positive area and a resolved mesh")
     count = sides * n
@@ -57,12 +61,14 @@ def mesh(n, fraction, s, theta, sides, layers):
     _, p_id = np.unique(np.where(ids[:len(nodes)] < 0, np.arange(len(nodes)),
                                   ids[:len(nodes)]), return_inverse=True)
     _, v_id = np.unique(ids, return_inverse=True)
-    return nodes[tri], v_id[p2]-1, p_id[tri]
+    result = nodes[tri], v_id[p2]-1, p_id[tri]
+    if with_topology:
+        return (*result, (inner, quad, tri))
+    return result
 
 
-def solve(n, fraction, s, theta, sides=12, layers=8):
-    """Return permeability and diagnostics for one actual orientation in radians."""
-    xyz, vel, pres = mesh(n, fraction, s, theta, sides, layers)
+def system(xyz, vel, pres):
+    """Assemble the mixed Stokes matrix and both unit-force columns."""
     d = xyz[:, 1:] - xyz[:, :1]
     area = .5*np.linalg.det(d)
     if np.any(area <= 0):
@@ -77,6 +83,11 @@ def solve(n, fraction, s, theta, sides=12, layers=8):
                             4*(l*np.roll(grad, -1, axis=1)+np.roll(l, -1, axis=1)*grad)), axis=1)
         stiff += (area/3)[:, None, None]*(g @ g.transpose(0, 2, 1))
         div -= (area/3)[:, None, None, None]*l[:, :, None, :]*g[:, None, :, :]
+    return assemble_mixed(vel, pres, area, stiff, div)
+
+
+def assemble_mixed(vel, pres, area, stiff, div):
+    """Linear assembly for element matrices or their Taylor coefficients."""
     nv, npres = int(vel.max()+1), int(pres.max()+1)
     def assemble(row, mat, size):
         ii = np.broadcast_to(row[:, :, None], mat.shape)
@@ -91,6 +102,13 @@ def solve(n, fraction, s, theta, sides=12, layers=8):
     mask = mid >= 0
     force[:nv, 0] = np.bincount(mid[mask], np.repeat(area/3, 3)[mask], minlength=nv)
     force[nv:2*nv, 1] = force[:nv, 0]
+    return saddle, force
+
+
+def solve(n, fraction, s, theta, sides=12, layers=8):
+    """Return permeability and diagnostics for one actual orientation in radians."""
+    xyz, vel, pres = mesh(n, fraction, s, theta, sides, layers)
+    saddle, force = system(xyz, vel, pres)
     # All velocity diagonals are positive. Use modest pivoting to avoid
     # spurious pressure fill, and report the residual of the original system.
     sol = splu(saddle, diag_pivot_thresh=0.01).solve(force)
@@ -98,4 +116,4 @@ def solve(n, fraction, s, theta, sides=12, layers=8):
     residual = np.linalg.norm(saddle@sol-force)/np.linalg.norm(force)
     return (k+k.T)/2, dict(residual=float(residual), n_dof=len(sol),
                           reciprocity=float(np.linalg.norm(k-k.T)/np.linalg.norm(k)),
-                          fluid_area=float(area.sum()))
+                          fluid_area=float(.5*np.linalg.det(xyz[:, 1:]-xyz[:, :1]).sum()))

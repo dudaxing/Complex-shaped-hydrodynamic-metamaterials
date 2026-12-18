@@ -12,6 +12,14 @@ permeability prediction and an inverse lookup test. The [figure](verification/fi
 and [archived results](verification/data/lattice_coupling_results.json) can be
 viewed without rebuilding the databases.
 
+The follow-up derives the coupling coefficients from the circular reference
+cell with [first and second shape derivatives](verification/SHAPE_DERIVATIVE_ZH.md)
+and checks the first derivative by [wall integration](verification/LATTICE_WALL_SHEAR_ZH.md).
+The [six-device MF-DCO study](verification/LATTICE_MFDCO_ZH.md) compares seven
+angular models on a common catalog and tests a mixed predictor on the full
+V6 catalog. See the [case table](verification/data/lattice_mfdco_summary.csv)
+and [both iterations of every layout](verification/data/lattice_mfdco_layouts.npz).
+
 ## Repository Structure
 
 ```text
