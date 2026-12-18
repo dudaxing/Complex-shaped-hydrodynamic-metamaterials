@@ -1,0 +1,671 @@
+{
+  "V6": "38a13bf75838086cfc32d3edddf1dfb49212e1e2",
+  "order": 6,
+  "meshes": {
+    "20": {
+      "background": {
+        "local_count": 12,
+        "counts": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "local": {
+          "solid_p": 360000,
+          "ndof": 1862000,
+          "elapsed": 6.2942390000098385,
+          "solver": {
+            "ndof": 63802,
+            "ndof_local": 53,
+            "rel_res": 2.3402051337965684e-12,
+            "flux_res": 5.529095795643677e-16,
+            "reciprocity": 8.21762080193789e-18,
+            "cache_hits": 2499,
+            "cache_misses": 1,
+            "cache_size": 1,
+            "altered_cells": 0,
+            "altered_pressure_points": 0,
+            "altered_velocity_points": 0,
+            "sealed_pressure_points": 0,
+            "local_asymmetry": 1.1814862420974477e-15
+          },
+          "cv": 2.8802116051384268e-05,
+          "relative": 0.0002318021389649556
+        },
+        "world": {
+          "solid_p": 360000,
+          "ndof": 1862000,
+          "elapsed": 6.150309299991932,
+          "solver": {
+            "ndof": 63802,
+            "ndof_local": 53,
+            "rel_res": 2.2870004643803052e-12,
+            "flux_res": 6.133139664538482e-16,
+            "reciprocity": 4.65734834388422e-16,
+            "cache_hits": 2499,
+            "cache_misses": 1,
+            "cache_size": 1,
+            "sensitive_geometries": 0,
+            "unique_geometries": 1,
+            "unique_blocks": 1,
+            "altered_cells": 0,
+            "altered_pressure_points": 0,
+            "altered_velocity_points": 0,
+            "sealed_pressure_points": 0,
+            "local_asymmetry": 1.1011362094673212e-15
+          },
+          "cv": 2.8802116052367372e-05,
+          "relative": 0.00023180213900146897
+        },
+        "mac": {
+          "cv": 2.851170072058387e-05,
+          "relative": 0.0,
+          "ndof": 1862000,
+          "rel_res": 1.7560131683258872e-10
+        }
+      },
+      "patch": {
+        "sign_mismatch": [
+          0,
+          0,
+          0
+        ],
+        "6": {
+          "relative": 0.0013741304454143208,
+          "solver": {
+            "ndof": 305,
+            "ndof_local": 53,
+            "rel_res": 2.311608516017015e-14,
+            "flux_res": 1.134637305925293e-15,
+            "reciprocity": 1.6424325719398012e-15,
+            "cache_hits": 0,
+            "cache_misses": 9,
+            "cache_size": 9,
+            "sensitive_geometries": 0,
+            "unique_geometries": 9,
+            "unique_blocks": 9,
+            "altered_cells": 0,
+            "altered_pressure_points": 0,
+            "altered_velocity_points": 0,
+            "sealed_pressure_points": 0,
+            "local_asymmetry": 1.3667784990844344e-15
+          }
+        },
+        "20": {
+          "relative": 1.6097014321997825e-14,
+          "solver": {
+            "ndof": 977,
+            "ndof_local": 165,
+            "rel_res": 3.2374841102679023e-14,
+            "flux_res": 9.212047564499543e-16,
+            "reciprocity": 6.172361532367855e-15,
+            "cache_hits": 0,
+            "cache_misses": 9,
+            "cache_size": 9,
+            "sensitive_geometries": 0,
+            "unique_geometries": 9,
+            "unique_blocks": 9,
+            "altered_cells": 0,
+            "altered_pressure_points": 0,
+            "altered_velocity_points": 0,
+            "sealed_pressure_points": 0,
+            "local_asymmetry": 1.4626606469351348e-15
+          }
+        }
+      },
+      "shell_S0": {
+        "port_mfdco": {
+          "rectangle_cells": 8535,
+          "changed_cells": 98,
+          "changed_layouts": 35,
+          "changed_signs": [
+            0,
+            758,
+            876
+          ],
+          "affected_rows": [
+            4140,
+            4141,
+            5144,
+            5145,
+            7024,
+            7025,
+            7414,
+            7415
+          ]
+        },
+        "band_mfdco": {
+          "rectangle_cells": 8220,
+          "changed_cells": 82,
+          "changed_layouts": 38,
+          "changed_signs": [
+            0,
+            552,
+            768
+          ],
+          "affected_rows": [
+            4140,
+            4141,
+            5144,
+            5145,
+            7024,
+            7025
+          ]
+        },
+        "band_extra": {
+          "rectangle_cells": 8126,
+          "changed_cells": 72,
+          "changed_layouts": 38,
+          "changed_signs": [
+            0,
+            678,
+            568
+          ],
+          "affected_rows": [
+            4140,
+            4141,
+            5144,
+            5145,
+            7024,
+            7025,
+            7414,
+            7415
+          ]
+        }
+      }
+    },
+    "25": {
+      "background": {
+        "local_count": 15,
+        "counts": [
+          15,
+          15,
+          15,
+          14,
+          14,
+          14,
+          15,
+          14,
+          15,
+          15,
+          14,
+          15,
+          15,
+          15,
+          14,
+          15,
+          15,
+          15,
+          14,
+          15,
+          15,
+          14,
+          15,
+          15,
+          14,
+          14,
+          13,
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          13,
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          13,
+          14,
+          14,
+          14
+        ],
+        "local": {
+          "solid_p": 562500,
+          "ndof": 2927500,
+          "elapsed": 5.758186899998691,
+          "solver": {
+            "ndof": 63802,
+            "ndof_local": 53,
+            "rel_res": 6.30306047364761e-12,
+            "flux_res": 6.301763549135651e-16,
+            "reciprocity": 8.697722788262879e-18,
+            "cache_hits": 2499,
+            "cache_misses": 1,
+            "cache_size": 1,
+            "altered_cells": 0,
+            "altered_pressure_points": 0,
+            "altered_velocity_points": 0,
+            "sealed_pressure_points": 0,
+            "local_asymmetry": 9.192036481680987e-16
+          },
+          "cv": 2.8178862452032527e-05,
+          "relative": 0.02263868183760534
+        },
+        "world": {
+          "solid_p": 508369,
+          "ndof": 3093593,
+          "elapsed": 7.047403500007931,
+          "solver": {
+            "ndof": 63802,
+            "ndof_local": 53,
+            "rel_res": 8.953922671705555e-12,
+            "flux_res": 7.79867044467526e-16,
+            "reciprocity": 1.1442903153621723e-17,
+            "cache_hits": 2484,
+            "cache_misses": 16,
+            "cache_size": 16,
+            "sensitive_geometries": 1,
+            "unique_geometries": 1,
+            "unique_blocks": 16,
+            "altered_cells": 0,
+            "altered_pressure_points": 0,
+            "altered_velocity_points": 0,
+            "sealed_pressure_points": 0,
+            "local_asymmetry": 1.4906627921740124e-15
+          },
+          "cv": 0.020825253876688325,
+          "relative": 0.00031643944702308517
+        },
+        "mac": {
+          "cv": 0.02085618780842992,
+          "relative": 0.0,
+          "ndof": 3093593,
+          "rel_res": 5.978439712730879e-10
+        }
+      },
+      "patch": {
+        "sign_mismatch": [
+          0,
+          0,
+          0
+        ],
+        "6": {
+          "relative": 0.001764963033401673,
+          "solver": {
+            "ndof": 305,
+            "ndof_local": 53,
+            "rel_res": 2.639055706656962e-14,
+            "flux_res": 1.4472070449328841e-15,
+            "reciprocity": 1.800304293761065e-15,
+            "cache_hits": 0,
+            "cache_misses": 9,
+            "cache_size": 9,
+            "sensitive_geometries": 1,
+            "unique_geometries": 9,
+            "unique_blocks": 9,
+            "altered_cells": 0,
+            "altered_pressure_points": 0,
+            "altered_velocity_points": 0,
+            "sealed_pressure_points": 0,
+            "local_asymmetry": 1.3507553948123287e-15
+          }
+        },
+        "25": {
+          "relative": 2.4016813760028416e-14,
+          "solver": {
+            "ndof": 1217,
+            "ndof_local": 205,
+            "rel_res": 4.7045822392365796e-14,
+            "flux_res": 2.7554343691392233e-15,
+            "reciprocity": 4.830081464525974e-15,
+            "cache_hits": 0,
+            "cache_misses": 9,
+            "cache_size": 9,
+            "sensitive_geometries": 1,
+            "unique_geometries": 9,
+            "unique_blocks": 9,
+            "altered_cells": 0,
+            "altered_pressure_points": 0,
+            "altered_velocity_points": 0,
+            "sealed_pressure_points": 0,
+            "local_asymmetry": 1.4837647353010763e-15
+          }
+        }
+      },
+      "shell_S0": {
+        "port_mfdco": {
+          "rectangle_cells": 8535,
+          "changed_cells": 500,
+          "changed_layouts": 59,
+          "changed_signs": [
+            6026,
+            3172,
+            2922
+          ],
+          "affected_rows": [
+            3240,
+            3241,
+            5130,
+            5131,
+            5132,
+            5133,
+            5672,
+            5673,
+            5674,
+            5675
+          ]
+        },
+        "band_mfdco": {
+          "rectangle_cells": 8220,
+          "changed_cells": 404,
+          "changed_layouts": 62,
+          "changed_signs": [
+            3856,
+            2140,
+            1879
+          ],
+          "affected_rows": [
+            3240,
+            3241,
+            5130,
+            5131,
+            5132,
+            5133,
+            5672,
+            5673,
+            5674,
+            5675
+          ]
+        },
+        "band_extra": {
+          "rectangle_cells": 8126,
+          "changed_cells": 458,
+          "changed_layouts": 58,
+          "changed_signs": [
+            5598,
+            2985,
+            2675
+          ],
+          "affected_rows": [
+            3240,
+            3241,
+            5130,
+            5131,
+            5132,
+            5133,
+            5672,
+            5673,
+            5674,
+            5675
+          ]
+        }
+      }
+    },
+    "30": {
+      "background": {
+        "local_count": 16,
+        "counts": [
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16
+        ],
+        "local": {
+          "solid_p": 640000,
+          "ndof": 4753000,
+          "elapsed": 6.448454700002912,
+          "solver": {
+            "ndof": 63802,
+            "ndof_local": 53,
+            "rel_res": 2.3906026527284713e-11,
+            "flux_res": 7.244166999832305e-16,
+            "reciprocity": 6.14899245558624e-17,
+            "cache_hits": 2499,
+            "cache_misses": 1,
+            "cache_size": 1,
+            "altered_cells": 0,
+            "altered_pressure_points": 0,
+            "altered_velocity_points": 0,
+            "sealed_pressure_points": 0,
+            "local_asymmetry": 1.3779931599813627e-15
+          },
+          "cv": 3.0362844572463606e-05,
+          "relative": 0.0002920808622283593
+        },
+        "world": {
+          "solid_p": 640000,
+          "ndof": 4753000,
+          "elapsed": 6.185473799996544,
+          "solver": {
+            "ndof": 63802,
+            "ndof_local": 53,
+            "rel_res": 2.11868332568625e-11,
+            "flux_res": 6.945958248730183e-16,
+            "reciprocity": 1.147158163283723e-16,
+            "cache_hits": 2499,
+            "cache_misses": 1,
+            "cache_size": 1,
+            "sensitive_geometries": 0,
+            "unique_geometries": 1,
+            "unique_blocks": 1,
+            "altered_cells": 0,
+            "altered_pressure_points": 0,
+            "altered_velocity_points": 0,
+            "sealed_pressure_points": 0,
+            "local_asymmetry": 1.3579373238947171e-15
+          },
+          "cv": 3.0362844524205662e-05,
+          "relative": 0.00029208086213464016
+        },
+        "mac": {
+          "cv": 3.0146232486713016e-05,
+          "relative": 0.0,
+          "ndof": 4753000,
+          "rel_res": 1.102137427313068e-09
+        }
+      },
+      "patch": {
+        "sign_mismatch": [
+          0,
+          0,
+          0
+        ],
+        "6": {
+          "relative": 0.001736690162991018,
+          "solver": {
+            "ndof": 305,
+            "ndof_local": 53,
+            "rel_res": 3.502576877116207e-14,
+            "flux_res": 1.1630670556724106e-15,
+            "reciprocity": 2.0546444327345656e-15,
+            "cache_hits": 0,
+            "cache_misses": 9,
+            "cache_size": 9,
+            "sensitive_geometries": 0,
+            "unique_geometries": 9,
+            "unique_blocks": 9,
+            "altered_cells": 0,
+            "altered_pressure_points": 0,
+            "altered_velocity_points": 0,
+            "sealed_pressure_points": 0,
+            "local_asymmetry": 1.4882026087949711e-15
+          }
+        },
+        "30": {
+          "relative": 3.7251836807323213e-14,
+          "solver": {
+            "ndof": 1457,
+            "ndof_local": 245,
+            "rel_res": 8.235051618143413e-14,
+            "flux_res": 4.077261495248643e-15,
+            "reciprocity": 3.7634360673248356e-15,
+            "cache_hits": 0,
+            "cache_misses": 9,
+            "cache_size": 9,
+            "sensitive_geometries": 0,
+            "unique_geometries": 9,
+            "unique_blocks": 9,
+            "altered_cells": 0,
+            "altered_pressure_points": 0,
+            "altered_velocity_points": 0,
+            "sealed_pressure_points": 0,
+            "local_asymmetry": 1.630366048558683e-15
+          }
+        }
+      },
+      "shell_S0": {
+        "port_mfdco": {
+          "rectangle_cells": 8535,
+          "changed_cells": 98,
+          "changed_layouts": 35,
+          "changed_signs": [
+            2282,
+            1243,
+            984
+          ],
+          "affected_rows": [
+            4140,
+            4141,
+            5144,
+            5145,
+            7024,
+            7025,
+            7414,
+            7415
+          ]
+        },
+        "band_mfdco": {
+          "rectangle_cells": 8220,
+          "changed_cells": 82,
+          "changed_layouts": 38,
+          "changed_signs": [
+            1706,
+            1007,
+            635
+          ],
+          "affected_rows": [
+            4140,
+            4141,
+            5144,
+            5145,
+            7024,
+            7025
+          ]
+        },
+        "band_extra": {
+          "rectangle_cells": 8126,
+          "changed_cells": 72,
+          "changed_layouts": 38,
+          "changed_signs": [
+            1709,
+            833,
+            852
+          ],
+          "affected_rows": [
+            4140,
+            4141,
+            5144,
+            5145,
+            7024,
+            7025,
+            7414,
+            7415
+          ]
+        }
+      }
+    }
+  }
+}

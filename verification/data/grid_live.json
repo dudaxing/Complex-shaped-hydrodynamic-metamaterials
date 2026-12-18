@@ -1,0 +1,82 @@
+{
+  "arm": "comp_cloak_free",
+  "starts": [
+    {
+      "stage": 0,
+      "seed": 0,
+      "calls": 56
+    },
+    {
+      "stage": 0,
+      "seed": 1,
+      "calls": 56
+    },
+    {
+      "stage": 0,
+      "seed": 2,
+      "calls": 56
+    },
+    {
+      "stage": 1,
+      "seed": 0,
+      "calls": 40
+    },
+    {
+      "stage": 1,
+      "seed": 1,
+      "calls": 40
+    },
+    {
+      "stage": 1,
+      "seed": 2,
+      "calls": 40
+    }
+  ],
+  "keys": [
+    "be90a59d3b5bbad3dbcb46116cd7865ecebcb81c7b92c2b3862859f5ee66c1d4",
+    "d98835af99b38c43f2a5b2f109da705affe0785e3772463067f20c964418bd08",
+    "9d5caaa41aa17bbfbbc824d4c6dd39dbf689b1e88f0dbbcda911f03cfeb6ac4b",
+    "09f4f5490035f7a722e03710aaeb43f9b040267a14a4f6c64284ca4d78f7d543",
+    "17bd19d55d1f8dabb8956971e38505ee5c9be467fc22abc2b5347d8a80dd779b",
+    "a89885605a682161cdff2059d02905232c42ad795e8d596ebff3d8f2df8f53fc",
+    "440db7e7d755ab08bb2b9af9e41c524022c9be1b0b6f28ca92525784e819678c"
+  ],
+  "decision": {
+    "proposal": 3,
+    "selected": 0,
+    "updated": [
+      0.03575245266992516,
+      0.027953735397747193,
+      0.027223856078579762
+    ],
+    "scores": [
+      0.0037939468850231375,
+      0.0069689872215761214,
+      0.007956885283737808,
+      0.0057952105041510354,
+      0.00887537323948039,
+      0.006641628683636373,
+      0.006810418345400571
+    ],
+    "predicted": [
+      0.0395463995549483,
+      0.02652416728481701,
+      0.021428645574428726
+    ],
+    "trial_digest": "bde7f14a3a90f620c8f3af12f0be999f1503c3ed0b74ede2757393c7cfeb693a",
+    "key": "be90a59d3b5bbad3dbcb46116cd7865ecebcb81c7b92c2b3862859f5ee66c1d4",
+    "queries": [
+      [
+        20,
+        0
+      ],
+      [
+        20,
+        3
+      ]
+    ]
+  },
+  "max_loss_change": 0.0,
+  "same_prediction_digest": true,
+  "same_trial_digest": true
+}

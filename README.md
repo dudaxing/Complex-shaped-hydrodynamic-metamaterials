@@ -58,6 +58,19 @@ separates [mapping and catalog errors](verification/BAND_DIAGNOSIS_ZH.md),
 Use [the replay script](verification/replay_band.py) to check a stored response
 or run one design.
 
+## Cross-grid prediction and robust selection
+
+The [cross-grid study](verification/GRID_MFDCO_ZH.md) tests the same 84
+conservative layouts at M20, M25 and M30, with a separate M35 check of the
+original and robust winners. See the [response transfer and regret bounds](verification/GRID_THEORY_ZH.md),
+[complex cloak reversal](verification/GRID_REVERSAL_ZH.md),
+[background sensitivity](verification/GRID_GEOMETRY_ZH.md),
+[wall sampling](verification/GRID_ALIGNMENT_ZH.md), and
+[trace residual analysis](verification/GRID_RESIDUAL_ZH.md).
+The [candidate panel](verification/data/grid_panel.csv) and
+[decision table](verification/data/grid_decisions.csv) distinguish full MAC
+validation from the two M20 evaluations allowed during [design](verification/grid_design.py).
+
 ## Repository Structure
 
 ```text

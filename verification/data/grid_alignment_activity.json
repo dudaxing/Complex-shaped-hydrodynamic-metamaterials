@@ -1,0 +1,107 @@
+{
+  "20": {
+    "port_mfdco": {
+      "changed_cells": 0,
+      "changed_layouts": 0,
+      "changed_dofs": [
+        0,
+        0,
+        0
+      ],
+      "sign_and_activity_velocity": 0,
+      "max_inverse_alpha_delta_same_dofs": 6.852296507986466e-13
+    },
+    "band_mfdco": {
+      "changed_cells": 0,
+      "changed_layouts": 0,
+      "changed_dofs": [
+        0,
+        0,
+        0
+      ],
+      "sign_and_activity_velocity": 0,
+      "max_inverse_alpha_delta_same_dofs": 6.852296507986466e-13
+    },
+    "band_extra": {
+      "changed_cells": 0,
+      "changed_layouts": 0,
+      "changed_dofs": [
+        0,
+        0,
+        0
+      ],
+      "sign_and_activity_velocity": 0,
+      "max_inverse_alpha_delta_same_dofs": 6.852296507986466e-13
+    }
+  },
+  "25": {
+    "port_mfdco": {
+      "changed_cells": 269,
+      "changed_layouts": 37,
+      "changed_dofs": [
+        6026,
+        6239,
+        6224
+      ],
+      "sign_and_activity_velocity": 5754,
+      "max_inverse_alpha_delta_same_dofs": 2.951416888663516e-12
+    },
+    "band_mfdco": {
+      "changed_cells": 171,
+      "changed_layouts": 26,
+      "changed_dofs": [
+        3856,
+        3995,
+        3980
+      ],
+      "sign_and_activity_velocity": 3682,
+      "max_inverse_alpha_delta_same_dofs": 2.951416888663516e-12
+    },
+    "band_extra": {
+      "changed_cells": 237,
+      "changed_layouts": 27,
+      "changed_dofs": [
+        5598,
+        5798,
+        5780
+      ],
+      "sign_and_activity_velocity": 5348,
+      "max_inverse_alpha_delta_same_dofs": 3.133493464702042e-12
+    }
+  },
+  "30": {
+    "port_mfdco": {
+      "changed_cells": 98,
+      "changed_layouts": 35,
+      "changed_dofs": [
+        2282,
+        2357,
+        2338
+      ],
+      "sign_and_activity_velocity": 2227,
+      "max_inverse_alpha_delta_same_dofs": 0.0
+    },
+    "band_mfdco": {
+      "changed_cells": 82,
+      "changed_layouts": 38,
+      "changed_dofs": [
+        1706,
+        1781,
+        1745
+      ],
+      "sign_and_activity_velocity": 1642,
+      "max_inverse_alpha_delta_same_dofs": 0.0
+    },
+    "band_extra": {
+      "changed_cells": 72,
+      "changed_layouts": 38,
+      "changed_dofs": [
+        1709,
+        1760,
+        1756
+      ],
+      "sign_and_activity_velocity": 1685,
+      "max_inverse_alpha_delta_same_dofs": 0.0
+    }
+  }
+}
