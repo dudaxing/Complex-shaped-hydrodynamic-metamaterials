@@ -1,0 +1,365 @@
+{
+  "early_comp_cloak_matched": {
+    "proposal": 2,
+    "selected": 0,
+    "logs": {
+      "6_25_0": {
+        "bounds": [
+          8.429658679423453e-06,
+          2.403220411948632e-05
+        ],
+        "diagnostics": [
+          {
+            "key": "68738c8d4684d786aad43f54c377465cb3b075ccbdce71683ccff0cccf4ea975",
+            "mesh": 25,
+            "steps": 6,
+            "sec": 118.22345319995657,
+            "energy_upper": 6.810096240099897e-10,
+            "coarse_energy_upper": 0.3308497147209935,
+            "alpha": 0.2693749183219091,
+            "rel_res": 3.832576370289833e-11,
+            "altered_cells": 0,
+            "sealed_pressure_points": 0,
+            "inverse_residual": 1.306336766190852e-11,
+            "local_pad": 0.0001452720019007792,
+            "size_retained": 63802,
+            "size_missing": 193800,
+            "unique_blocks": 426
+          },
+          {
+            "key": "1a352f928eb941a25f1f250bb16a0d7dd7e6bf647686e2c7213b9de0f926333d",
+            "mesh": 25,
+            "steps": 6,
+            "sec": 24.029791400011163,
+            "energy_upper": 5.145843713348885e-13,
+            "coarse_energy_upper": 0.009244818633343144,
+            "alpha": 0.2693749183219091,
+            "rel_res": 6.30306047364761e-12,
+            "altered_cells": 0,
+            "sealed_pressure_points": 0,
+            "inverse_residual": 3.416051699952743e-13,
+            "local_pad": 7.198721605325756e-06,
+            "size_retained": 63802,
+            "size_missing": 193800,
+            "unique_blocks": 1
+          }
+        ]
+      },
+      "6_25_2": {
+        "bounds": [
+          8.42958484137429e-06,
+          2.4032186005119957e-05
+        ],
+        "diagnostics": [
+          {
+            "key": "d96221da041f4d35589fd15e83b98b58dac47792b8df5123ded323197b3c9cbf",
+            "mesh": 25,
+            "steps": 6,
+            "sec": 116.32516519998899,
+            "energy_upper": 6.809977359740697e-10,
+            "coarse_energy_upper": 0.33115997179875684,
+            "alpha": 0.2693749183219091,
+            "rel_res": 3.873435503553137e-11,
+            "altered_cells": 0,
+            "sealed_pressure_points": 0,
+            "inverse_residual": 1.306336766190852e-11,
+            "local_pad": 0.0001452720019007792,
+            "size_retained": 63802,
+            "size_missing": 193800,
+            "unique_blocks": 423
+          },
+          {
+            "key": "1a352f928eb941a25f1f250bb16a0d7dd7e6bf647686e2c7213b9de0f926333d",
+            "mesh": 25,
+            "steps": 6,
+            "sec": 24.029791400011163,
+            "energy_upper": 5.145843713348885e-13,
+            "coarse_energy_upper": 0.009244818633343144,
+            "alpha": 0.2693749183219091,
+            "rel_res": 6.30306047364761e-12,
+            "altered_cells": 0,
+            "sealed_pressure_points": 0,
+            "inverse_residual": 3.416051699952743e-13,
+            "local_pad": 7.198721605325756e-06,
+            "size_retained": 63802,
+            "size_missing": 193800,
+            "unique_blocks": 1
+          }
+        ]
+      },
+      "6_30_0": {
+        "bounds": [
+          1.6978140630456233e-05,
+          4.829634688648438e-05
+        ],
+        "diagnostics": [
+          {
+            "key": "68738c8d4684d786aad43f54c377465cb3b075ccbdce71683ccff0cccf4ea975",
+            "mesh": 30,
+            "steps": 6,
+            "sec": 180.29240949999075,
+            "energy_upper": 2.8828472072174703e-09,
+            "coarse_energy_upper": 0.41688974819099567,
+            "alpha": 0.20001184513750953,
+            "rel_res": 7.146621678659308e-11,
+            "altered_cells": 0,
+            "sealed_pressure_points": 0,
+            "inverse_residual": 1.7395019506847437e-11,
+            "local_pad": 0.00028584795748233955,
+            "size_retained": 63802,
+            "size_missing": 244800,
+            "unique_blocks": 426
+          },
+          {
+            "key": "1a352f928eb941a25f1f250bb16a0d7dd7e6bf647686e2c7213b9de0f926333d",
+            "mesh": 30,
+            "steps": 6,
+            "sec": 23.14148779999232,
+            "energy_upper": 2.8586893565984034e-12,
+            "coarse_energy_upper": 0.00590181806412997,
+            "alpha": 0.20001184513750953,
+            "rel_res": 2.3906026527284713e-11,
+            "altered_cells": 0,
+            "sealed_pressure_points": 0,
+            "inverse_residual": 3.965481879611102e-13,
+            "local_pad": 1.1092202238948768e-05,
+            "size_retained": 63802,
+            "size_missing": 244800,
+            "unique_blocks": 1
+          }
+        ]
+      },
+      "6_30_2": {
+        "bounds": [
+          1.693238151863618e-05,
+          4.81639518170048e-05
+        ],
+        "diagnostics": [
+          {
+            "key": "d96221da041f4d35589fd15e83b98b58dac47792b8df5123ded323197b3c9cbf",
+            "mesh": 30,
+            "steps": 6,
+            "sec": 168.68395760003477,
+            "energy_upper": 2.8668634248884407e-09,
+            "coarse_energy_upper": 0.4170114508405942,
+            "alpha": 0.20001184513750953,
+            "rel_res": 7.111351503206778e-11,
+            "altered_cells": 0,
+            "sealed_pressure_points": 0,
+            "inverse_residual": 1.7395019506847437e-11,
+            "local_pad": 0.00028584795748233955,
+            "size_retained": 63802,
+            "size_missing": 244800,
+            "unique_blocks": 423
+          },
+          {
+            "key": "1a352f928eb941a25f1f250bb16a0d7dd7e6bf647686e2c7213b9de0f926333d",
+            "mesh": 30,
+            "steps": 6,
+            "sec": 23.14148779999232,
+            "energy_upper": 2.8586893565984034e-12,
+            "coarse_energy_upper": 0.00590181806412997,
+            "alpha": 0.20001184513750953,
+            "rel_res": 2.3906026527284713e-11,
+            "altered_cells": 0,
+            "sealed_pressure_points": 0,
+            "inverse_residual": 3.965481879611102e-13,
+            "local_pad": 1.1092202238948768e-05,
+            "size_retained": 63802,
+            "size_missing": 244800,
+            "unique_blocks": 1
+          }
+        ]
+      },
+      "8_30_0": {
+        "bounds": [
+          8.479315049619926e-07,
+          2.4247938880476324e-06
+        ],
+        "diagnostics": [
+          {
+            "key": "68738c8d4684d786aad43f54c377465cb3b075ccbdce71683ccff0cccf4ea975",
+            "mesh": 30,
+            "steps": 8,
+            "sec": 40.93881409999449,
+            "energy_upper": 7.312249180537983e-12,
+            "coarse_energy_upper": 0.41688974819099567,
+            "alpha": 0.20001184513750953,
+            "rel_res": 7.146621678659308e-11,
+            "altered_cells": 0,
+            "sealed_pressure_points": 0,
+            "inverse_residual": 1.7395019506847437e-11,
+            "local_pad": 0.00028584795748233955,
+            "size_retained": 63802,
+            "size_missing": 244800,
+            "unique_blocks": 426
+          },
+          {
+            "key": "1a352f928eb941a25f1f250bb16a0d7dd7e6bf647686e2c7213b9de0f926333d",
+            "mesh": 30,
+            "steps": 8,
+            "sec": 4.824215899978299,
+            "energy_upper": 3.88260736603284e-15,
+            "coarse_energy_upper": 0.00590181806412997,
+            "alpha": 0.20001184513750953,
+            "rel_res": 2.3906026527284713e-11,
+            "altered_cells": 0,
+            "sealed_pressure_points": 0,
+            "inverse_residual": 3.965481879611102e-13,
+            "local_pad": 1.1092202238948768e-05,
+            "size_retained": 63802,
+            "size_missing": 244800,
+            "unique_blocks": 1
+          }
+        ]
+      },
+      "8_30_2": {
+        "bounds": [
+          8.464646531230499e-07,
+          2.4205517535085793e-06
+        ],
+        "diagnostics": [
+          {
+            "key": "d96221da041f4d35589fd15e83b98b58dac47792b8df5123ded323197b3c9cbf",
+            "mesh": 30,
+            "steps": 8,
+            "sec": 5.86585429997649,
+            "energy_upper": 7.286439180141894e-12,
+            "coarse_energy_upper": 0.4170114508405942,
+            "alpha": 0.20001184513750953,
+            "rel_res": 7.111351503206778e-11,
+            "altered_cells": 0,
+            "sealed_pressure_points": 0,
+            "inverse_residual": 1.7395019506847437e-11,
+            "local_pad": 0.00028584795748233955,
+            "size_retained": 63802,
+            "size_missing": 244800,
+            "unique_blocks": 423
+          },
+          {
+            "key": "1a352f928eb941a25f1f250bb16a0d7dd7e6bf647686e2c7213b9de0f926333d",
+            "mesh": 30,
+            "steps": 8,
+            "sec": 4.824215899978299,
+            "energy_upper": 3.88260736603284e-15,
+            "coarse_energy_upper": 0.00590181806412997,
+            "alpha": 0.20001184513750953,
+            "rel_res": 2.3906026527284713e-11,
+            "altered_cells": 0,
+            "sealed_pressure_points": 0,
+            "inverse_residual": 3.965481879611102e-13,
+            "local_pad": 1.1092202238948768e-05,
+            "size_retained": 63802,
+            "size_missing": 244800,
+            "unique_blocks": 1
+          }
+        ]
+      }
+    },
+    "history": [
+      {
+        "limits": [
+          -6.461535152183992e-05,
+          0.00018000340785980298
+        ],
+        "upper": [
+          0.0001734656035613548,
+          0.00014897438812814384
+        ],
+        "values": [
+          [
+            0.04147522685150833,
+            0.04158407710354785
+          ],
+          [
+            0.043133106454851564,
+            0.0432311453966761
+          ],
+          [
+            0.02291597760789946,
+            0.022844759315984613
+          ],
+          [
+            0.02892721042742015,
+            0.028962805112229068
+          ]
+        ],
+        "widths": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            2.546774391838104e-05,
+            2.546770238522923e-05
+          ],
+          [
+            5.119369474698206e-05,
+            5.105361689952448e-05
+          ],
+          [
+            3.283951395557035e-05,
+            3.276309596398639e-05
+          ]
+        ],
+        "resolved": false,
+        "levels": [
+          6,
+          6
+        ],
+        "request": 2
+      },
+      {
+        "limits": [
+          3.2503615867957025e-05,
+          8.289388126161978e-05
+        ],
+        "upper": [
+          7.634663617155785e-05,
+          0.00014897438812814384
+        ],
+        "values": [
+          [
+            0.04147522685150833,
+            0.04158407710354785
+          ],
+          [
+            0.043133106454851564,
+            0.0432311453966761
+          ],
+          [
+            0.02291599995867309,
+            0.02284478638715405
+          ],
+          [
+            0.028927187563551057,
+            0.02896278473578095
+          ]
+        ],
+        "widths": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            2.546774391838104e-05,
+            2.546770238522923e-05
+          ],
+          [
+            2.568776603097331e-06,
+            2.564288049420381e-06
+          ],
+          [
+            6.3154849192184625e-06,
+            6.313028478677401e-06
+          ]
+        ],
+        "resolved": true,
+        "levels": [
+          6,
+          8
+        ]
+      }
+    ]
+  }
+}

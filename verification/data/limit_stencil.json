@@ -1,0 +1,668 @@
+{
+  "revision": "38a13bf75838086cfc32d3edddf1dfb49212e1e2",
+  "tol": 1e-12,
+  "threshold": 1e-10,
+  "pitch_mm": 0.08,
+  "cases": {
+    "mixed": [
+      {
+        "m": 20,
+        "dimensions": [
+          6604,
+          6398,
+          6395
+        ],
+        "cuts": 2560,
+        "raw_sign_diff": [
+          0,
+          0,
+          0
+        ],
+        "max_distance_diff": [
+          0.1873129493971144,
+          0.185300349099364,
+          0.1757561632483951
+        ],
+        "full_vs_extension": {
+          "mask_diff": [
+            0,
+            0,
+            0
+          ],
+          "common": 2560,
+          "added": 0,
+          "removed": 0,
+          "alpha_changed": 0,
+          "alpha_max": 5.6288307348495437e-14,
+          "inverse_max": 1.3997691894473974e-12,
+          "relative_penalty_max": 8.43769498715119e-14,
+          "fixed_space": true,
+          "example": null
+        },
+        "extension_vs_port": {
+          "mask_diff": [
+            0,
+            0,
+            0
+          ],
+          "common": 2560,
+          "added": 0,
+          "removed": 0,
+          "alpha_changed": 0,
+          "alpha_max": 2.220446049250313e-16,
+          "inverse_max": 3.552713678800501e-15,
+          "relative_penalty_max": 2.220446049250313e-16,
+          "fixed_space": true,
+          "example": null
+        },
+        "port_edits": []
+      },
+      {
+        "m": 25,
+        "dimensions": [
+          10316,
+          10060,
+          10055
+        ],
+        "cuts": 3168,
+        "raw_sign_diff": [
+          0,
+          0,
+          0
+        ],
+        "max_distance_diff": [
+          0.21395788500131258,
+          0.21359925425149284,
+          0.20596390557071753
+        ],
+        "full_vs_extension": {
+          "mask_diff": [
+            0,
+            0,
+            0
+          ],
+          "common": 3168,
+          "added": 0,
+          "removed": 0,
+          "alpha_changed": 0,
+          "alpha_max": 1.7763568394002505e-14,
+          "inverse_max": 4.263256414560601e-13,
+          "relative_penalty_max": 3.7969627442180354e-14,
+          "fixed_space": true,
+          "example": null
+        },
+        "extension_vs_port": {
+          "mask_diff": [
+            0,
+            0,
+            0
+          ],
+          "common": 3168,
+          "added": 0,
+          "removed": 0,
+          "alpha_changed": 0,
+          "alpha_max": 1.1102230246251565e-16,
+          "inverse_max": 1.7763568394002505e-15,
+          "relative_penalty_max": 2.220446049250313e-16,
+          "fixed_space": true,
+          "example": null
+        },
+        "port_edits": []
+      },
+      {
+        "m": 30,
+        "dimensions": [
+          16209,
+          15941,
+          15933
+        ],
+        "cuts": 3474,
+        "raw_sign_diff": [
+          0,
+          0,
+          0
+        ],
+        "max_distance_diff": [
+          0.2311147154153545,
+          0.23139771992968416,
+          0.22503492936237124
+        ],
+        "full_vs_extension": {
+          "mask_diff": [
+            0,
+            0,
+            0
+          ],
+          "common": 3474,
+          "added": 0,
+          "removed": 0,
+          "alpha_changed": 0,
+          "alpha_max": 6.206146707654625e-14,
+          "inverse_max": 2.1813661987835076e-12,
+          "relative_penalty_max": 2.1904700275854339e-13,
+          "fixed_space": true,
+          "example": null
+        },
+        "extension_vs_port": {
+          "mask_diff": [
+            0,
+            0,
+            0
+          ],
+          "common": 3474,
+          "added": 0,
+          "removed": 0,
+          "alpha_changed": 0,
+          "alpha_max": 2.220446049250313e-16,
+          "inverse_max": 1.7763568394002505e-15,
+          "relative_penalty_max": 2.220446049250313e-16,
+          "fixed_space": true,
+          "example": null
+        },
+        "port_edits": []
+      },
+      {
+        "m": 35,
+        "dimensions": [
+          21800,
+          21480,
+          21472
+        ],
+        "cuts": 4092,
+        "raw_sign_diff": [
+          0,
+          0,
+          0
+        ],
+        "max_distance_diff": [
+          0.24385330487162116,
+          0.24362099082568567,
+          0.2381194854277915
+        ],
+        "full_vs_extension": {
+          "mask_diff": [
+            0,
+            0,
+            0
+          ],
+          "common": 4092,
+          "added": 0,
+          "removed": 0,
+          "alpha_changed": 0,
+          "alpha_max": 4.218847493575595e-14,
+          "inverse_max": 6.288303211476887e-13,
+          "relative_penalty_max": 1.2578826869003024e-13,
+          "fixed_space": true,
+          "example": null
+        },
+        "extension_vs_port": {
+          "mask_diff": [
+            0,
+            0,
+            0
+          ],
+          "common": 4092,
+          "added": 0,
+          "removed": 0,
+          "alpha_changed": 0,
+          "alpha_max": 2.220446049250313e-16,
+          "inverse_max": 8.881784197001252e-16,
+          "relative_penalty_max": 3.3306690738754696e-16,
+          "fixed_space": true,
+          "example": null
+        },
+        "port_edits": []
+      }
+    ],
+    "cloak": [
+      {
+        "m": 20,
+        "dimensions": [
+          7166,
+          6978,
+          6908
+        ],
+        "cuts": 2676,
+        "raw_sign_diff": [
+          0,
+          0,
+          0
+        ],
+        "max_distance_diff": [
+          0.3337189664394795,
+          0.30341144760620364,
+          0.32742843169179237
+        ],
+        "full_vs_extension": {
+          "mask_diff": [
+            0,
+            0,
+            0
+          ],
+          "common": 2676,
+          "added": 0,
+          "removed": 0,
+          "alpha_changed": 0,
+          "alpha_max": 3.197442310920451e-14,
+          "inverse_max": 8.36664071357518e-13,
+          "relative_penalty_max": 9.547918011776346e-14,
+          "fixed_space": true,
+          "example": null
+        },
+        "extension_vs_port": {
+          "mask_diff": [
+            2,
+            2,
+            4
+          ],
+          "common": 2662,
+          "added": 6,
+          "removed": 14,
+          "alpha_changed": 0,
+          "alpha_max": 1.1102230246251565e-16,
+          "inverse_max": 1.7763568394002505e-15,
+          "relative_penalty_max": 2.220446049250313e-16,
+          "fixed_space": false,
+          "example": null
+        },
+        "port_edits": [
+          {
+            "tile": [
+              2,
+              2
+            ],
+            "pressure": 2,
+            "velocity": 0,
+            "sealed": 0
+          }
+        ]
+      },
+      {
+        "m": 25,
+        "dimensions": [
+          11194,
+          10958,
+          10872
+        ],
+        "cuts": 3332,
+        "raw_sign_diff": [
+          0,
+          0,
+          0
+        ],
+        "max_distance_diff": [
+          0.3536876131667669,
+          0.33097661470666573,
+          0.3503587160085523
+        ],
+        "full_vs_extension": {
+          "mask_diff": [
+            0,
+            0,
+            0
+          ],
+          "common": 3332,
+          "added": 0,
+          "removed": 0,
+          "alpha_changed": 0,
+          "alpha_max": 3.4638958368304884e-14,
+          "inverse_max": 8.206768598029157e-13,
+          "relative_penalty_max": 6.306066779870889e-14,
+          "fixed_space": true,
+          "example": null
+        },
+        "extension_vs_port": {
+          "mask_diff": [
+            0,
+            0,
+            0
+          ],
+          "common": 3332,
+          "added": 0,
+          "removed": 0,
+          "alpha_changed": 0,
+          "alpha_max": 2.220446049250313e-16,
+          "inverse_max": 3.552713678800501e-15,
+          "relative_penalty_max": 2.220446049250313e-16,
+          "fixed_space": true,
+          "example": null
+        },
+        "port_edits": []
+      },
+      {
+        "m": 30,
+        "dimensions": [
+          17204,
+          16956,
+          16846
+        ],
+        "cuts": 3720,
+        "raw_sign_diff": [
+          0,
+          0,
+          0
+        ],
+        "max_distance_diff": [
+          0.3655464643755906,
+          0.3477058358669255,
+          0.36377677349342874
+        ],
+        "full_vs_extension": {
+          "mask_diff": [
+            0,
+            0,
+            0
+          ],
+          "common": 3720,
+          "added": 0,
+          "removed": 0,
+          "alpha_changed": 0,
+          "alpha_max": 5.5067062021407764e-14,
+          "inverse_max": 3.154809746774845e-12,
+          "relative_penalty_max": 2.1904700275854339e-13,
+          "fixed_space": true,
+          "example": null
+        },
+        "extension_vs_port": {
+          "mask_diff": [
+            0,
+            0,
+            0
+          ],
+          "common": 3720,
+          "added": 0,
+          "removed": 0,
+          "alpha_changed": 0,
+          "alpha_max": 2.220446049250313e-16,
+          "inverse_max": 3.552713678800501e-15,
+          "relative_penalty_max": 3.3306690738754696e-16,
+          "fixed_space": true,
+          "example": null
+        },
+        "port_edits": []
+      },
+      {
+        "m": 35,
+        "dimensions": [
+          23206,
+          22908,
+          22780
+        ],
+        "cuts": 4392,
+        "raw_sign_diff": [
+          0,
+          0,
+          0
+        ],
+        "max_distance_diff": [
+          0.3733275804625032,
+          0.35873305426005764,
+          0.3723502514579351
+        ],
+        "full_vs_extension": {
+          "mask_diff": [
+            0,
+            0,
+            0
+          ],
+          "common": 4392,
+          "added": 0,
+          "removed": 0,
+          "alpha_changed": 0,
+          "alpha_max": 4.218847493575595e-14,
+          "inverse_max": 6.288303211476887e-13,
+          "relative_penalty_max": 1.2578826869003024e-13,
+          "fixed_space": true,
+          "example": null
+        },
+        "extension_vs_port": {
+          "mask_diff": [
+            0,
+            0,
+            0
+          ],
+          "common": 4392,
+          "added": 0,
+          "removed": 0,
+          "alpha_changed": 0,
+          "alpha_max": 2.220446049250313e-16,
+          "inverse_max": 8.881784197001252e-16,
+          "relative_penalty_max": 2.220446049250313e-16,
+          "fixed_space": true,
+          "example": null
+        },
+        "port_edits": []
+      }
+    ],
+    "narrow": [
+      {
+        "m": 20,
+        "dimensions": [
+          3952,
+          3840,
+          3828
+        ],
+        "cuts": 1648,
+        "raw_sign_diff": [
+          0,
+          0,
+          0
+        ],
+        "max_distance_diff": [
+          0.04400000000000005,
+          5.967448757360216e-16,
+          0.04400000000000005
+        ],
+        "full_vs_extension": {
+          "mask_diff": [
+            0,
+            0,
+            0
+          ],
+          "common": 1648,
+          "added": 0,
+          "removed": 0,
+          "alpha_changed": 0,
+          "alpha_max": 9.43689570931383e-15,
+          "inverse_max": 3.3306690738754696e-14,
+          "relative_penalty_max": 1.0436096431476471e-14,
+          "fixed_space": true,
+          "example": null
+        },
+        "extension_vs_port": {
+          "mask_diff": [
+            0,
+            0,
+            0
+          ],
+          "common": 1648,
+          "added": 0,
+          "removed": 0,
+          "alpha_changed": 12,
+          "alpha_max": 0.07333333333333303,
+          "inverse_max": 0.14864864864864802,
+          "relative_penalty_max": 0.09909909909909875,
+          "fixed_space": true,
+          "example": {
+            "link": [
+              0,
+              0,
+              1,
+              40,
+              25
+            ],
+            "a": 0.6666666666666666,
+            "b": 0.7399999999999997
+          }
+        },
+        "port_edits": []
+      },
+      {
+        "m": 25,
+        "dimensions": [
+          6160,
+          6020,
+          6004
+        ],
+        "cuts": 2048,
+        "raw_sign_diff": [
+          0,
+          0,
+          0
+        ],
+        "max_distance_diff": [
+          0.07400000000000004,
+          0.034000000000000086,
+          0.07400000000000004
+        ],
+        "full_vs_extension": {
+          "mask_diff": [
+            0,
+            0,
+            0
+          ],
+          "common": 2048,
+          "added": 0,
+          "removed": 0,
+          "alpha_changed": 0,
+          "alpha_max": 6.689093723366568e-15,
+          "inverse_max": 1.9273471707492718e-13,
+          "relative_penalty_max": 2.90878432451791e-14,
+          "fixed_space": true,
+          "example": null
+        },
+        "extension_vs_port": {
+          "mask_diff": [
+            0,
+            0,
+            0
+          ],
+          "common": 2048,
+          "added": 0,
+          "removed": 0,
+          "alpha_changed": 13,
+          "alpha_max": 0.028448275862068884,
+          "inverse_max": 0.03430353430353428,
+          "relative_penalty_max": 0.030754892823858238,
+          "fixed_space": true,
+          "example": {
+            "link": [
+              0,
+              0,
+              1,
+              50,
+              31
+            ],
+            "a": 0.896551724137931,
+            "b": 0.9249999999999999
+          }
+        },
+        "port_edits": []
+      },
+      {
+        "m": 30,
+        "dimensions": [
+          9920,
+          9784,
+          9760
+        ],
+        "cuts": 2208,
+        "raw_sign_diff": [
+          0,
+          0,
+          0
+        ],
+        "max_distance_diff": [
+          0.09399999999999999,
+          0.06066666666666665,
+          0.09399999999999999
+        ],
+        "full_vs_extension": {
+          "mask_diff": [
+            0,
+            0,
+            0
+          ],
+          "common": 2208,
+          "added": 0,
+          "removed": 0,
+          "alpha_changed": 0,
+          "alpha_max": 3.9468428525424315e-14,
+          "inverse_max": 1.9824142327706795e-12,
+          "relative_penalty_max": 1.9817480989559044e-13,
+          "fixed_space": true,
+          "example": null
+        },
+        "extension_vs_port": {
+          "mask_diff": [
+            0,
+            0,
+            0
+          ],
+          "common": 2208,
+          "added": 0,
+          "removed": 0,
+          "alpha_changed": 0,
+          "alpha_max": 1.1102230246251565e-16,
+          "inverse_max": 1.7763568394002505e-15,
+          "relative_penalty_max": 2.220446049250313e-16,
+          "fixed_space": true,
+          "example": null
+        },
+        "port_edits": []
+      },
+      {
+        "m": 35,
+        "dimensions": [
+          13292,
+          13128,
+          13100
+        ],
+        "cuts": 2608,
+        "raw_sign_diff": [
+          0,
+          0,
+          0
+        ],
+        "max_distance_diff": [
+          0.10828571428571451,
+          0.07971428571428575,
+          0.10828571428571451
+        ],
+        "full_vs_extension": {
+          "mask_diff": [
+            0,
+            0,
+            0
+          ],
+          "common": 2608,
+          "added": 0,
+          "removed": 0,
+          "alpha_changed": 0,
+          "alpha_max": 2.6201263381153694e-14,
+          "inverse_max": 2.318145675417327e-13,
+          "relative_penalty_max": 5.240252676230739e-14,
+          "fixed_space": true,
+          "example": null
+        },
+        "extension_vs_port": {
+          "mask_diff": [
+            0,
+            0,
+            0
+          ],
+          "common": 2608,
+          "added": 0,
+          "removed": 0,
+          "alpha_changed": 0,
+          "alpha_max": 1.1102230246251565e-16,
+          "inverse_max": 8.881784197001252e-16,
+          "relative_penalty_max": 2.220446049250313e-16,
+          "fixed_space": true,
+          "example": null
+        },
+        "port_edits": []
+      }
+    ]
+  }
+}

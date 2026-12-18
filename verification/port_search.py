@@ -61,10 +61,14 @@ def certified(dev, x):
     return None
 
 
-def search(task, design=proposed):
-    """Use the same budget and optimizer with an optional cell target rule."""
+def search(task, design=proposed, *, observation=None, refine=None, prefix=""):
+    """Use the same optimizer and budget with optional measurement and stage-two score.
+
+    refine(h0, goal, anchor_D, first_D) returns a function of the corrected
+    Darcy field. The first three searches have already finished at this point.
+    """
     work, dev, matched = task
-    name = label(dev, matched)
+    name = prefix+label(dev, matched)
     if (work/f"{name}_menu.json").exists():
         return
     micro, _, cap = archived_workflow(work)
@@ -103,7 +107,7 @@ def search(task, design=proposed):
                 f[:-2] *= 1.02
             else:
                 f += offset
-            loss = norms(f, goal)["L"]
+            loss = score(f) if stage and score is not None else norms(f, goal)["L"]
             trace.append(loss)
             order.setdefault(key, (loss, x))
             return loss
@@ -149,10 +153,15 @@ def search(task, design=proposed):
     assert geometry_id(sid, p) == anchor
     cached = cache_path(work, 20, anchor).exists()
     t = perf_counter()
-    h0, met = mac_observation(work, dev, sid, p, 20)
+    if observation is None:
+        h0, met = mac_observation(work, dev, sid, p, 20)
+    else:
+        h0, met, cached = observation(work, dev, sid, p, 20)
     anchor_time = perf_counter()-t
     print(name, "anchor", win, round(met["L"], 6), "sec", round(anchor_time, 1), flush=True)
     delta = h0-records[anchor]["D"]
+    score = None if refine is None else refine(
+        h0, goal, records[anchor]["D"], np.stack([records[k]["D"] for k, _, _ in first]))
     pools = [run(i, first[i][2], 1, delta) for i in SEEDS]
     taken = [anchor]
     for role in ("best", "diverse"):

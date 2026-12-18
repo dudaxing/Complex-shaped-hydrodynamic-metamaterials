@@ -71,6 +71,22 @@ The [candidate panel](verification/data/grid_panel.csv) and
 [decision table](verification/data/grid_decisions.csv) distinguish full MAC
 validation from the two M20 evaluations allowed during [design](verification/grid_design.py).
 
+## Common wall sampling and adaptive MF-DCO
+
+The [six-device benchmark](verification/LIMIT_MFDCO_ZH.md) compares two
+candidate generation objectives using three starts and two M20 device
+observations per strategy. It evaluates 152 distinct layouts on M20, M25
+and M30 and tests subsets on M33, M35 and M40. See the
+[mathematical derivation](verification/LIMIT_THEORY_ZH.md),
+[wall stencils](verification/LIMIT_STENCIL_ZH.md),
+[periodic cells and fitted finite elements](verification/LIMIT_CELL_ZH.md)
+and [residual bounds](verification/LIMIT_RESIDUAL_ZH.md).
+The [adaptive design](verification/limit_design.py) and
+[residual stopping rule](verification/limit_guard.py) use the same
+six-mode response model. Their [decision table](verification/data/limit_decisions.csv)
+and [interval checks](verification/data/limit_guard_decisions.csv) distinguish
+finite-grid performance from a conditional continuum prediction.
+
 ## Repository Structure
 
 ```text
