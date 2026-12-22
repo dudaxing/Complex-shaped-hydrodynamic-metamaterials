@@ -3,9 +3,8 @@ for Complex-Shaped Hydrodynamic Metamaterials.
 
 Directly reuses the repository's verified microscale geometry constructors
 (S0 Rectangle, S1 Ellipse, S2 Capsule, S3 Superellipse, S4 Fish, S5 Gielis-9D)
-and deterministic co-design / baseline reconstructions from the pinned V6 archive
-(`verification/_v6_frozen/` + `v6-tomas-supershapes` data blobs, or local
-`verification/data/` when checked out on `v6-tomas-supershapes`).
+and the paper's SHA-256 locked designs. The original V6 co-design reconstruction
+is an explicit control. No tensor rematching or optimization is used for paper layouts.
 
 Outputs per device under `--output-dir` (default: `output/CAD_Package_40mm_10x/`):
   1. `DXF/<stem>.dxf`
@@ -15,7 +14,7 @@ Outputs per device under `--output-dir` (default: `output/CAD_Package_40mm_10x/`
   2. `STEP/<stem>_pillars_only_compound.step`
      `STEP/<stem>_plugin_insert_with_base.step`
        ISO 10303-21 AP214 3D B-Rep models (unit: mm) generated via Gmsh's built-in
-       OpenCASCADE kernel using analytical ellipses/arcs and smooth periodic/cusp-split
+       OpenCASCADE kernel using analytical ellipses/arcs and smooth axis/cusp-split
        cubic B-splines (zero slow 3D boolean union loops).
   3. `STL/<stem>_plugin_insert_with_base.stl`
        True single-shell watertight 2-manifold (`euler_number == 2`, `bodies == 1`)
@@ -30,13 +29,11 @@ Outputs per device under `--output-dir` (default: `output/CAD_Package_40mm_10x/`
   6. `README_40mm实验样件CAD与水力参数说明.md`
        One-page partner assembly & hydraulic operating window guide auto-computed
        from the repository's verified normalized permeability `K0_norm`.
-  7. Two distribution ZIPs in `<output-dir>/..`:
-       - `CAD_Package_40mm_Email_SCAU.zip` (target <= 20 MB for .edu.cn email)
-       - `CAD_Package_40mm_3DPrint_STL.zip` (all high-res STLs + full STEP suite)
+  7. Distribution ZIPs next to the package, only after all formats pass.
 
 Usage:
     python scripts/export_partner_cad_package.py
-    python scripts/export_partner_cad_package.py --all-devices
+    python scripts/export_partner_cad_package.py --all-devices --source both --boundary both --jobs 4
     python scripts/export_partner_cad_package.py --scale-mm 40.0 --pillar-height-mm 1.6 \\
         --base-thickness-mm 2.0 --base-margin-mm 2.0
 """
@@ -53,7 +50,8 @@ import sys
 import tempfile
 import time
 import zipfile
-from dataclasses import dataclass
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -68,9 +66,10 @@ from matplotlib.gridspec import GridSpec
 from matplotlib.patches import FancyArrowPatch, Patch, Polygon as MplPolygon, Rectangle
 import numpy as np
 from PIL import Image
-from scipy.interpolate import CubicSpline
+from scipy.interpolate import make_interp_spline
 from shapely.geometry import Polygon as ShpPolygon
 import trimesh
+import shapely
 
 # Ensure repository root is importable when invoked as `python scripts/export_partner_cad_package.py`
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -91,6 +90,11 @@ from reproduction.geometry import (
 from reproduction.homogenization import build_or_load_database, design_device_units
 from verification.study_lattice_mfdco import REV, archived_workflow
 from verification.study_v4 import K0_DB_REF_N40_DIMLESS
+from verification.neighbor_fields import geometry_id
+from verification.cad_layout import load_paper_layout
+from verification.cad_readback import audit_dxf, audit_stl, profile_thickness_um
+from verification.cad_step import normalize_step_schema
+from verification.paper_design import INSPECT_POLICIES
 
 
 # ==============================================================================
@@ -100,12 +104,13 @@ from verification.study_v4 import K0_DB_REF_N40_DIMLESS
 class DeviceSpec:
     stem: str
     device_key: str
-    mode: str  # "ours_codesign" | "paper_baseline_rect"
+    mode: str  # paper_locked, ours_codesign (V6) or paper_baseline_rect
     title_zh: str
     title_en: str
     role_zh: str
     strict_8um_required: bool
     zoom_box_4mm: tuple[float, float, float, float]
+    boundary: str = ""
 
 
 DEFAULT_CORE_DEVICES: tuple[DeviceSpec, ...] = (
@@ -406,7 +411,7 @@ def max_polyline_chord_error(dense_pts: np.ndarray, poly: np.ndarray) -> float:
 
 def _dense_local_curve_mm(micro, sid: int, pv: np.ndarray, pitch_mm: float, cache: dict) -> np.ndarray:
     """Return dense exact local polygon (mm) directly from `micro.shape_local_polygon`."""
-    key = (sid, round(float(pv[0]), 6), round(float(pv[1]), 6), tuple(np.round(pv[3:], 6)), round(pitch_mm, 8))
+    key = (sid, float(pv[0]), float(pv[1]), tuple(pv[3:]), pitch_mm)
     if key not in cache:
         if sid == 0:
             w, h = float(pv[0]) * pitch_mm, float(pv[1]) * pitch_mm
@@ -421,91 +426,62 @@ def _get_rdp_local_mm(micro, sid: int, pv: np.ndarray, pitch_mm: float, tol_mm: 
     """Return cached exact chord-error-bounded local polygon (mm)."""
     if sid == 0:
         return _dense_local_curve_mm(micro, sid, pv, pitch_mm, dense_cache)
-    key = (sid, round(float(pv[0]), 6), round(float(pv[1]), 6), tuple(np.round(pv[3:], 6)), round(pitch_mm, 8), round(tol_mm, 8))
+    key = (sid, float(pv[0]), float(pv[1]), tuple(pv[3:]), pitch_mm, tol_mm)
     if key not in rdp_cache:
         dense = _dense_local_curve_mm(micro, sid, pv, pitch_mm, dense_cache)
-        rdp_cache[key] = simplify_closed_rdp(dense, tol_mm)
+        # Chord error alone does not preserve width at the prescribed stations.
+        # Subdivide the SAME curve when a near-limit feature would become thinner.
+        poly = simplify_closed_rdp(dense, tol_mm)
+        while profile_thickness_um(sid, poly) < 100 * pitch_mm:
+            if tol_mm <= 1e-5:
+                poly = dense
+                break
+            tol_mm *= 0.25
+            poly = simplify_closed_rdp(dense, tol_mm)
+        rdp_cache[key] = poly
     return rdp_cache[key]
 
 
-def _get_step_spline_local_mm(micro, sid: int, pv: np.ndarray, pitch_mm: float, dense_cache: dict, sp_cache: dict, tol_mm: float = 0.0005):
-    """Fit compact smooth cubic B-spline interpolation points (periodic or cusp-split)
-    for S3/S4/S5 shapes, adaptively verifying deviation <= tol_mm against the dense curve."""
-    key = (sid, round(float(pv[0]), 6), round(float(pv[1]), 6), tuple(np.round(pv[3:], 6)), round(pitch_mm, 8))
+def _get_step_spline_local_mm(micro, sid: int, pv: np.ndarray, pitch_mm: float, dense_cache: dict, sp_cache: dict, tol_mm: float = 0.00008):
+    """Pass explicit clamped cubic B-spline poles and knots to OCC.
+
+    Splitting at axes and Gielis absolute-value junctions avoids a periodic
+    end-condition overshoot. Use arc length to handle very uneven angular
+    samples. No second interpolation of the fitted curve by the CAD kernel.
+    """
+    key = (sid, float(pv[0]), float(pv[1]), tuple(pv[3:]), pitch_mm, tol_mm)
     if key in sp_cache:
         return sp_cache[key]
-
     dense = _dense_local_curve_mm(micro, sid, pv, pitch_mm, dense_cache)
-    n_dense = len(dense)
-    coarse = dense[::20]  # 144 points
-    en = np.roll(coarse, -1, axis=0) - coarse
-    ep = coarse - np.roll(coarse, 1, axis=0)
-    en /= np.maximum(np.linalg.norm(en, axis=1, keepdims=True), 1e-15)
-    ep /= np.maximum(np.linalg.norm(ep, axis=1, keepdims=True), 1e-15)
-    turns = np.arccos(np.clip(np.sum(en * ep, axis=1), -1.0, 1.0))
-    sharp = np.where(turns > np.radians(22.0))[0]
-
-    if len(sharp) == 0:
-        closed = np.vstack([dense, dense[0:1]])
-        ds = np.linalg.norm(np.diff(closed, axis=0), axis=1)
-        sc = np.concatenate([[0.0], np.cumsum(ds)])
-        s_tot = sc[-1]
-        best_pts = None
-        for n_sp in (20, 28, 36, 48):
-            ts = np.linspace(0.0, s_tot, n_sp + 1)
-            xs = np.interp(ts, sc, closed[:, 0])
-            ys = np.interp(ts, sc, closed[:, 1])
-            xs[-1], ys[-1] = xs[0], ys[0]
-            csx = CubicSpline(ts, xs, bc_type="periodic")
-            csy = CubicSpline(ts, ys, bc_type="periodic")
-            err = float(np.hypot(csx(sc[:-1]) - dense[:, 0], csy(sc[:-1]) - dense[:, 1]).max())
-            best_pts = np.column_stack([xs[:-1], ys[:-1]])
-            if err <= tol_mm:
+    if profile_thickness_um(sid, dense) < 100 * pitch_mm + 1.0:
+        tol_mm = min(tol_mm, 0.000008)
+    n = len(dense)
+    cuts = set(range(0, n, n // 4))
+    if sid == 5:
+        m = int(round(pv[5]))
+        cuts.update(round(j * n / m) for j in range(m))
+    cuts = sorted(cuts) + [n]
+    segments = []
+    for start, end in zip(cuts, cuts[1:]):
+        arc = dense[np.arange(start, end + 1) % n]
+        t = np.r_[0., np.linalg.norm(np.diff(arc, axis=0), axis=1).cumsum()]
+        t /= t[-1]
+        # Locally refine using actual samples, including any tightly curved tips.
+        indices = np.unique(np.searchsorted(t, np.linspace(0., 1., 12)))
+        for _ in range(24):
+            fit = make_interp_spline(t[indices], arc[indices], k=3)
+            err = np.linalg.norm(fit(t) - arc, axis=1)
+            if err.max() <= tol_mm:
                 break
-        res = ("closed", best_pts)
-    else:
-        corners: list[int] = []
-        for idx_c in sharp:
-            lo = (idx_c * 20 - 15) % n_dense
-            win = [(lo + k) % n_dense for k in range(31)]
-            wpts = dense[win]
-            v1 = np.roll(wpts, -1, axis=0) - wpts
-            v2 = wpts - np.roll(wpts, 1, axis=0)
-            v1 /= np.maximum(np.linalg.norm(v1, axis=1, keepdims=True), 1e-15)
-            v2 /= np.maximum(np.linalg.norm(v2, axis=1, keepdims=True), 1e-15)
-            ang_w = np.arccos(np.clip(np.sum(v1 * v2, axis=1), -1.0, 1.0))
-            best = win[int(np.argmax(ang_w[1:-1])) + 1]
-            if not corners or min((best - corners[-1]) % n_dense, (corners[-1] - best) % n_dense) > 30:
-                corners.append(best)
-        corners = sorted(set(corners))
-        segs = []
-        for k in range(len(corners)):
-            i0 = corners[k]
-            i1 = corners[(k + 1) % len(corners)]
-            idxs = np.arange(i0, i1 + 1) if i1 > i0 else np.concatenate([np.arange(i0, n_dense), np.arange(0, i1 + 1)])
-            seg_pts = dense[idxs]
-            ds = np.linalg.norm(np.diff(seg_pts, axis=0), axis=1)
-            sc = np.concatenate([[0.0], np.cumsum(ds)])
-            if sc[-1] < 1e-5:
-                continue
-            best_seg = None
-            for n_s in (5, 7, 10, 14):
-                ts = np.linspace(0.0, sc[-1], n_s)
-                xs = np.interp(ts, sc, seg_pts[:, 0])
-                ys = np.interp(ts, sc, seg_pts[:, 1])
-                xs[0], ys[0] = seg_pts[0, 0], seg_pts[0, 1]
-                xs[-1], ys[-1] = seg_pts[-1, 0], seg_pts[-1, 1]
-                csx = CubicSpline(ts, xs, bc_type="not-a-knot")
-                csy = CubicSpline(ts, ys, bc_type="not-a-knot")
-                err = float(np.hypot(csx(sc) - seg_pts[:, 0], csy(sc) - seg_pts[:, 1]).max())
-                best_seg = np.column_stack([xs, ys])
-                if err <= tol_mm:
-                    break
-            segs.append(best_seg)
-        res = ("piecewise", segs)
-
-    sp_cache[key] = res
-    return res
+            added = [a + int(np.argmax(err[a:b])) for a, b in zip(indices, indices[1:])
+                     if err[a:b].max() > tol_mm]
+            indices = np.unique(np.r_[indices, added]).astype(int)
+        else:
+            raise ValueError(f"STEP profile fit failed for shape {sid}")
+        knots, mult = np.unique(fit.t, return_counts=True)
+        segments.append((fit.c, knots, mult))
+    sp_cache[key] = segments
+    return segments
 
 
 def chamfered_base_polygon_mm(scale_mm: float, base_margin_mm: float, chamfer_mm: float) -> np.ndarray:
@@ -741,7 +717,7 @@ def export_device_step(
     u_sid = des["unit_shape_id"]
     u_prm = des["unit_params"]
 
-    gmsh.initialize()
+    gmsh.initialize(readConfigFiles=False)
     try:
         gmsh.option.setNumber("General.Terminal", 0)
         gmsh.option.setString("Geometry.OCCTargetUnit", "MM")
@@ -800,50 +776,35 @@ def export_device_step(
                         p_rb = occ.addPoint(*to_w(L, -r), 0.0)
                         p_rc = occ.addPoint(*to_w(L, 0.0), 0.0)
                         p_rt = occ.addPoint(*to_w(L, r), 0.0)
+                        p_right = occ.addPoint(*to_w(L + r, 0.0), 0.0)
+                        p_left = occ.addPoint(*to_w(-L - r, 0.0), 0.0)
                         p_lt = occ.addPoint(*to_w(-L, r), 0.0)
                         p_lc = occ.addPoint(*to_w(-L, 0.0), 0.0)
                         p_lb = occ.addPoint(*to_w(-L, -r), 0.0)
                         loop = occ.addCurveLoop([
                             occ.addLine(p_lb, p_rb),
-                            occ.addCircleArc(p_rb, p_rc, p_rt),
+                            occ.addCircleArc(p_rb, p_rc, p_right),
+                            occ.addCircleArc(p_right, p_rc, p_rt),
                             occ.addLine(p_rt, p_lt),
-                            occ.addCircleArc(p_lt, p_lc, p_lb),
+                            occ.addCircleArc(p_lt, p_lc, p_left),
+                            occ.addCircleArc(p_left, p_lc, p_lb),
                         ])
                         pillar_surfs.append((2, occ.addPlaneSurface([loop])))
                 else:
-                    mode_sp, data_sp = _get_step_spline_local_mm(micro, sid, pv, pitch_mm, dense_cache, sp_cache)
+                    segments = _get_step_spline_local_mm(micro, sid, pv, pitch_mm, dense_cache, sp_cache)
                     c, s = math.cos(th), math.sin(th)
-                    if mode_sp == "closed":
-                        pw = np.column_stack([
-                            cx + data_sp[:, 0] * c - data_sp[:, 1] * s,
-                            cy + data_sp[:, 0] * s + data_sp[:, 1] * c,
-                        ])
-                        pts = [occ.addPoint(float(x), float(y), 0.0) for x, y in pw]
-                        sp_tag = occ.addSpline(pts + [pts[0]])
-                        pillar_surfs.append((2, occ.addPlaneSurface([occ.addCurveLoop([sp_tag])])))
-                    else:
-                        ctags = [
-                            occ.addPoint(
-                                float(cx + seg[0, 0] * c - seg[0, 1] * s),
-                                float(cy + seg[0, 0] * s + seg[0, 1] * c),
-                                0.0,
-                            )
-                            for seg in data_sp
-                        ]
-                        crvs = []
-                        n_segs = len(data_sp)
-                        for k, seg in enumerate(data_sp):
-                            mids = [
-                                occ.addPoint(
-                                    float(cx + xm * c - ym * s),
-                                    float(cy + xm * s + ym * c),
-                                    0.0,
-                                )
-                                for xm, ym in seg[1:-1]
-                            ]
-                            ps = [ctags[k]] + mids + [ctags[(k + 1) % n_segs]]
-                            crvs.append(occ.addLine(ps[0], ps[1]) if len(ps) == 2 else occ.addSpline(ps))
-                        pillar_surfs.append((2, occ.addPlaneSurface([occ.addCurveLoop(crvs)])))
+
+                    def point(xy):
+                        x, y = xy
+                        return occ.addPoint(cx + x*c - y*s, cy + x*s + y*c, 0.)
+
+                    corners = [point(poles[0]) for poles, _, _ in segments]
+                    curves = []
+                    for k, (poles, knots, mult) in enumerate(segments):
+                        ids = [corners[k]] + [point(xy) for xy in poles[1:-1]]
+                        ids.append(corners[(k + 1) % len(corners)])
+                        curves.append(occ.addBSpline(ids, degree=3, knots=knots, multiplicities=mult))
+                    pillar_surfs.append((2, occ.addPlaneSurface([occ.addCurveLoop(curves)])))
 
         occ.extrude(pillar_surfs, 0.0, 0.0, pillar_height_mm)
         occ.synchronize()
@@ -854,8 +815,10 @@ def export_device_step(
     finally:
         gmsh.finalize()
 
+    schema = normalize_step_schema(out_path)
     return {
         "path": str(out_path),
+        "schema": schema,
         "bytes": out_path.stat().st_size,
         "elapsed_s": round(time.time() - t0, 3),
         "n_solids": len(vols),
@@ -1034,6 +997,29 @@ def export_device_stl(
 # ==============================================================================
 # Stage 4: Automated Geometry, Manufacturability, Chirality & File QA Gate
 # ==============================================================================
+def dense_clearance(polygons):
+    """Global minimum over disjoint cell pairs via AABB lower bounds (mm to µm)."""
+    cells, polys = list(polygons), list(polygons.values())
+    boxes = shapely.bounds(polys)
+    # Any one pair supplies an upper bound. Query all box pairs within that
+    # bound including diagonals and possible nonlocal collisions.
+    upper = polys[0].distance(polys[1])
+    window = shapely.box(*(boxes + [-upper, -upper, upper, upper]).T)
+    i, j = shapely.STRtree(polys).query(window)
+    i, j = i[i < j], j[i < j]
+    delta = np.maximum(boxes[i, :2] - boxes[j, 2:], boxes[j, :2] - boxes[i, 2:])
+    lower = np.linalg.norm(np.maximum(0., delta), axis=1)
+    best, pair, overlaps = upper, (cells[0], cells[1]), 0
+    for k in np.argsort(lower):
+        if lower[k] > max(best, 1e-9):
+            break
+        d = polys[i[k]].distance(polys[j[k]])
+        if d < best:
+            best, pair = d, (cells[i[k]], cells[j[k]])
+        overlaps += int(d <= 1e-9)
+    return best * 1000., pair, overlaps
+
+
 def run_device_qa(
     spec: DeviceSpec,
     des: dict[str, Any],
@@ -1074,6 +1060,8 @@ def run_device_qa(
     n_self_intersect = 0
     gielis_m3_checked = 0
     gielis_m3_sym_err_max = 0.0
+    dense_min = math.inf
+    dense_min_cell = None
     min_heff_um = 1e9
     min_heff_cell: tuple[int, int] | None = None
     max_dxf_chord_um = 0.0
@@ -1091,7 +1079,7 @@ def run_device_qa(
 
             # Chord error check on unique curved shapes
             if sid >= 3:
-                ck = (sid, round(float(pv[0]), 6), round(float(pv[1]), 6), tuple(np.round(pv[3:], 6)))
+                ck = (sid, float(pv[0]), float(pv[1]), tuple(pv[3:]))
                 if ck not in checked_chord_keys:
                     checked_chord_keys.add(ck)
                     dense = _dense_local_curve_mm(micro, sid, pv, pitch_mm, dense_cache)
@@ -1111,8 +1099,12 @@ def run_device_qa(
                 sym_err = float(np.max(np.abs(dense_loc[1:, 0] - dense_loc[:0:-1, 0]) + np.abs(dense_loc[1:, 1] + dense_loc[:0:-1, 1])))
                 gielis_m3_sym_err_max = max(gielis_m3_sym_err_max, sym_err)
 
-            # World polygon via RDP (DXF tolerance 0.35 um)
-            pl = _get_rdp_local_mm(micro, sid, pv, pitch_mm, 0.00035, dense_cache, rdp_dxf_cache)
+            # Dense reference, computed before DXF/STL simplification or STEP fitting.
+            pl = _dense_local_curve_mm(micro, sid, pv, pitch_mm, dense_cache)
+            if sh[i, j]:
+                width = profile_thickness_um(sid, pl)
+                if width < dense_min:
+                    dense_min, dense_min_cell = width, [i, j]
             pts_w = np.column_stack([cx + pl[:, 0] * c - pl[:, 1] * s, cy + pl[:, 0] * s + pl[:, 1] * c])
             p_xmin = min(p_xmin, float(pts_w[:, 0].min()))
             p_xmax = max(p_xmax, float(pts_w[:, 0].max()))
@@ -1138,29 +1130,7 @@ def run_device_qa(
     clr_repo = macro.check_tomas_device_clearance_um(des)
     g_min_repo_um = float(clr_repo["min_clearance_um"]) * scale_factor
 
-    g_min_shapely_um = 1e9
-    g_min_pair: tuple[tuple[int, int], tuple[int, int]] | None = None
-    n_overlaps_shapely = 0
-    for i in range(N_UNITS):
-        for j in range(N_UNITS):
-            p1 = shapely_polys[(i, j)]
-            for di, dj in ((1, 0), (0, 1), (1, 1), (1, -1)):
-                ni, nj = i + di, j + dj
-                if 0 <= ni < N_UNITS and 0 <= nj < N_UNITS:
-                    if not (sh[i, j] or sh[ni, nj]):
-                        # Both uniform background squares: exact clearance = (1 - BG_PILLAR_W) * pitch_um
-                        continue
-                    p2 = shapely_polys[(ni, nj)]
-                    d_um = float(p1.distance(p2)) * 1000.0
-                    if d_um <= 1e-6:
-                        n_overlaps_shapely += 1
-                    if d_um < g_min_shapely_um:
-                        g_min_shapely_um = d_um
-                        g_min_pair = ((i, j), (ni, nj))
-
-    # Include uniform background-to-background clearance in minimum check
-    bg_gap_um = (1.0 - float(micro.BG_PILLAR_W)) * pitch_um
-    g_min_shapely_um = min(g_min_shapely_um, bg_gap_um)
+    g_min_shapely_um, g_min_pair, n_overlaps_shapely = dense_clearance(shapely_polys)
 
     # 3. Chirality check against Fig. S2 / Fig. S3
     chirality_note = ""
@@ -1215,26 +1185,13 @@ def run_device_qa(
     }
 
     # 5. Reload & verify STEP files
-    def audit_step(path: Path | None, expected_solids: int, exp_z0: float, exp_z1: float, exp_xy: float) -> dict[str, Any]:
-        if path is None or not path.is_file():
-            return {"skipped": True}
-        raw = path.read_text(encoding="utf-8", errors="ignore")
-        has_ap214 = "AUTOMOTIVE_DESIGN" in raw and "214" in raw
-        has_mm = "SI_UNIT(.MILLI.,.METRE.)" in raw
-        n_brep = raw.count("MANIFOLD_SOLID_BREP")
-        return {
-            "exists_nonempty": path.stat().st_size > 0,
-            "size_mb": round(path.stat().st_size / 1e6, 3),
-            "ap214_ok": has_ap214,
-            "unit_mm_ok": has_mm,
-            "manifold_solid_brep_count": n_brep,
-            "solid_count_ok": n_brep == expected_solids,
-            "expected_z_range_mm": [exp_z0, exp_z1],
-            "expected_xy_half_mm": exp_xy,
-        }
-
-    step_pillars_qa = audit_step(step_pillars_path, 2500, 0.0, pillar_height_mm, half)
-    step_insert_qa = audit_step(step_insert_path, 2501, -base_thickness_mm, pillar_height_mm, B)
+    from verification.cad_step import audit_step
+    base = chamfered_base_polygon_mm(scale_mm, base_margin_mm, chamfer_mm)
+    inputs = dict(des=des, micro=micro, scale_mm=scale_mm)
+    dxf_qa["readback"] = audit_dxf(dxf_doc, des, micro, scale_mm, base)
+    step_pillars_qa = audit_step(step_pillars_path, pillar_height_mm, **inputs)
+    step_insert_qa = audit_step(step_insert_path, pillar_height_mm, ShpPolygon(base),
+                                base_thickness_mm, **inputs)
 
     # 6. Reload & verify Binary STL
     stl_qa: dict[str, Any] = {"skipped": True}
@@ -1255,6 +1212,7 @@ def run_device_qa(
         stl_qa = {
             "exists_nonempty": stl_path.stat().st_size > 0,
             "size_mb": round(stl_path.stat().st_size / 1e6, 3),
+            "readback": audit_stl(m_stl, des, micro, scale_mm, base, pillar_height_mm, base_thickness_mm),
             "is_watertight": bool(m_stl.is_watertight),
             "is_winding_consistent": bool(m_stl.is_winding_consistent),
             "euler_number": int(m_stl.euler_number),
@@ -1278,13 +1236,27 @@ def run_device_qa(
     # Manufacturing floor check (80.0 um at 40 mm scale; proportional if user changes --scale-mm)
     floor_um = 0.1 * pitch_um  # 80.0 um at a = 800 um
     # Allow tiny 0.05 um numeric margin on strict check from floating-point discretization
-    heff_pass = min_heff_um >= (floor_um - 0.05)
-    gmin_pass = (g_min_shapely_um >= (floor_um - 0.05)) and (g_min_repo_um >= (floor_um - 0.05))
+    readbacks = [dxf_qa["readback"]]
+    if not stl_qa.get("skipped"):
+        readbacks.append(stl_qa["readback"])
+    for check in (step_pillars_qa, step_insert_qa):
+        if not check.get("skipped"):
+            readbacks.append(check)
+    files_ok = all(check["ok"] and check["checked_cells"] == n_pillars for check in readbacks)
+    widths = [min_heff_um, dense_min] + [r.get("h_eff_min_um", 0.) for r in readbacks]
+    gaps = [g_min_shapely_um, g_min_repo_um] + [r.get("g_min_um", 0.) for r in readbacks]
+    heff_pass = all(math.isfinite(h) and h >= floor_um - 0.05 for h in widths)
+    gmin_pass = all(math.isfinite(g) and g >= floor_um - 0.05 for g in gaps)
     shape_counts = {micro.SHAPE_NAMES[k]: int(np.sum(u_sid[sh] == k)) for k in range(6)}
+    key = geometry_id(u_sid, u_prm)
+    layout_ok = (ref_ev["provenance"]["key"] == key
+                 and shape_counts == ref_ev["shape_counts"]
+                 and np.array_equal(sh, device_region_masks(*unit_centroids_mm(), spec.device_key)[1]))
 
     core_bbox_inside_40mm = (p_xmin >= -half) and (p_xmax <= half) and (p_ymin >= -half) and (p_ymax <= half)
     overall_pass = bool(
         n_pillars == 2500
+        and layout_ok and files_ok
         and core_bbox_inside_40mm
         and n_overlaps_shapely == 0
         and clr_repo["n_overlaps"] == 0
@@ -1295,8 +1267,6 @@ def run_device_qa(
         and dxf_qa["insunits_mm_ok"]
         and dxf_qa["layers_complete"]
         and dxf_qa["pillar_count_ok"]
-        and (step_pillars_qa.get("skipped") or (step_pillars_qa["ap214_ok"] and step_pillars_qa["unit_mm_ok"] and step_pillars_qa["solid_count_ok"]))
-        and (step_insert_qa.get("skipped") or (step_insert_qa["ap214_ok"] and step_insert_qa["unit_mm_ok"] and step_insert_qa["solid_count_ok"]))
         and (stl_qa.get("skipped") or stl_qa["watertight_manifold_ok"])
         and ((not spec.strict_8um_required) or (heff_pass and gmin_pass))
     )
@@ -1310,7 +1280,17 @@ def run_device_qa(
         "n_pillars_shell": n_shell,
         "n_pillars_bg_core": n_bg_core,
         "shape_counts": shape_counts,
-        "shape_counts_match_capstone_ref": shape_counts == ref_ev.get("shape_counts"),
+        "shape_counts_match_reference": shape_counts == ref_ev["shape_counts"],
+        "provenance": ref_ev["provenance"],
+        "layout_sha256": key,
+        "layout_match": bool(layout_ok),
+        "files_match": bool(files_ok),
+        "h_dense_um": dense_min,
+        "h_dense_cell": dense_min_cell,
+        "min_width_all_checks_um": min(widths),
+        "min_gap_all_checks_um": min(gaps),
+        "floor_tolerance_um": 0.05,
+        "nominal_margin_um": min(min(widths), min(gaps)) - floor_um,
         "core_array_domain_mm": [-half, half, -half, half],
         "pillar_envelope_mm": [round(p_xmin, 5), round(p_xmax, 5), round(p_ymin, 5), round(p_ymax, 5)],
         "core_bbox_inside_domain_ok": core_bbox_inside_40mm,
@@ -1586,8 +1566,8 @@ def render_device_blueprint(
     stl_wt = "PASS (Euler=2, 1-body)" if qa["stl_qa"].get("watertight_manifold_ok") else "N/A"
     ch_tag = "PASS (matches Fig. S2/S3, NO mirror)" if qa["chirality_ok"] else "FAIL"
     spec_lines = [
-        f"QA Gate: {'PASS' if qa['overall_qa_pass'] else 'FAIL'}   |   Pillars: {qa['n_pillars_total']} ({qa['n_pillars_shell']} shell + {qa['n_pillars_bg_core']} BG/core)   |   STL Watertight: {stl_wt}",
-        f"Stokes EM Perf (M20): E_worst = {ref_ev['E_worst']:.4f}, J_core = {ref_ev['J_core_spectral']:.4f}, Gain = {ref_ev['polar_iso_gain']:.4f}, Rot = {ref_ev['polar_rot_deg']:+.2f}°",
+        f"QA Gate: {'FAIL' if not qa['overall_qa_pass'] else ('PASS' if qa['complete'] else 'PARTIAL')}   |   Pillars: {qa['n_pillars_total']} ({qa['n_pillars_shell']} shell + {qa['n_pillars_bg_core']} BG/core)   |   STL Watertight: {stl_wt}",
+        f"Archived 2D Stokes (M20): E_worst = {ref_ev['E_worst']:.4f}, J_core = {ref_ev['J_core_spectral']:.4f}, Gain = {ref_ev['polar_iso_gain']:.4f}, Rot = {ref_ev['polar_rot_deg']:+.2f}°",
         f"Chord Error: DXF <= {qa['max_dxf_chord_error_um']:.3f} μm, STL <= {qa['max_stl_chord_error_um']:.3f} μm   |   Chirality: {ch_tag}",
     ]
     ax_spec.text(
@@ -1693,6 +1673,7 @@ def write_qa_report(
 ) -> None:
     """Write `QA_Verification_Report.json` and `QA_Verification_Report.md`."""
     all_pass = all(q["overall_qa_pass"] for q in qa_list)
+    status = "FAILED" if not all_pass else ("ALL PASS" if all(q["complete"] for q in qa_list) else "PARTIAL")
     payload = {
         "generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "pinned_v6_commit": REV,
@@ -1705,6 +1686,10 @@ def write_qa_report(
             "chamfer_mm": args.chamfer_mm,
         },
         "all_devices_pass": all_pass,
+        "complete": all(q["complete"] for q in qa_list),
+        "gmsh_version": gmsh.__version__,
+        "source": args.source,
+        "exporter_sha256": file_sha256(Path(__file__)),
         "hydraulics_reference": hyd,
         "devices": qa_list,
     }
@@ -1717,13 +1702,13 @@ def write_qa_report(
     lines = [
         "# 40 mm × 40 mm（10× 放大）流体超构材料 CAD 自动化几何与可制造性质检报告",
         "",
-        f"- **全局 QA 门禁状态**：`{'ALL PASS' if all_pass else 'FAILED'}`",
-        f"- **真值来源**：仓库固定提交 `{REV[:10]}`（`verification/_v6_frozen/` 原版几何构造函数 + 已验证 M20/M25 Stokes 协同设计数据）",
+        f"- **全局 QA 门禁状态**：`{status}`",
+        f"- 布局源见逐件记录。几何构造版本 `{REV[:10]}`，Gmsh `{gmsh.__version__}`。",
         f"- **基准尺寸**：核心阵列 `{args.scale_mm:.3f} × {args.scale_mm:.3f} mm`（`50 × 50`，节距 `a = {args.scale_mm/N_UNITS:.3f} mm`），底板 `{2*B:.3f} × {2*B:.3f} × {args.base_thickness_mm:.2f} mm`，柱高 `H = {args.pillar_height_mm:.2f} mm`，左上角防呆倒角 `{args.chamfer_mm:.1f} mm × 45°`",
         "",
         "## 1. 逐器件几何、制造红线与流形质检汇总",
         "",
-        "| 器件代号 | 微柱总数 | 壳层分布匹配 Table S4 | 最小壁厚 `h_eff` (μm) | 最小流道净距 `g_min` (μm, Shapely / Repo) | 重叠 / 自交 | DXF / STL 弦高误差 (μm) | STL 水密流形 (`Euler/Bodies`) | 手性校验 | 总结论 |",
+        "| 器件代号 | 微柱总数 | 布局哈希及壳层 | 最小壁厚 `h_eff` (μm) | 最小流道净距 `g_min` (μm, Shapely / Repo) | 重叠 / 自交 | DXF / STL 弦高误差 (μm) | STL 水密流形 (`Euler/Bodies`) | 手性校验 | 总结论 |",
         "|---|---:|:---:|---:|---:|:---:|---:|:---:|:---:|:---:|",
     ]
     for q in qa_list:
@@ -1734,7 +1719,7 @@ def write_qa_report(
         )
         floor_tag = "≥80" if q["strict_floor_required_um"] is not None else "Baseline"
         lines.append(
-            f"| `{q['stem']}` | {q['n_pillars_total']} | {'YES' if q['shape_counts_match_capstone_ref'] else 'NO'} "
+            f"| `{q['stem']}` | {q['n_pillars_total']} | {'YES' if q['layout_match'] else 'NO'} "
             f"| {q['h_eff_min_um']:.2f} ({floor_tag}) "
             f"| {q['g_min_shapely_um']:.2f} / {q['g_min_repo_um']:.2f} "
             f"| {q['n_overlaps_shapely']} / {q['n_self_intersections']} "
@@ -1755,6 +1740,9 @@ def write_qa_report(
         stq = q["stl_qa"]
         lines += [
             f"### `{q['stem']}`",
+            f"- 来源 `{q['provenance']['source']}`，布局 SHA-256 `{q['layout_sha256']}`。",
+            f"- 逐柱回读 {'通过' if q['files_match'] else '未通过'}。各检查最小有效厚度 "
+            f"{q['min_width_all_checks_um']:.4f} µm，最小间距 {q['min_gap_all_checks_um']:.4f} µm。",
             f"- **阵列与底板包围盒**：核心微柱包络 `X ∈ [{q['pillar_envelope_mm'][0]:.3f}, {q['pillar_envelope_mm'][1]:.3f}] mm`, `Y ∈ [{q['pillar_envelope_mm'][2]:.3f}, {q['pillar_envelope_mm'][3]:.3f}] mm`（严格位于 `[-{0.5*args.scale_mm:.1f}, +{0.5*args.scale_mm:.1f}]² mm` 内）；底板 `[-{B:.1f}, +{B:.1f}]² mm`，`Z ∈ [-{args.base_thickness_mm:.2f}, +{args.pillar_height_mm:.2f}] mm`。",
             f"- **Gielis `m=3` 闭合与对称检查**：本器件含 `{q['gielis_m3_pillar_count']}` 根 `m=3` 异形柱，局部 `y → -y` 对称残差上限 `{q['gielis_m3_y_symmetry_max_err_mm']:.2e} mm`。",
             f"- **手性方向（对照 Fig. S2 / S3）**：{q['chirality_note']}。",
@@ -1772,6 +1760,16 @@ def write_qa_report(
             lines.append(
                 f"- **Binary STL**：`{stq['size_mb']:.3f} MB`，面片 `{stq['faces']:,}`，水密={stq['is_watertight']}，法向一致={stq['is_winding_consistent']}，`Euler = {stq['euler_number']}`，`Bodies = {stq['body_count']}`，体积 `{stq['volume_mm3']:.2f} mm³`（解析对照 `{stq['analytic_volume_mm3']:.2f} mm³`，相对差 `{stq['volume_rel_err_pct']:.4f}%`）。"
             )
+        for name, row in (("DXF", dq["readback"]), ("STEP 柱阵", spq),
+                          ("STEP 插件", siq), ("STL", stq.get("readback", {}))):
+            if row.get("error"):
+                lines.append(f"- {name} 回读失败，{row['error']}")
+            elif "checked_cells" in row:
+                lines.append(
+                    f"- {name} 回读 {row['checked_cells']} 柱，最大双向采样偏差 "
+                    f"{row['max_profile_error_um']:.4f} μm，最小有效厚度 "
+                    f"{row['h_eff_min_um']:.4f} μm，最小净距 {row['g_min_um']:.4f} μm。"
+                )
         lines.append("")
 
     (out_dir / "QA_Verification_Report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -1791,45 +1789,39 @@ def write_partner_readme(
     bg_w_um = float(BG_PILLAR_N) / 50.0 * pitch_mm * 1000.0
 
     lines = [
-        "# 40 mm × 40 mm（10× 放大）流体超构材料实验样件 CAD 与水力参数对接说明",
+        f"# {args.scale_mm:g} mm 超构材料样件 · CAD 装配与水力参考",
         "",
-        "本交付包将已完成孔隙级 Stokes 验证（1000×1000 / 1250×1250 网格）的流体超构材料设计按低雷诺数几何同构精确放大 **10.0 倍**，用于 SolidWorks / AutoCAD / COMSOL 腔体配画与高精光固化（SLA / DLP / PμSL）3D 打印制备。",
+        "## 1. 几何与来源",
         "",
-        "## 1. 基准几何规格与器件清单",
+        f"有效阵列 {args.scale_mm:g} × {args.scale_mm:g} mm，50 × 50 柱。节距 {pitch_mm:g} mm，"
+        f"背景方柱边长 {bg_w_um:g} μm，柱高 {args.pillar_height_mm:g} mm。"
+        f"底板 {2*B:g} × {2*B:g} × {args.base_thickness_mm:g} mm。DXF 和 STEP 采用毫米，STL 导入时请选择毫米。",
         "",
-        f"- **全局坐标系与单位**：全部 DXF / STEP / STL 均显式采用 **毫米（`mm`）**；原点 `(0, 0)` 严格位于 `50 × 50` 核心多孔阵列几何中心。",
-        f"- **核心多孔阵列域**：`{args.scale_mm:.3f} × {args.scale_mm:.3f} mm`（`[-{0.5*args.scale_mm:.1f}, +{0.5*args.scale_mm:.1f}]² mm`），`50 × 50 = 2,500` 根微柱，单胞节距 `a = {pitch_mm:.3f} mm (800 μm)`，背景/核心基准方柱边长 `{bg_w_um:.1f} μm`，微柱高度 `H = {args.pillar_height_mm:.2f} mm`（`H/a = {args.pillar_height_mm/pitch_mm:.2f}`）。",
-        f"- **防翘曲插件底板**：`{2*B:.3f} × {2*B:.3f} mm`（四周各外扩 `{args.base_margin_mm:.1f} mm` 平整安装压边），厚 `t_base = {args.base_thickness_mm:.2f} mm`（`z ∈ [-{args.base_thickness_mm:.2f}, 0] mm`），微柱位于 `z ∈ [0, +{args.pillar_height_mm:.2f}] mm`。",
-        "- **严格制造红线**：本文 3 款优化样件均通过自动化几何门禁，最小实体壁厚 `h_eff ≥ 80.0 μm`、最小邻柱流道净距 `g_min ≥ 80.0 μm`、零重叠、零自交、STL 单壳水密流形（`Euler = 2, Bodies = 1`）。",
+        "论文布局、V6 对照与文献矩形基准按文件名区分。layouts 下的数组与 QA JSON 中的 SHA-256 "
+        "可用于复查。二维模拟性能只对应同一布局。样件流动性能需独立测试。",
         "",
-        "| 器件文件前缀 | 实验定位 | 实测 `h_eff_min` | 实测 `g_min` | QA 状态 |",
-        "|---|---|---:|---:|:---:|",
+        f"优化设计的名义下限为 {100*pitch_mm:g} μm。下表取各项几何检查的最小值，"
+        "允许 0.05 μm 数值容差。有效厚度采用项目规定的截面取样。数值容差不能充当制造公差。"
+        "临界件需先用试片核实曝光、收缩、排液及盖板间隙。",
+        "",
+        "| 文件前缀 | 方案 | 有效厚度 μm | 净距 μm | 布局 SHA-256 前缀 |",
+        "|---|---|---:|---:|---|",
     ]
     for sp in specs:
         q = qa_map[sp.stem]
         lines.append(
-            f"| `{sp.stem}` | {sp.role_zh} | `{q['h_eff_min_um']:.1f} μm` | `{q['g_min_shapely_um']:.1f} μm` | **{'PASS' if q['overall_qa_pass'] else 'FAIL'}** |"
+            f"| `{sp.stem}` | {sp.role_zh} | {q['min_width_all_checks_um']:.4f} | "
+            f"{q['min_gap_all_checks_um']:.4f} | `{q['layout_sha256'][:16]}` |"
         )
 
     lines += [
         "",
-        "## 2. 目录结构与文件用途",
+        "## 2. 文件用途",
         "",
-        "```text",
-        f"{out_dir.name}/",
-        "├── README_40mm实验样件CAD与水力参数说明.md     # 本文档",
-        "├── QA_Verification_Report.{md,json}            # 全自动几何/间隙/水密/手性质检报告",
-        "├── previews/*_40mm_blueprint.{png,pdf}         # 高清俯视总图 + 5× 微结构放大蓝图",
-        "├── DXF/*.dxf                                   # AutoCAD R2010 2D 矢量图（mm，5 分色图层）",
-        "├── STEP/*_pillars_only_compound.step           # AP214 无底板微柱复合体（z ∈ [0, 1.6] mm）",
-        "├── STEP/*_plugin_insert_with_base.step         # AP214 含防呆倒角底板完整插件（z ∈ [-2.0, 1.6] mm）",
-        "└── STL/*_plugin_insert_with_base.stl           # 高精度二进制单壳水密 STL（直接上机切片）",
-        "```",
+        "完整 CAD 包内含全部 DXF、STEP（独立柱阵及带底板两种装配）、单壳水密 STL、蓝图、"
+        "锁定数组及 QA 报告。STEP 插件是底板和各柱独立接触的实体集合，STL 才是单壳打印模型。",
         "",
-        "- **邮件轻量包 `CAD_Package_40mm_Email_SCAU.zip`（≤ 20 MB）**：含 `README`、`QA_Verification_Report`、全部 `previews/`、全部 `DXF/`，以及核心 `STEP/`（"
-        + "、".join(f"`{s}`" for s in email_step_stems)
-        + "）。",
-        "- **完整打印与全套 3D 包 `CAD_Package_40mm_3DPrint_STL.zip`**：含全部二进制水密打印 `STL` 与全套 8 个 `STEP`（`pillars_only` + `plugin_insert_with_base`）。",
+        "审阅包仅含部分文件。所附 STEP 为 " + ("、".join(f"`{s}`" for s in email_step_stems) or "无") + "。",
         "",
         "## 3. DXF 语义图层说明（AutoCAD R2010, `$INSUNITS = 4`）",
         "",
@@ -1843,11 +1835,14 @@ def write_partner_readme(
         "",
         "## 4. SolidWorks / COMSOL 两种装配方式与防呆朝向规则",
         "",
-        "1. **方式 A — 直接贴合自制六边形观测腔底面（`*_pillars_only_compound.step`）**：仅包含 `z ∈ [0, 1.60] mm` 的 2,500 根光滑微柱实体（已用解析椭圆/圆弧与光滑 B 样条拉伸，避免微平面卡顿），导入后直接以 `z = 0` 面贴合观测腔底板并与 `(0, 0)` 中心对齐即可。",
-        "2. **方式 B — 模块化嵌入式插件（`*_plugin_insert_with_base.step`）**：在观测腔底面预留 `44.2 × 44.2 × 2.0 mm` 沉槽（预留单边 `0.1 mm` 装配间隙，配合顶部盖板压紧微柱顶面 `z = +1.60 mm` 消除顶隙漏流），即可实现 A/B 对照样件（`01` vs `02`）与三叶异形样件（`03` / `04`）在同一流道腔体内的快速换装。",
+        "1. 独立柱阵用于腔体装配，以 z = 0 对齐底板。带底板插件以微柱顶面与盖板贴合。",
+        "2. 选择样件时核对文件前缀、边界条件和布局摘要。不要混用不同版本的仿真记录。",
         f"3. **防呆定位倒角规则（防镜像装反，务必核对！）**：底板在 **俯视图左上角 `(-X, +Y)` = `(-{B:.1f}, +{B:.1f}) mm`** 处切有 **`{args.chamfer_mm:.1f} mm × 45°` 定位倒角**。安装时必须保证 **微柱朝上（`+Z` 朝向观测盖板/相机）**、**倒角位于上游左侧（左上角）**、**主来流沿 `+X` 从左向右流入**。严禁翻转倒扣，否则 `60°` / `22.5°` 旋转器偏转手性与三叶异形边界将发生镜像反转。",
         "",
-        "## 5. 40 × 40 mm 样件水力运行窗口（低雷诺数 Stokes 区）",
+        "## 5. 均匀背景的水力参考",
+        "",
+        "下列估计仅用于规划量程。H/a = 2 取 V6 的 Track A 归档点，其他高度采用近似公式。"
+        "两者在切换处不连续，不用于成品公差预测或六款器件的性能认证。",
         "",
         f"基于本仓库固定方格背景方柱（`w/a = 28/50 = 0.56`）精确标定的无量纲渗透率：2D Stokes 基准 `K0_norm,2D = {hyd['k0_norm_2d']:.6f}`（对应 `K0,2D = {hyd['K0_2d_mm2']:.5f} mm²`），在当前柱高比 `H/a = {hyd['H_over_a']:.2f}` 下经 2.5D Brinkman 顶底壁面阻尼修正后 `K0_norm,eff = {hyd['k0_norm_eff']:.6f}`（`K0,eff / K0,2D = {hyd['brinkman_ratio']*100:.2f}%`，对应等效渗透率 **`K0,eff = {hyd['K0_eff_mm2']:.5f} mm²`**）。按有效过流截面 `W × H = {args.scale_mm:.1f} × {args.pillar_height_mm:.2f} = {args.scale_mm*args.pillar_height_mm:.1f} mm²`、流向长度 `L = {args.scale_mm:.1f} mm` 与孔隙雷诺数 `Re_p = ρ U a / μ ∈ [0.1, 0.5]` 计算如下：",
         "",
@@ -1860,16 +1855,7 @@ def write_partner_readme(
             f"| `{r['U_mm_s']:.3f}` | **`{r['Q_mL_min']:.3f}`** | `{r['dP_eff_Pa']:.2f}` / `{r['dP_2d_Pa']:.2f}` |"
         )
 
-    lines += [
-        "",
-        "> **实验建议与快速改参重导**：",
-        "> - 推荐优先选用 **40% 甘油水溶液**（`Re_p ≈ 0.1–0.3`，对应注射泵流量 `1.6–4.8 mL/min`、进出口压差 `12–35 Pa`），既可显著提升压差传感信噪比与染色示踪稳态速度，又保持惯性非线性可忽略（仓库 Navier-Stokes 基准已证实 `Re_p ≤ 0.5` 时外部散射增量极小）。",
-        "> - 若合作方后续调整相机视场尺寸（如 `30 mm` / `50 mm`）或实测腔体高度 `H`（改变 `H/a`），可直接运行仓库参数化脚本一键重导（并可结合本仓库 2.5D Brinkman 深度预补偿管线同步更新设计）：",
-        ">   ```bash",
-        ">   python scripts/export_partner_cad_package.py --scale-mm 40.0 --pillar-height-mm 1.6 --base-thickness-mm 2.0 --base-margin-mm 2.0",
-        ">   ```",
-        "",
-    ]
+    lines.append("")
 
     (out_dir / "README_40mm实验样件CAD与水力参数说明.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -1877,16 +1863,18 @@ def write_partner_readme(
 # ==============================================================================
 # Stage 5C: Distribution ZIP Packaging (Email <= 20 MB + Full 3DPrint Bundle)
 # ==============================================================================
+def zip_paths(out_dir):
+    return tuple(out_dir.parent / f"{out_dir.name}_{label}.zip" for label in ("Review", "CAD"))
+
+
 def build_distribution_zips(
     out_dir: Path,
     specs: tuple[DeviceSpec, ...],
     args: argparse.Namespace,
     email_limit_mb: float = 19.8,
 ) -> dict[str, Any]:
-    """Package `CAD_Package_40mm_Email_SCAU.zip` (strictly <= 20 MB) and
-    `CAD_Package_40mm_3DPrint_STL.zip` (all STLs + full STEP suite) in `out_dir.parent`."""
-    email_zip = out_dir.parent / "CAD_Package_40mm_Email_SCAU.zip"
-    print_zip = out_dir.parent / "CAD_Package_40mm_3DPrint_STL.zip"
+    """Select files only from this run. Keep the full package independent of the review bundle."""
+    email_zip, print_zip = zip_paths(out_dir)
 
     # Base files always included in Email ZIP
     email_base_files = [
@@ -1894,18 +1882,10 @@ def build_distribution_zips(
         out_dir / "QA_Verification_Report.md",
         out_dir / "QA_Verification_Report.json",
     ]
-    email_base_files += sorted((out_dir / "previews").glob("*"))
+    email_base_files += sorted((out_dir / "layouts").glob("*.npz"))
+    email_base_files += sorted((out_dir / "previews").glob("*.png"))
     email_base_files += sorted((out_dir / "DXF").glob("*.dxf"))
-
-    # Prioritize flagship Experiment A (01) and flagship Experiment B (03) inserts first,
-    # then remaining inserts and pillars_only STEPs as the 20 MB email budget allows.
-    priority_stems = [
-        "01_Circular_Rotator60_Ours_Supershape",
-        "03_Complex_3Lobe_Cloak_Ours",
-        "02_Circular_Rotator60_Baseline_Rect",
-        "04_Complex_3Lobe_Rotator22p5_Ours",
-    ]
-    ordered_specs = sorted(specs, key=lambda s: priority_stems.index(s.stem) if s.stem in priority_stems else 99)
+    ordered_specs = sorted(specs, key=lambda s: (s.stem[:2] not in ("01", "03"), s.mode != "paper_locked"))
     candidate_steps = [out_dir / "STEP" / f"{sp.stem}_plugin_insert_with_base.step" for sp in ordered_specs]
     candidate_steps += [out_dir / "STEP" / f"{sp.stem}_pillars_only_compound.step" for sp in ordered_specs]
     candidate_steps = [p for p in candidate_steps if p.is_file()]
@@ -1921,7 +1901,13 @@ def build_distribution_zips(
     budget_bytes = int(email_limit_mb * 1024 * 1024) - base_bytes - 128 * 1024
     chosen_steps: list[Path] = []
     used = 0
+    if budget_bytes < 0:
+        email_base_files = [f for f in email_base_files if f.suffix != ".png"]
+        base_bytes = sum(compressed_size(p) for p in email_base_files)
+        budget_bytes = int(email_limit_mb * 1024 * 1024) - base_bytes - 128 * 1024
     for sp_file in candidate_steps:
+        if budget_bytes - used < 800_000:
+            break
         cz = compressed_size(sp_file)
         if used + cz <= budget_bytes:
             chosen_steps.append(sp_file)
@@ -1949,11 +1935,8 @@ def finalize_zips(
             if f.is_file():
                 zf.write(f, f"{out_dir.name}/{f.relative_to(out_dir).as_posix()}")
 
-    print_files = [
-        out_dir / "README_40mm实验样件CAD与水力参数说明.md",
-        out_dir / "QA_Verification_Report.md",
-        out_dir / "QA_Verification_Report.json",
-    ]
+    print_files = list(plan["email_base_files"])
+    print_files += sorted(f for f in (out_dir / "previews").glob("*") if f not in print_files)
     print_files += sorted((out_dir / "STL").glob("*.stl"))
     print_files += sorted((out_dir / "STEP").glob("*.step"))
     with zipfile.ZipFile(print_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
@@ -1982,169 +1965,198 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--base-thickness-mm", type=float, default=2.0, help="Anti-warp plugin base plate thickness in mm (default: 2.0)")
     p.add_argument("--base-margin-mm", type=float, default=2.0, help="Flat mounting flange margin around active array in mm (default: 2.0)")
     p.add_argument("--chamfer-mm", type=float, default=2.0, help="Top-left (-X, +Y) 45-deg foolproof chamfer leg length in mm (default: 2.0)")
-    p.add_argument("--all-devices", action="store_true", help="Export all 6 optimized devices + baseline rotator (default: 4 core devices)")
-    p.add_argument("--output-dir", type=str, default=None, help="Output package directory (default: output/CAD_Package_<scale>mm_<mult>x)")
-    p.add_argument("--skip-step", action="store_true", help="Skip 3D STEP generation (for quick DXF/STL/QA iteration)")
-    p.add_argument("--skip-stl", action="store_true", help="Skip 3D STL generation")
-    return p.parse_args(argv)
+    selection = p.add_mutually_exclusive_group()
+    selection.add_argument("--all-devices", action="store_true", help="All six devices and the rectangle baseline")
+    selection.add_argument("--device", choices=sorted({s.device_key for s in DEFAULT_CORE_DEVICES + EXTRA_DEVICES}),
+                           help="One optimized device, without the rectangular baseline")
+    p.add_argument("--source", choices=("paper", "v6", "both"), default="paper",
+                   help="Locked MF-DCO paper layouts (default), original V6 controls, or both")
+    p.add_argument("--boundary", choices=("free", "matched", "both"), default="free")
+    p.add_argument("--policy", choices=INSPECT_POLICIES, default="common")
+    p.add_argument("--layout-npz", type=Path, help="Verify a paper_design NPZ against the named device, boundary and policy")
+    p.add_argument("--jobs", type=int, default=1, help="Independent CAD processes (default 1)")
+    p.add_argument("--output-dir", type=Path, help="Fresh directory under the repo or an absolute path")
+    p.add_argument("--skip-step", action="store_true", help="Partial QA only, no distribution ZIP")
+    p.add_argument("--skip-stl", action="store_true", help="Partial QA only, no distribution ZIP")
+    args = p.parse_args(argv)
+    if args.layout_npz and (not args.device or args.boundary == "both" or args.source != "paper"):
+        p.error("--layout-npz requires --device and a single paper boundary")
+    if args.source == "v6" and (args.boundary != "free" or args.policy != "common"):
+        p.error("V6 controls have no selectable paper policy or boundary")
+    if args.jobs < 1 or not all(math.isfinite(x) and x > 0 for x in (
+            args.scale_mm, args.pillar_height_mm, args.base_thickness_mm, args.base_margin_mm, args.chamfer_mm)):
+        p.error("dimensions and job count must be positive and finite")
+    if args.chamfer_mm > args.base_margin_mm:
+        p.error("chamfer must fit within the flange")
+    return args
+
+
+def selected_specs(args):
+    choices = DEFAULT_CORE_DEVICES + (EXTRA_DEVICES if args.device or args.all_devices else ())
+    specs = []
+    for sp in choices:
+        if sp.mode == "paper_baseline_rect":
+            if not args.device:
+                specs.append(sp)
+            continue
+        if args.device and args.device != sp.device_key:
+            continue
+        label = sp.stem.split("_Ours")[0]
+        title = sp.title_en.split(" — ")[0]
+        if args.source in ("paper", "both"):
+            for boundary in (("free", "matched") if args.boundary == "both" else (args.boundary,)):
+                specs.append(replace(
+                    sp, mode="paper_locked", boundary=boundary,
+                    stem=f"{label}_MF_DCO_{args.policy}_{boundary}",
+                    title_en=f"{title} — MF-DCO {args.policy} / {boundary}",
+                    role_zh=f"论文 MF-DCO · {args.policy} · {boundary}",
+                ))
+        if args.source in ("v6", "both"):
+            specs.append(replace(sp, stem=label + "_V6", title_en=title + " — V6 control",
+                                 role_zh="V6 Current_Full_CoDesign 对照"))
+    return tuple(specs)
+
+
+def prepare_designs(specs, args, td, controls):
+    """Prepare input arrays once. Paper arrays never enter V6 matching."""
+    micro, macro, cap = archived_workflow(td / "v6_mods")
+    if controls["pinned_v6_commit"] != REV:
+        raise ValueError("Mismatched CAD control version")
+    db = paper = None
+    cap_json = {"devices": {"circ_rot": {"Paper_Original": controls["baseline"]}}}
+    if any(sp.mode == "ours_codesign" for sp in specs):
+        folder = ensure_v6_data_dir(td)
+        db = cap.build_unified_current_strict8_db(str(folder))
+        cap_json = json.loads((folder / "capstone_paper_vs_current_results.json").read_bytes())
+    if any(sp.mode == "paper_baseline_rect" for sp in specs):
+        paper = build_or_load_database(str(REPO_ROOT / "reproduction/data/stokes_database_50x50.npz"), N=50)
+    jobs = []
+    for sp in specs:
+        if sp.mode == "paper_locked":
+            des, ref = load_paper_layout(sp.device_key, micro, matched=sp.boundary == "matched",
+                                         policy=args.policy, layout_path=args.layout_npz)
+        else:
+            des, ref = reconstruct_device_design(sp, micro, macro, cap, db, paper, cap_json)
+            baseline = sp.mode == "paper_baseline_rect"
+            pin = controls["baseline"] if baseline else controls["v6"][sp.device_key]
+            if any(ref[k] != val for k, val in pin.items() if k != "key"):
+                raise ValueError(f"Control data changed for {sp.stem}")
+            ref = dict(pin, provenance=dict(
+                source="Paper_Original" if baseline else "Current_Full_CoDesign",
+                V6=REV, key=pin["key"], device=sp.device_key,
+                metrics=[dict(mesh=20, **{k: pin[k] for k in
+                              ("E_worst", "J_core_spectral", "polar_iso_gain", "polar_rot_deg")})],
+            ))
+        if geometry_id(des["unit_shape_id"], des["unit_params"]) != ref["provenance"]["key"]:
+            raise ValueError(f"Unexpected source layout for {sp.stem}")
+        jobs.append((sp, des, ref))
+    return jobs
+
+
+def file_sha256(path):
+    h = hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def export_one(task):
+    sp, des, ref, args, out, work = task
+    micro, macro, _ = archived_workflow(work)
+    prov = ref["provenance"]
+    print(f"[START] {sp.stem} {prov['key']}", flush=True)
+    layout = out / "layouts" / f"{sp.stem}.npz"
+    arrays = dict(unit_shape_id=des["unit_shape_id"], unit_params=des["unit_params"],
+                  shell=des["shell_mask"], key=prov["key"])
+    if sp.mode == "paper_locked":
+        arrays.update(idx=des["idx"], **{k: prov[k] for k in ("arm", "stage", "policy", "limit_method")})
+    np.savez_compressed(layout, **arrays)
+    with np.load(layout, allow_pickle=False) as frozen:
+        if not all(np.array_equal(frozen[k], value) for k, value in arrays.items()):
+            raise ValueError(f"Serialized layout mismatch for {sp.stem}")
+
+    files = [layout]
+    dense, dxf_cache, stl_cache, splines = {}, {}, {}, {}
+    dims = (args.scale_mm, args.pillar_height_mm, args.base_thickness_mm,
+            args.base_margin_mm, args.chamfer_mm)
+    dxf = out / "DXF" / f"{sp.stem}.dxf"
+    export_device_dxf(dxf, sp, des, micro, dims[0], *dims[3:], dense, dxf_cache)
+    files.append(dxf)
+    step_paths = [None, None]
+    schema = {}
+    if not args.skip_step:
+        for i, suffix in enumerate(("pillars_only_compound", "plugin_insert_with_base")):
+            path = out / "STEP" / f"{sp.stem}_{suffix}.step"
+            stats = export_device_step(path, sp, des, micro, *dims, bool(i), dense, splines)
+            schema[("step_pillars_qa", "step_insert_qa")[i]] = stats["schema"]
+            step_paths[i] = path
+            files.append(path)
+    stl = stl_info = None
+    if not args.skip_stl:
+        stl = out / "STL" / f"{sp.stem}_plugin_insert_with_base.stl"
+        stl_info = export_device_stl(stl, des, micro, *dims, dense, stl_cache)
+        files.append(stl)
+    print(f"[READBACK] {sp.stem}", flush=True)
+    qa = run_device_qa(sp, des, ref, micro, macro, *dims, dxf, *step_paths,
+                       stl, stl_info, dense, dxf_cache, stl_cache)
+    for key, method in schema.items():
+        qa[key]["schema_action"] = method
+    qa["sha256"] = {p.relative_to(out).as_posix(): file_sha256(p) for p in files}
+    qa["complete"] = not (args.skip_step or args.skip_stl)
+    print(f"[QA] {sp.stem} pass={qa['overall_qa_pass']} "
+          f"min width={qa['min_width_all_checks_um']:.4f} gap={qa['min_gap_all_checks_um']:.4f} um", flush=True)
+    (out / "checks" / f"{sp.stem}.json").write_text(json.dumps(qa, indent=2, allow_nan=False) + "\n",
+                                                  encoding="utf8")
+    prefix = out / "previews" / f"{sp.stem}_40mm_blueprint"
+    render_device_blueprint(prefix.with_suffix(".png"), prefix.with_suffix(".pdf"), sp, des, qa,
+                            ref, micro, *dims, dense, dxf_cache)
+    return qa
 
 
 def main(argv: list[str] | None = None) -> int:
-    t_all = time.time()
+    t0 = time.time()
     args = parse_args(argv)
-    mult = args.scale_mm / DOMAIN_SIZE_MM
-    if args.output_dir:
-        out_dir = Path(args.output_dir)
-        if not out_dir.is_absolute():
-            out_dir = REPO_ROOT / out_dir
-    else:
-        scale_tag = f"{int(round(args.scale_mm))}" if abs(args.scale_mm - round(args.scale_mm)) < 1e-6 else f"{args.scale_mm:.1f}"
-        mult_tag = f"{int(round(mult))}" if abs(mult - round(mult)) < 1e-6 else f"{mult:.1f}"
-        out_dir = REPO_ROOT / "output" / f"CAD_Package_{scale_tag}mm_{mult_tag}x"
-
-    out_dir.mkdir(parents=True, exist_ok=True)
-    specs = DEFAULT_CORE_DEVICES + EXTRA_DEVICES if args.all_devices else DEFAULT_CORE_DEVICES
-
-    print(
-        f"[CAD Export] Target: {out_dir} | {len(specs)} devices | "
-        f"Active={args.scale_mm:.2f} mm (a={args.scale_mm/N_UNITS:.3f} mm), "
-        f"H={args.pillar_height_mm:.2f} mm, t_base={args.base_thickness_mm:.2f} mm, "
-        f"margin={args.base_margin_mm:.2f} mm, chamfer={args.chamfer_mm:.2f} mm",
-        flush=True,
-    )
-
+    specs = selected_specs(args)
+    name = f"CAD_Package_{args.scale_mm:g}mm_{args.source}"
+    if args.source != "v6":
+        name += f"_{args.policy}_{args.boundary}"
+    name += "_all" if args.all_devices else "_" + (args.device or "core")
+    out = REPO_ROOT / (args.output_dir or Path("output", name))
+    if ((out.exists() and any(out.iterdir())) or any(p.exists() for p in zip_paths(out))):
+        raise FileExistsError(f"Use a fresh --output-dir to keep previous deliveries separate: {out}")
+    controls = json.loads((REPO_ROOT / "verification/data/cad_controls.json").read_bytes())
+    print(f"[CAD] {out} | {len(specs)} designs | Gmsh {gmsh.__version__}", flush=True)
     with tempfile.TemporaryDirectory(prefix="hydrometa_cad_") as td:
-        td_path = Path(td)
-        micro, macro, cap_mod = archived_workflow(td_path / "v6_mods")
-        v6_data_dir = ensure_v6_data_dir(td_path)
+        work = Path(td)
+        prepared = prepare_designs(specs, args, work, controls)
+        for folder in ("layouts", "checks", "DXF", "STEP", "STL", "previews"):
+            (out / folder).mkdir(parents=True, exist_ok=True)
+        tasks = [(*job, args, out, work / "v6_mods") for job in prepared]
+        if args.jobs == 1:
+            reports = list(map(export_one, tasks))
+        else:
+            with ProcessPoolExecutor(max_workers=min(args.jobs, len(tasks))) as pool:
+                reports = list(pool.map(export_one, tasks))
+    hyd = compute_hydraulic_table(args.scale_mm, args.pillar_height_mm, {
+        "a1_micro_brinkman_depth": {"by_depth": {"160um": controls["track_a_160um"]}}})
+    return finish_package(out, specs, args, reports, hyd, t0)
 
-        cap_json = json.loads((v6_data_dir / "capstone_paper_vs_current_results.json").read_text(encoding="utf-8"))
-        track_a_json = json.loads((v6_data_dir / "track_a_brinkman_reynolds_results.json").read_text(encoding="utf-8"))
-        db_unified = cap_mod.build_unified_current_strict8_db(str(v6_data_dir))
-        paper50_db = build_or_load_database(str(REPO_ROOT / "reproduction" / "data" / "stokes_database_50x50.npz"), N=50)
-        print(f"[Stage 1] Loaded unified strict-8um catalog ({len(db_unified['Kxx']):,} rows) & Zhu-2026 baseline DB.", flush=True)
 
-        dense_cache: dict = {}
-        rdp_dxf_cache: dict = {}
-        rdp_stl_cache: dict = {}
-        sp_cache: dict = {}
-
-        qa_list: list[dict[str, Any]] = []
-        qa_map: dict[str, dict[str, Any]] = {}
-        reconstructed: list[tuple[DeviceSpec, dict[str, Any], dict[str, Any]]] = []
-
-        for spec in specs:
-            print(f"\n--- Processing {spec.stem} ({spec.device_key}, {spec.mode}) ---", flush=True)
-            des, ref_ev = reconstruct_device_design(spec, micro, macro, cap_mod, db_unified, paper50_db, cap_json)
-            reconstructed.append((spec, des, ref_ev))
-
-            # 1. DXF
-            dxf_path = out_dir / "DXF" / f"{spec.stem}.dxf"
-            dxf_res = export_device_dxf(
-                dxf_path, spec, des, micro,
-                args.scale_mm, args.base_margin_mm, args.chamfer_mm,
-                dense_cache, rdp_dxf_cache,
-            )
-            print(f"  [DXF ] {dxf_path.name} ({dxf_res['bytes']/1e6:.2f} MB in {dxf_res['elapsed_s']:.2f}s)", flush=True)
-
-            # 2. STEP (two assembly modes)
-            step_pillars_path: Path | None = out_dir / "STEP" / f"{spec.stem}_pillars_only_compound.step"
-            step_insert_path: Path | None = out_dir / "STEP" / f"{spec.stem}_plugin_insert_with_base.step"
-            if not args.skip_step:
-                sp_res = export_device_step(
-                    step_pillars_path, spec, des, micro,
-                    args.scale_mm, args.pillar_height_mm, args.base_thickness_mm,
-                    args.base_margin_mm, args.chamfer_mm, include_base=False,
-                    dense_cache=dense_cache, sp_cache=sp_cache,
-                )
-                print(
-                    f"  [STEP] {step_pillars_path.name} ({sp_res['bytes']/1e6:.2f} MB, "
-                    f"{sp_res['n_solids']} solids in {sp_res['elapsed_s']:.2f}s)",
-                    flush=True,
-                )
-
-                si_res = export_device_step(
-                    step_insert_path, spec, des, micro,
-                    args.scale_mm, args.pillar_height_mm, args.base_thickness_mm,
-                    args.base_margin_mm, args.chamfer_mm, include_base=True,
-                    dense_cache=dense_cache, sp_cache=sp_cache,
-                )
-                print(
-                    f"  [STEP] {step_insert_path.name} ({si_res['bytes']/1e6:.2f} MB, "
-                    f"{si_res['n_solids']} solids in {si_res['elapsed_s']:.2f}s)",
-                    flush=True,
-                )
-            else:
-                if not step_pillars_path.is_file():
-                    step_pillars_path = None
-                if not step_insert_path.is_file():
-                    step_insert_path = None
-
-            # 3. Watertight Binary STL
-            stl_path: Path | None = out_dir / "STL" / f"{spec.stem}_plugin_insert_with_base.stl"
-            stl_res: dict[str, Any] | None = None
-            if not args.skip_stl:
-                stl_res = export_device_stl(
-                    stl_path, des, micro,
-                    args.scale_mm, args.pillar_height_mm, args.base_thickness_mm,
-                    args.base_margin_mm, args.chamfer_mm,
-                    dense_cache, rdp_stl_cache,
-                )
-                print(
-                    f"  [STL ] {stl_path.name} ({stl_res['bytes']/1e6:.2f} MB, "
-                    f"{stl_res['n_faces']:,} faces in {stl_res['elapsed_s']:.2f}s)",
-                    flush=True,
-                )
-            elif not stl_path.is_file():
-                stl_path = None
-
-            # 4. Automated QA Gate
-            qa = run_device_qa(
-                spec, des, ref_ev, micro, macro,
-                args.scale_mm, args.pillar_height_mm, args.base_thickness_mm,
-                args.base_margin_mm, args.chamfer_mm,
-                dxf_path, step_pillars_path, step_insert_path, stl_path, stl_res,
-                dense_cache, rdp_dxf_cache, rdp_stl_cache,
-            )
-            qa_list.append(qa)
-            qa_map[spec.stem] = qa
-            print(
-                f"  [QA  ] PASS={qa['overall_qa_pass']} | h_eff={qa['h_eff_min_um']:.2f} um | "
-                f"g_min={qa['g_min_shapely_um']:.2f} um | ovlp={qa['n_overlaps_shapely']} | "
-                f"self_int={qa['n_self_intersections']} | chord(DXF/STL)={qa['max_dxf_chord_error_um']:.3f}/{qa['max_stl_chord_error_um']:.3f} um | "
-                f"STL_wt={qa['stl_qa'].get('watertight_manifold_ok')}",
-                flush=True,
-            )
-
-            # 5. Engineering Blueprint Preview (PNG + PDF)
-            png_path = out_dir / "previews" / f"{spec.stem}_40mm_blueprint.png"
-            pdf_path = out_dir / "previews" / f"{spec.stem}_40mm_blueprint.pdf"
-            render_device_blueprint(
-                png_path, pdf_path, spec, des, qa, ref_ev, micro,
-                args.scale_mm, args.pillar_height_mm, args.base_thickness_mm,
-                args.base_margin_mm, args.chamfer_mm,
-                dense_cache, rdp_dxf_cache,
-            )
-            print(f"  [VIEW] {png_path.name} & {pdf_path.name}", flush=True)
-
-        # Stage 4 & 5 reports + ZIP bundles
-        hyd = compute_hydraulic_table(args.scale_mm, args.pillar_height_mm, track_a_json)
-        write_qa_report(out_dir, qa_list, args, hyd)
-        # Write initial README, plan email STEP budget, update README with exact email STEP list, then zip!
-        write_partner_readme(out_dir, specs, qa_map, args, hyd, [f"{sp.stem}_plugin_insert_with_base.step" for sp in specs])
-        zip_plan = build_distribution_zips(out_dir, specs, args, email_limit_mb=19.8)
-        write_partner_readme(out_dir, specs, qa_map, args, hyd, [p.name for p in zip_plan["chosen_steps"]])
-        zip_info = finalize_zips(out_dir, zip_plan)
-
-    print(
-        f"\n[DONE] Completed in {time.time() - t_all:.1f}s | ALL QA PASS = {all(q['overall_qa_pass'] for q in qa_list)}\n"
-        f"  Email ZIP  : {zip_info['email_zip_path']} ({zip_info['email_zip_mb']:.2f} MB, STEPs={zip_info['email_included_steps']})\n"
-        f"  3DPrint ZIP: {zip_info['print_zip_path']} ({zip_info['print_zip_mb']:.2f} MB)",
-        flush=True,
-    )
-    if not all(q["overall_qa_pass"] for q in qa_list):
-        print("[ERROR] One or more QA gate checks failed! See QA_Verification_Report.md.", file=sys.stderr)
+def finish_package(out, specs, args, reports, hyd, t0):
+    write_qa_report(out, reports, args, hyd)
+    if not all(q["overall_qa_pass"] for q in reports):
+        print("[FAIL] QA failed. No distribution ZIP written.", file=sys.stderr)
         return 1
+    if not all(q["complete"] for q in reports):
+        print("[PARTIAL] Skipped formats. No distribution ZIP written.")
+        return 0
+    qa_map = {q["stem"]: q for q in reports}
+    write_partner_readme(out, specs, qa_map, args, hyd, [])
+    plan = build_distribution_zips(out, specs, args)
+    write_partner_readme(out, specs, qa_map, args, hyd, [p.name for p in plan["chosen_steps"]])
+    info = finalize_zips(out, plan)
+    print(f"[PASS] {len(reports)} designs in {time.time()-t0:.1f}s | {info}", flush=True)
     return 0
 
 

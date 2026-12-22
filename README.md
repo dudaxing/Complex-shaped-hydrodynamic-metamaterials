@@ -12,12 +12,12 @@ Reproducible numerical modeling, reduced-order Stokes interface condensation (**
 
 ### Tier 1 — Zero-MKL Offline Verification & Layout Export (~15 s, no `pypardiso`, no `.git` required)
 
-All **213 unit tests**, offline benchmark summaries, and SHA-256-verified $50\times 50$ layout exports run out of the box with standard `numpy`, `scipy`, and `matplotlib` (also verified automatically via [GitHub Actions CI](.github/workflows/ci.yml)):
+The core tests, offline benchmark summaries and SHA-256-verified $50\times 50$ layout exports run with `numpy`, `scipy` and `matplotlib`. [CI](.github/workflows/ci.yml) runs the CAD-dependent round trips separately.
 
 ```bash
 pip install -r requirements.txt
 
-# Run all 213 unit tests (reproduction core + V1–V5 + all 7 verification tracks + paper_design CLI)
+# Run the unit tests. Optional CAD tests run when the CAD dependencies are installed.
 python -B -m unittest discover -s verification -t . -p "test_*.py"
 
 # Inspect the 12-arm paper-mainline vs. SI benchmark summary (zero PDE solves)
@@ -26,6 +26,21 @@ python -B -m verification.paper_design inspect
 # Reconstruct, SHA-256 verify, and export any locked 50x50 metamaterial layout
 python -B -m verification.paper_design inspect --arm circ_cloak_free --policy common --output circ_cloak_free.npz
 ```
+
+### 40 mm CAD from locked designs
+
+Use a source checkout for the archived layouts. The [CAD guide and six-device checks](verification/CAD_MFDCO_ZH.md) describe the design hashes, measured clearances, Gmsh round trips, and process limitations.
+
+```bash
+python -m pip install ".[cad]"
+python -B scripts/export_partner_cad_package.py --device circ_cloak --layout-npz circ_cloak_free.npz
+
+# Compare six devices under both boundary conditions, six V6 controls and the reference rotator
+git fetch origin v6-tomas-supershapes
+python -B scripts/export_partner_cad_package.py --all-devices --source both --boundary both --jobs 4
+```
+
+The default is the paper's plain/common free-boundary decision. Select `--source v6` to reproduce the original controls. All CAD formats must pass readback before the exporter writes distribution archives.
 
 ### Tier 2 — Recommended Paper-Mainline Design Pipeline (`verification/paper_design.py`)
 

@@ -7,6 +7,22 @@ on:
     branches: [main]
 
 jobs:
+  cad-roundtrip:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        gmsh: ["4.15.2", "5.0.0"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Test real CAD round trips and locked layout checks
+        run: |
+          python -m pip install ".[cad]" "gmsh==${{ matrix.gmsh }}"
+          python -B -m unittest verification.test_cad_layout verification.test_cad_readback verification.test_cad_step verification.test_export_partner_cad
+
   verify:
     runs-on: ubuntu-latest
     strategy:

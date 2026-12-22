@@ -1,5 +1,7 @@
 # 论文发表与审稿复现指南（Paper Mainline vs. Supplementary Information）
 
+从论文锁定布局制作 40 mm 样件，参见[布局来源、V6 对照与六款器件的 CAD 回读验证](verification/CAD_MFDCO_ZH.md)。样件标识应同时包含器件、边界条件、策略、几何 SHA-256 和尺寸参数。
+
 本指南面向论文撰写、投稿审稿人与外部复现者，将本仓库的 8 个阶段研究工作清晰划分为**论文主线（Main Text Core）**与**补充材料 / 消融与负面结论（Supplementary Information, SI）**，并给出**推荐的轻量级设计主流程（`verification/paper_design.py`）**及三级可复现验证协议。
 
 ---

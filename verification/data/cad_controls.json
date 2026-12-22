@@ -1,0 +1,128 @@
+{
+  "pinned_v6_commit": "38a13bf75838086cfc32d3edddf1dfb49212e1e2",
+  "track_a_160um": {
+    "K0_raw": 0.008379239799298372,
+    "K0_over_K0_2d": 0.9382073560259093
+  },
+  "v6": {
+    "circ_rot": {
+      "key": "63a2fd02836fd74e1232496a7e2c4e5fd4bf923914f63f3c13fdd1e235a88a7c",
+      "shape_counts": {
+        "Rectangle": 188,
+        "Ellipse": 70,
+        "Capsule": 168,
+        "Superellipse": 120,
+        "Fish": 8,
+        "Gielis": 314
+      },
+      "h_eff_min_um": 8.0,
+      "min_clearance_um": 8.14221418443708,
+      "E_worst": 0.10801020369771842,
+      "J_core_spectral": 0.07745964898314119,
+      "polar_iso_gain": 0.9843608532860672,
+      "polar_rot_deg": 55.61808695793803
+    },
+    "comp_cloak": {
+      "key": "995ed87ac46012149587ff8eeafd19db8b169c6f9d492b835c4d5e73e08c39e5",
+      "shape_counts": {
+        "Rectangle": 78,
+        "Ellipse": 65,
+        "Capsule": 40,
+        "Superellipse": 47,
+        "Fish": 59,
+        "Gielis": 329
+      },
+      "h_eff_min_um": 8.0,
+      "min_clearance_um": 8.338071962049563,
+      "E_worst": 0.03523374544224183,
+      "J_core_spectral": 0.007399435257037229,
+      "polar_iso_gain": 0.36872666563535084,
+      "polar_rot_deg": 0.10310397173557097
+    },
+    "comp_rot": {
+      "key": "08d9138f6af30e7c3ed642d82af73b9adab976ee88df3c124f1f22e44dfcd5a7",
+      "shape_counts": {
+        "Rectangle": 71,
+        "Ellipse": 120,
+        "Capsule": 7,
+        "Superellipse": 34,
+        "Fish": 110,
+        "Gielis": 276
+      },
+      "h_eff_min_um": 8.047713856773363,
+      "min_clearance_um": 10.269740668941674,
+      "E_worst": 0.02146041192561552,
+      "J_core_spectral": 0.0013977665062125935,
+      "polar_iso_gain": 1.0001216541683242,
+      "polar_rot_deg": 22.51482975928853
+    },
+    "circ_cloak": {
+      "key": "05901ed73b7a2b8388454d8075709f28b64beb71fd9d379d3c5a140f4bf5e0a4",
+      "shape_counts": {
+        "Rectangle": 128,
+        "Ellipse": 100,
+        "Capsule": 80,
+        "Superellipse": 64,
+        "Fish": 48,
+        "Gielis": 448
+      },
+      "h_eff_min_um": 8.0,
+      "min_clearance_um": 10.011580009609133,
+      "E_worst": 0.038602442281020125,
+      "J_core_spectral": 0.004107356417348053,
+      "polar_iso_gain": 0.37197630016673044,
+      "polar_rot_deg": -7.350772519362509e-11
+    },
+    "circ_conc": {
+      "key": "a70b6d7bf01c59c0a60bd368d3e96ac98f1f93a150bc4aa871b0e23ecca0416e",
+      "shape_counts": {
+        "Rectangle": 64,
+        "Ellipse": 124,
+        "Capsule": 48,
+        "Superellipse": 48,
+        "Fish": 56,
+        "Gielis": 528
+      },
+      "h_eff_min_um": 8.000587250081018,
+      "min_clearance_um": 16.345458012206365,
+      "E_worst": 0.032939435684559544,
+      "J_core_spectral": 0.004355444654160278,
+      "polar_iso_gain": 1.4956895841844675,
+      "polar_rot_deg": 2.9933159585134185e-10
+    },
+    "comp_conc": {
+      "key": "a85daf9619ca0b83e06ce90f54f3f18ba41689bb1f70ecca440d2022ab08154e",
+      "shape_counts": {
+        "Rectangle": 53,
+        "Ellipse": 131,
+        "Capsule": 26,
+        "Superellipse": 56,
+        "Fish": 75,
+        "Gielis": 345
+      },
+      "h_eff_min_um": 8.0,
+      "min_clearance_um": 15.221858686505275,
+      "E_worst": 0.027834535576928762,
+      "J_core_spectral": 0.009320759869410417,
+      "polar_iso_gain": 1.6452083129831332,
+      "polar_rot_deg": 0.14406112624202058
+    }
+  },
+  "baseline": {
+    "key": "0fca1de7ec600689ac768a100e34a6232d636bb069fd1330ae34742a41141490",
+    "shape_counts": {
+      "Rectangle": 868,
+      "Ellipse": 0,
+      "Capsule": 0,
+      "Superellipse": 0,
+      "Fish": 0,
+      "Gielis": 0
+    },
+    "h_eff_min_um": 12.8,
+    "min_clearance_um": 11.756964922254232,
+    "E_worst": 0.20710538467904632,
+    "J_core_spectral": 0.47423016045252625,
+    "polar_iso_gain": 0.8669910330547872,
+    "polar_rot_deg": 31.703294492725593
+  }
+}

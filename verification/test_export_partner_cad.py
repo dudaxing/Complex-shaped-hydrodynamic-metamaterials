@@ -1,7 +1,8 @@
 """Lightweight unit tests for the 40 mm (10x) industrial CAD export pipeline."""
 
 import importlib.util
-import math
+from unittest.mock import patch
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -83,6 +84,68 @@ class TestExportPartnerCadPackage(unittest.TestCase):
         self.assertAlmostEqual(args.base_margin_mm, 2.0)
         self.assertAlmostEqual(args.chamfer_mm, 2.0)
         self.assertFalse(args.all_devices)
+        self.assertEqual((args.source, args.policy, args.boundary), ("paper", "common", "free"))
+
+    def test_control_identity_and_unique_stems(self):
+        m = self.mod
+        specs = m.selected_specs(m.parse_args(["--source", "both", "--boundary", "both", "--all-devices"]))
+        self.assertEqual(len(specs), 19)
+        self.assertEqual(len({s.stem for s in specs}), 19)
+        for device in {s.device_key for s in specs}:
+            group = [s for s in specs if s.device_key == device]
+            self.assertEqual([s.boundary for s in group if s.mode == "paper_locked"], ["free", "matched"])
+            self.assertEqual(sum(s.mode == "ours_codesign" for s in group), 1)
+        self.assertEqual(sum(s.mode == "paper_baseline_rect" for s in specs), 1)
+
+    def test_no_zip_for_skips_or_failure(self):
+        m = self.mod
+        with patch.object(m, "write_qa_report"), patch.object(m, "build_distribution_zips") as pack:
+            for passed, complete in ((True, False), (False, False), (False, True)):
+                records = [dict(overall_qa_pass=passed, complete=complete)]
+                self.assertEqual(m.finish_package(None, (), None, records, {}, 0), int(not passed))
+            pack.assert_not_called()
+
+    def test_mixed_shape_roundtrip_and_critical_width(self):
+        """Regression for reversed half-circles and overshooting periodic splines."""
+        from verification.cad_step import audit_step
+        from verification.cad_readback import profile_thickness_um
+        from verification.paper_design import inspect_arm
+        from shapely.geometry import Polygon
+        m = self.mod
+        # Import the same geometry code in isolation, without registering a new
+        # archived_workflow path in the process running all other test suites.
+        with tempfile.TemporaryDirectory() as tmp:
+            from verification.study_lattice_mfdco import archived_workflow
+            import sys
+            old_modules = set(sys.modules)
+            import verification
+            previous = list(verification.__path__)
+            try:
+                micro = archived_workflow(Path(tmp) / "src")[0]
+                a = inspect_arm("circ_rot_free")[0]
+                ids, p = a["unit_shape_id"], a["unit_params"]
+                ij = [tuple(np.argwhere(ids == k)[0]) for k in range(6)] + [(25, 40), (14, 10), (35, 11)]
+                des = dict(unit_shape_id=np.array([ids[k] for k in ij]).reshape(3, 3),
+                           unit_params=np.array([p[k] for k in ij]).reshape(3, 3, 9),
+                           shell_mask=np.ones((3, 3), bool))
+                path = Path(tmp) / "all.step"
+                with patch.object(m, "N_UNITS", 3):
+                    m.export_device_step(path, m.DEFAULT_CORE_DEVICES[0], des, micro,
+                                         2.4, 1.6, 2., 2., 2., True, {}, {})
+                base = Polygon(m.chamfered_base_polygon_mm(2.4, 2., 2.))
+                qa = audit_step(path, 1.6, base, 2., des=des, micro=micro, scale_mm=2.4)
+                self.assertTrue(qa["ok"], qa)
+                self.assertEqual(qa["checked_cells"], 9)
+                for k in set(map(tuple, np.argwhere(ids == 5))):
+                    if min(p[k][:2]) > .2:
+                        continue
+                    poly = m._get_rdp_local_mm(micro, 5, p[k], .8, .00075, {}, {})
+                    self.assertGreaterEqual(profile_thickness_um(5, poly), 79.95)
+            finally:
+                verification.__path__[:] = previous
+                for name in set(sys.modules) - old_modules:
+                    if name.startswith("verification.") and str(tmp) in str(getattr(sys.modules[name], "__file__", "")):
+                        sys.modules.pop(name)
 
 
 if __name__ == "__main__":
