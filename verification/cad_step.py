@@ -98,7 +98,7 @@ def _read_profiles(path, pillar_height_mm, base_polygon, base_thickness_mm):
     import gmsh
     from shapely.geometry import Polygon
 
-    gmsh.initialize()
+    gmsh.initialize(readConfigFiles=False)
     try:
         gmsh.option.setNumber("General.Terminal", 0)
         gmsh.option.setString("Geometry.OCCTargetUnit", "MM")

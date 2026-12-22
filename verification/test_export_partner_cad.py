@@ -84,7 +84,20 @@ class TestExportPartnerCadPackage(unittest.TestCase):
         self.assertAlmostEqual(args.base_margin_mm, 2.0)
         self.assertAlmostEqual(args.chamfer_mm, 2.0)
         self.assertFalse(args.all_devices)
+        self.assertEqual(args.source, "paper")
         self.assertEqual((args.source, args.policy, args.boundary), ("paper", "common", "free"))
+
+    def test_rdp_sub_floor_curved_shape_does_not_bloat_to_dense(self):
+        class ThinEllipse:
+            @staticmethod
+            def shape_local_polygon(sid, p, n_pts):
+                ang = np.linspace(0.0, 2.0 * np.pi, n_pts, endpoint=False)
+                return np.column_stack([0.5 * p[0] * np.cos(ang), 0.5 * p[1] * np.sin(ang)])
+
+        # Thin ellipse with width 0.06*0.8 mm = 48 um (< 80 um): must stay simplified, not dump 2,880 pts
+        pv = np.array([0.40, 0.06, 0.0, 0, 0, 0, 0, 0, 0], dtype=float)
+        poly = self.mod._get_rdp_local_mm(ThinEllipse(), 1, pv, 0.8, 0.00075, {}, {})
+        self.assertLess(len(poly), 200)
 
     def test_control_identity_and_unique_stems(self):
         m = self.mod
