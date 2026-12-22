@@ -14,6 +14,9 @@ env/
 # Reference journal PDF (copyrighted / large binary)
 *.pdf
 
+# Generated industrial CAD delivery packages (STEP/STL/DXF/ZIP — regenerate via scripts/export_partner_cad_package.py)
+output/
+
 # OS & IDE artifacts
 .DS_Store
 Thumbs.db
