@@ -8,6 +8,10 @@ Reproducible numerical modeling, reduced-order Stokes interface condensation (**
 
 ---
 
+## Manufacturing-aware reoptimization
+
+The [six-device comparison and reproduction guide](verification/FABRICATION_ZH.md) follows the [discrete robust optimization derivation](verification/FAB_MODEL_ZH.md) and [R6 adjoint verification](verification/FAB_ADJOINT_ZH.md). The [six new layouts](verification/data/fab_winners.npz) are separate research outputs. The original paper designs and partner CAD remain unchanged. Each new layout uses the same three-start budget, exact nominal whole-array calibration, and a two-grid evaluation across 53 scenarios.
+
 ## Manufacturing tolerance study
 
 The [Chinese study and reproduction guide](verification/TOLERANCE_ZH.md) compares all 18 locked 40 mm layouts under wall shifts, rounding, local shrinkage, height changes and lid gaps. It separates feature and clearance limits from hydraulic ranking. See the [model derivation](verification/TOL_MODEL_ZH.md), [per-layout decisions](verification/data/tol_decision.csv) and [numerical evidence](verification/data/tol_study.json). The pressure estimates assume open affine loading. The stress scenarios carry no measured production probabilities.
