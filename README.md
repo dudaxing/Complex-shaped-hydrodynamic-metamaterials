@@ -29,7 +29,7 @@ python -B -m verification.paper_design inspect --arm circ_cloak_free --policy co
 
 ### 40 mm CAD from locked designs
 
-Use a source checkout for the archived layouts. The [CAD guide and six-device checks](verification/CAD_MFDCO_ZH.md) describe the design hashes, measured clearances, Gmsh round trips, and process limitations.
+Use a source checkout for the archived layouts. The [CAD guide and six-device checks](verification/CAD_MFDCO_ZH.md) describe the design hashes, measured clearances, Gmsh round trips, and process limitations. See the [3D acceptance and traceability report](verification/CAD_PRISM_ZH.md) for the [STEP derivation](verification/CAD_STEP_ZH.md), [disk-probe study](verification/CAD_PROCESS_ZH.md) and [individual cells requiring review](verification/data/cad_manufacturing_cells.csv).
 
 ```bash
 python -m pip install ".[cad]"

@@ -1,5 +1,5 @@
 {
-  "exporter_sha256": "1136cc91d15f692921ba9070c00b6a88c5a7f2010cdc400ff6fa3689bd46e0df",
+  "exporter_sha256": "44aec94fcbad5a112c04d9c7cc1b85b946c6e4ee79600b3f9249cdd44caaaa30",
   "parameters": {
     "scale_mm": 40.0,
     "pitch_mm": 0.8,
@@ -10,21 +10,145 @@
   },
   "versions": {
     "4.15.2": {
-      "generated_utc": "2026-12-23T05:35:42Z",
+      "generated_utc": "2026-12-23T07:54:14Z",
       "cases": {
         "free": 6,
         "matched": 6,
         "v6": 6,
         "rect": 1
+      },
+      "runtime": {
+        "python": "3.14.3",
+        "implementation": "CPython",
+        "platform": "win32",
+        "architecture": "AMD64",
+        "dependencies": {
+          "numpy": "2.4.3",
+          "scipy": "1.17.1",
+          "shapely": "2.2.0",
+          "gmsh": "4.15.2",
+          "ezdxf": "1.4.5",
+          "mapbox-earcut": "2.1.0",
+          "trimesh": "5.2.6",
+          "matplotlib": "3.10.9",
+          "Pillow": "12.1.1"
+        }
+      },
+      "started_utc": "2026-12-23T07:44:32.639847+00:00",
+      "run_sha256": "8a29e442277103c21485f08bae192c536d5b9688a892387e532127bfb1331925",
+      "manifest_sha256": "0feaa52e1e0e49764dd92c9b81c917b33e0236dff86c7fb9ec52053ee71b007c",
+      "step_sha256": {
+        "circ_rot/free/pillars": "8a427582781a9c32ccba81ac2c0f0ec9d6d2503a06900b09d0bc6fe7de93b6ab",
+        "circ_rot/free/insert": "8136e0b2bcdff3a2e03ec49c0c1cf75bba5df5e64884e60e7e0b91835924cdf5",
+        "circ_rot/matched/pillars": "6fe83b546a86efea691f54f2159767cd7e8c8c939786b0c5d4ecb0264f868431",
+        "circ_rot/matched/insert": "261668e1a555f424de60240bed7ed70257d0f672a43105b55ccad0cc5dc620f9",
+        "circ_rot/v6/pillars": "33221836ac91a14003b5482157a8228ac04d6e7f60bc9696e0df45a2b5f41d71",
+        "circ_rot/v6/insert": "faf3514c94c7263af36eb959db64fed83c136722f86b5368f2ff683038b751d2",
+        "circ_rot/rect/pillars": "72347dba1f1a5a153725f5914eeb6e6fc8bbfb8ebb6fedbd9dafa3c092788ed0",
+        "circ_rot/rect/insert": "4f6d4579315ae249b40a9f7b0e55e35faa8fbe37b1cb394db35aa1a5082f9331",
+        "comp_cloak/free/pillars": "57c37fb2e740c8b29735973a630048cf183bc57453d1b12dc53cca72015d6816",
+        "comp_cloak/free/insert": "feded7546a911c76662af13e282d384a5c8e615ca4e5043673b88cbc0eff688f",
+        "comp_cloak/matched/pillars": "209f274a53ebda30f1e7e5898909be4e93aae6810e2165ac2b5f7729003d91f0",
+        "comp_cloak/matched/insert": "7f5f8fac6a364ad913bbee61330c09a295cccd775d7bc9e7bee43740115608fb",
+        "comp_cloak/v6/pillars": "51c1dcaa229b032360f95dc80fd9de202983fd72d98db7d80dcdbca63f8b4278",
+        "comp_cloak/v6/insert": "168c83e176b832e71afea9c9feb033810eedacda7d39730d0914fdc02161877d",
+        "comp_rot/free/pillars": "779d80fa9c5f771520803fd6d012f7059115b37091be06ee678bb17642fe6998",
+        "comp_rot/free/insert": "dde4f4f6195db76ff92171bbe0eb5569a24818a9ea9898e6acc2d85ff8834e31",
+        "comp_rot/matched/pillars": "4b9730445f7e1762fd8f630b948fb6520877c5487e5a2e803505452886655f13",
+        "comp_rot/matched/insert": "eaffd8f0eb8616687758dd951017b1ca2342de5b457172946ab0933fc6691409",
+        "comp_rot/v6/pillars": "36a798fb6d1f2e0c2696fa730441a56b652e1f0cc6ef499228f5d4e8be411857",
+        "comp_rot/v6/insert": "f415c43078fdf0213c5b2e295b0718cdcf6a8b4704fa933213dd0cdb484cb6e1",
+        "circ_cloak/free/pillars": "14766724562bb25c11207d99d3fb0e0334e23869e95449cffa84b624d0c1368d",
+        "circ_cloak/free/insert": "8f35ff6ab27b647fac52c2a1f5bf9809b573d8bed1d729edce6fff5dacb25cac",
+        "circ_cloak/matched/pillars": "b5f505c4563c79b008a17dd3671fefe355fa1f85798790da33aef23b48719ad2",
+        "circ_cloak/matched/insert": "0e1f1fbee4eccaf7f64f28d02f3898f4210b4f980db322552f946a4ecfd73391",
+        "circ_cloak/v6/pillars": "ed58de19136c62c523ed854725f42b3af7476f32ff3a4ed426dc1095426e3771",
+        "circ_cloak/v6/insert": "a41c906c012279ebe801c673237b603dc3b745dbf37089587e47870dc804dc26",
+        "circ_conc/free/pillars": "7c6793186d663ff06c1dd739c95f0765dbe4921dd9bcbf9211a8a7a3d16d6286",
+        "circ_conc/free/insert": "bcc36a19be55a4a8411831823a992b276500936de30264f69cc2f8a457746777",
+        "circ_conc/matched/pillars": "2ca6d0c4b1d52e2ee4a74ecedbbc06aa190ec3450cc95e6dc7b137b61da718e1",
+        "circ_conc/matched/insert": "858ed0029f6a3d46908425630f0e33269d38eeaf2e539cc6b12ad7a99b503f62",
+        "circ_conc/v6/pillars": "09c7a4277a8f8d0eeb7fbec9969dcd055a24032e0dbdb8c51b98ca1d238845c0",
+        "circ_conc/v6/insert": "3158d3cb2bfb200f9728b248d61e4d7d375d5f5f41eda5230151ffbe030a0260",
+        "comp_conc/free/pillars": "a4a7f7e3d3805a5dfa8ac10d2098eb929b37fdd3c92e319f880894c69219fc63",
+        "comp_conc/free/insert": "fba670f9480d0edd7a4b2f4a44ca8b00efa30308c6b29a83a6c52729c991a87f",
+        "comp_conc/matched/pillars": "0d3d0f67e3ebcde2dd0c0feb7ecb4cc4c9d5b3d44becd36b33a24e15fb357f69",
+        "comp_conc/matched/insert": "a5db25d0f18a62453cd3f4f3e0b39f7a6c55628c2981a3454218a2b1e811a725",
+        "comp_conc/v6/pillars": "4329d0f967af07cf9561e7ccf08da5047f7375abb73efd22f895ff91fc2737c0",
+        "comp_conc/v6/insert": "808b6bc231cd1d5a7f28821a0fda0a42e59d6e0861349b9af6f20f04af848c80"
+      },
+      "step": {
+        "solids_checked": 95019,
+        "side_faces": 375729,
+        "occ_raw_over_1pct": 218,
+        "max_section_error_um": 8.708224873223894e-09,
+        "max_volume_rel_error": 1.5765166949677223e-14,
+        "max_side_area_rel_error": 6.661338147750939e-16,
+        "max_refinement_rel_error": 3.841400858662308e-05,
+        "max_occ_raw_volume_rel_error": 0.024030668187295268,
+        "max_occ_cap_vs_refined_rel_error": 0.005055983257213237,
+        "max_occ_volume_vs_refined_rel_error": 0.024505890680174502,
+        "max_base_volume_rel_error": 6.661338147750939e-14,
+        "max_base_side_area_rel_error": 9.348077867343818e-14
+      },
+      "manufacturing": {
+        "checked_cells": 47500,
+        "review_layouts": 17,
+        "short_layouts": 7,
+        "zero_margin_layouts": 14,
+        "flagged_by_shape": {
+          "0": 576,
+          "2": 479,
+          "5": 24
+        },
+        "short_union": 24,
+        "short_profiles": 2,
+        "r20_degenerate": 0,
+        "r20_empty": 0,
+        "r20_split": 0,
+        "r20_fluid_connected": 19,
+        "r20_max_opening_loss_pct": 2.2359261754081063,
+        "r20_max_opening_deviation_um": 49.97775227276724,
+        "r40_degenerate": 1055,
+        "r40_empty": 0,
+        "r40_split": 0,
+        "r40_fluid_connected": 19,
+        "r40_max_opening_loss_pct": 17.476451692163835,
+        "r40_max_opening_deviation_um": 107.26826105933296,
+        "source_min_chord_um": 66.8922779603672,
+        "source_short": 9,
+        "dxf_min_chord_um": 65.84742676914712,
+        "dxf_short": 9,
+        "pillars_min_chord_um": 3.0700015705960038,
+        "pillars_short": 24,
+        "insert_min_chord_um": 3.0700015705960038,
+        "insert_short": 24,
+        "stl_min_chord_um": 65.0172740895098,
+        "stl_short": 9
+      },
+      "worst_occ_raw": {
+        "device": "comp_conc",
+        "variant": "matched",
+        "role": "pillars",
+        "relative_error": 0.024030668187295268,
+        "imported_tag": 1366,
+        "center_mm": [
+          2.0000000000000004,
+          -7.600032513175073,
+          0.8000000000000002
+        ],
+        "native_volume_mm3": 0.17365166069389687,
+        "native_area_times_height_mm3": 0.16957662117804462,
+        "refined_volume_mm3": 0.16955572967397514
       },
       "cell_relative_residual": 4.3499153225618137e-14,
       "serialized_profiles": 190000,
       "step_action": "native-ap214",
       "step_files": 38,
       "full": {
-        "name": "P0_Final4_CAD.zip",
-        "bytes": 447422648,
-        "sha256": "abbc7c4dbd477d041fedf54fe6d1f5609a4efcea1930dc36719c795cf599a030",
+        "name": "P0_Prism4_CAD.zip",
+        "bytes": 447444206,
+        "sha256": "44b449bf3e095d3182f57204a242e1c397e1450645354def9e49a94c80d87b56",
         "members_by_extension": {
           ".dxf": 19,
           ".json": 3,
@@ -38,9 +162,9 @@
       },
       "review": [
         {
-          "name": "P0_Final4_Review.zip",
-          "bytes": 19993500,
-          "sha256": "63e7c5fb59fc48e0910a8dcd453b4722e06359cd09c8975e191bff17f75e6c6d",
+          "name": "P0_Prism4_Review.zip",
+          "bytes": 19781843,
+          "sha256": "83cdbda2eceafab18ebf4ecb52c011e8c4b98471099c86947c242f0479e387ef",
           "members_by_extension": {
             ".dxf": 19,
             ".json": 3,
@@ -50,24 +174,157 @@
             ".png": 19
           }
         }
-      ]
+      ],
+      "gauss": {
+        "occurrences": 218,
+        "max_relative_errors": {
+          "gauss_delta_volume_rel": 4.700242994815085e-08,
+          "gauss_delta_side_area_rel": 1.100482993621199e-08,
+          "refined_vs_gauss_volume_rel": 6.692613951919668e-08,
+          "refined_vs_gauss_side_area_rel": 4.2128853194878246e-07
+        }
+      }
     },
     "5.0.0": {
-      "generated_utc": "2026-12-23T05:35:32Z",
+      "generated_utc": "2026-12-23T07:53:56Z",
       "cases": {
         "free": 6,
         "matched": 6,
         "v6": 6,
         "rect": 1
       },
+      "runtime": {
+        "python": "3.14.3",
+        "implementation": "CPython",
+        "platform": "win32",
+        "architecture": "AMD64",
+        "dependencies": {
+          "numpy": "2.4.3",
+          "scipy": "1.17.1",
+          "shapely": "2.2.0",
+          "gmsh": "5.0.0",
+          "ezdxf": "1.4.5",
+          "mapbox-earcut": "2.1.0",
+          "trimesh": "5.2.6",
+          "matplotlib": "3.10.9",
+          "Pillow": "12.1.1"
+        }
+      },
+      "started_utc": "2026-12-23T07:44:33.294615+00:00",
+      "run_sha256": "27e1a5ca190316e8a442cbded2e6d96f8872b08492654f8ebd7a233842c878fb",
+      "manifest_sha256": "74bdc1767f672eb873b00dae85f37b6bb90ac5e1dc39eec5d65fd9c84e43e32f",
+      "step_sha256": {
+        "circ_rot/free/pillars": "100e7b76a09ea58ea2855dfe56bf6724353e58624adfaebf892c06f79801a27c",
+        "circ_rot/free/insert": "ef46a55bb9d21b51a7727c4ce29736ec337cd2391b1b98c9ac0b50d84dfa41d5",
+        "circ_rot/matched/pillars": "1559cb9e42832010a230bad0c0c816244ae62d950ea956523f522927b4bfd32e",
+        "circ_rot/matched/insert": "ac24117726e5e28ee3b51db31f7ce4d38da5d616454d4e4f6e62614b9e8af1ad",
+        "circ_rot/v6/pillars": "46ffa3393b07ad228a9e1b7078066cff75e5e2030677a85710b1cdf77161da24",
+        "circ_rot/v6/insert": "fce168e2aa7fccc6a70907fb5a0917365c079562ca9551203013ba030cec2b39",
+        "circ_rot/rect/pillars": "289a1346f645b40edab9454f87051d169de43e6aa9a3dafa7f38ddbe6588a052",
+        "circ_rot/rect/insert": "b43033de1cd763cbb54efc98d1614e5e9ba3d0328044ba3a7721b82e98001ed4",
+        "comp_cloak/free/pillars": "c8eccfd3a54b93bbb019e6146608e06e13b94c8521c9d773b999f8a7f7b64a1c",
+        "comp_cloak/free/insert": "b944688d3ef84b8e2b4aae1c8cc58ca7769f9f44d6e6026099bb91f2cc10cec1",
+        "comp_cloak/matched/pillars": "55a5fefd8fc972d9ecd61106ec272136072d2eef47e2cb73a7d36b1441edf7b5",
+        "comp_cloak/matched/insert": "8eca401415ac1f37ed747f118a980443d6d52086fc9366f9a582969f3e293e5f",
+        "comp_cloak/v6/pillars": "958301ea80620dff6a1ef41451a409545eb9b5c9d644f16b71dabe2a7fdfcb06",
+        "comp_cloak/v6/insert": "7beabd6cef751c810acaa0af2020fd2b2f2a3d13c12b4538212c95370d33c7bf",
+        "comp_rot/free/pillars": "60cdd8c6dd3657d9985038003931fa8bf715fbf6f7b73695e978d0951cf8daea",
+        "comp_rot/free/insert": "a8106975dbb64c7afebfd72ef4ed8a89b38b0460b19d0d37bfea97f14204c0e9",
+        "comp_rot/matched/pillars": "b95cb3bac639fba76d8128541e10119fb7a86a2489ddb5b3185031c2ab574cee",
+        "comp_rot/matched/insert": "e1be454dfbf5e13c351683a5575536595cf926af2ad9d18ed604144be38b906a",
+        "comp_rot/v6/pillars": "e128ce337baa666ec8b6904ac2c7d71e7bc003a64960753558bd1a9e76d31e4a",
+        "comp_rot/v6/insert": "537231be8a6f8d9e3f121180cdac028304eea14d0c5ffc684edb86afa91a3811",
+        "circ_cloak/free/pillars": "170f05a90162397cc01fb8b3bafb9b3fa35eedd1123f710b860e573fa18b359a",
+        "circ_cloak/free/insert": "a1d25623c34ae5ff9cbd14b9a5cd8fc87749f79ca13cf30956a3212082bcade0",
+        "circ_cloak/matched/pillars": "c140086429264ae2e8c0bb59d752e83246f7a159b60e202c6ecc365b97efcf91",
+        "circ_cloak/matched/insert": "c948c5dccbe918f487c4e79d6aed30191e587025e64669e8539817a74b997cb6",
+        "circ_cloak/v6/pillars": "b03cc71e4f289f4f3ad21fdcfa62c764fa77385abae323943b51c4f400ceb2cd",
+        "circ_cloak/v6/insert": "abfad1a9732bfeeb1ef8db261447207a01ddc24bae121adc3c31b86689826f9c",
+        "circ_conc/free/pillars": "ec677f62d3382ea6c87af13489127651eb6f7f04cd34fc3ff0074e6838bf379b",
+        "circ_conc/free/insert": "903eab2b9f041fc76a3f546fb7fd03b53fa635806d8cfe5f27022a40c24ed1a9",
+        "circ_conc/matched/pillars": "b1402883801ca8f9e74d25a273c65b5df79886ed79e0f780dcf8d7e4ee5151ec",
+        "circ_conc/matched/insert": "d3aa21463326d68e61affcce37f0338f2f34e926a787a6228fde545fbbea1686",
+        "circ_conc/v6/pillars": "33fba9fbc43f91ab6e208b4ce834f3de421dab49985fedc71143e771c519e1a3",
+        "circ_conc/v6/insert": "a2bf7e91377ccbb27ef0c4103b4249e72ebdc4e2dc753ce9a567ef96d8150893",
+        "comp_conc/free/pillars": "51b9f24dcfeaa07b6daf94f8d2304f80f437987ca084c7e39a1e2f3e85ad707d",
+        "comp_conc/free/insert": "bca5471c141f8b2a32f291e2639b4b7d2f998fe5f5384d962983d55a2d35a9d8",
+        "comp_conc/matched/pillars": "39dec7e727adbde05c0987e31c757755e2bb0b72d70f78b8f1d71683fa6fe0fd",
+        "comp_conc/matched/insert": "2b859472fab02efc6fcea9e699d1e039f0c1069062fe7b17e17305dfab0eac42",
+        "comp_conc/v6/pillars": "52e70bb405cc1a50b38234f305b925adaf7444d9f5e8302ec2d8a605352b5e54",
+        "comp_conc/v6/insert": "8035ac5420f2dfc0369d8a34060df682b0c348919c6cf1411a611e922bca88d8"
+      },
+      "step": {
+        "solids_checked": 95019,
+        "side_faces": 375729,
+        "occ_raw_over_1pct": 218,
+        "max_section_error_um": 8.708224873223894e-09,
+        "max_volume_rel_error": 1.5765166949677223e-14,
+        "max_side_area_rel_error": 6.661338147750939e-16,
+        "max_refinement_rel_error": 3.841400858662308e-05,
+        "max_occ_raw_volume_rel_error": 0.024030668187295268,
+        "max_occ_cap_vs_refined_rel_error": 0.005055983257213237,
+        "max_occ_volume_vs_refined_rel_error": 0.024505890680174502,
+        "max_base_volume_rel_error": 6.661338147750939e-14,
+        "max_base_side_area_rel_error": 9.348077867343818e-14
+      },
+      "manufacturing": {
+        "checked_cells": 47500,
+        "review_layouts": 17,
+        "short_layouts": 7,
+        "zero_margin_layouts": 14,
+        "flagged_by_shape": {
+          "0": 576,
+          "2": 479,
+          "5": 24
+        },
+        "short_union": 24,
+        "short_profiles": 2,
+        "r20_degenerate": 0,
+        "r20_empty": 0,
+        "r20_split": 0,
+        "r20_fluid_connected": 19,
+        "r20_max_opening_loss_pct": 2.2359261754081063,
+        "r20_max_opening_deviation_um": 49.97775227276724,
+        "r40_degenerate": 1055,
+        "r40_empty": 0,
+        "r40_split": 0,
+        "r40_fluid_connected": 19,
+        "r40_max_opening_loss_pct": 17.476451692163835,
+        "r40_max_opening_deviation_um": 107.26826105933296,
+        "source_min_chord_um": 66.8922779603672,
+        "source_short": 9,
+        "dxf_min_chord_um": 65.84742676914712,
+        "dxf_short": 9,
+        "pillars_min_chord_um": 3.0700015705960038,
+        "pillars_short": 24,
+        "insert_min_chord_um": 3.0700015705960038,
+        "insert_short": 24,
+        "stl_min_chord_um": 65.0172740895098,
+        "stl_short": 9
+      },
+      "worst_occ_raw": {
+        "device": "comp_conc",
+        "variant": "matched",
+        "role": "pillars",
+        "relative_error": 0.024030668187295268,
+        "imported_tag": 1366,
+        "center_mm": [
+          2.0000000000000004,
+          -7.600032513175073,
+          0.8000000000000002
+        ],
+        "native_volume_mm3": 0.17365166069389687,
+        "native_area_times_height_mm3": 0.16957662117804462,
+        "refined_volume_mm3": 0.16955572967397514
+      },
       "cell_relative_residual": 4.3499153225618137e-14,
       "serialized_profiles": 190000,
       "step_action": "recovered-occt8-ap214",
       "step_files": 38,
       "full": {
-        "name": "P0_Final5_CAD.zip",
-        "bytes": 447423126,
-        "sha256": "302f8a55d4543e0cc0ec8235e9e7b52c0ab968b75c033d3934aa5da9f8cfb683",
+        "name": "P0_Prism5_CAD.zip",
+        "bytes": 447444799,
+        "sha256": "6291ea096124c27dcf1112db18a44f55e03f2ac576c297ef84b19b7e2134a4dc",
         "members_by_extension": {
           ".dxf": 19,
           ".json": 3,
@@ -81,9 +338,9 @@
       },
       "review": [
         {
-          "name": "P0_Final5_Review.zip",
-          "bytes": 19993498,
-          "sha256": "959642e599970b824e8385c0a9b2636723b5fe195dbe99aba094591d0af559d8",
+          "name": "P0_Prism5_Review.zip",
+          "bytes": 19781934,
+          "sha256": "e79972872a458f6a98c8ef47183a06b76e2564e7f9b968c984e57028e403fd01",
           "members_by_extension": {
             ".dxf": 19,
             ".json": 3,
@@ -93,8 +350,54 @@
             ".png": 19
           }
         }
-      ]
+      ],
+      "gauss": {
+        "occurrences": 218,
+        "max_relative_errors": {
+          "gauss_delta_volume_rel": 4.700242994815085e-08,
+          "gauss_delta_side_area_rel": 1.100482993621199e-08,
+          "refined_vs_gauss_volume_rel": 6.692613951919668e-08,
+          "refined_vs_gauss_side_area_rel": 4.2128853194878246e-07
+        }
+      }
     }
+  },
+  "snapshot": {
+    "source_sha256": "7243fa44dfd839586c8b636e43e9b2eab868ac963e991a83dd33018a1fe7ed6f",
+    "inputs_sha256": "60ccb34f7c9d3acae63e7af41acb63ae05337895d1acd1659f276645670e1db8",
+    "git": {
+      "head": "bc9d1760f9031442789307b3492445bf3dac7538",
+      "dirty_paths": []
+    },
+    "pinned_v6_commit": "38a13bf75838086cfc32d3edddf1dfb49212e1e2",
+    "source_files": 167,
+    "input_files": 11
+  },
+  "csv_sha256": {
+    "cad_prism_matrix.csv": "1c15b2ddd1ff7ab829aaa2623a835c1d92a16b8a15accb26d1a84198e4cca7b7",
+    "cad_manufacturing_cells.csv": "770ed00417548362ba5820e79a00f0c8f975abcc5f7d23f0d82e627ae2966fc2",
+    "cad_occ_quadrature.csv": "1a2223a26acdfda05b4145576240786e47ef703b325dbf400589f62118d79ba7",
+    "cad_probe_convergence.csv": "56ce8dd5e4d222357ac574586208ba79bb94fb75c26a653d552e6381e7f244d2",
+    "cad_chord_refinement.csv": "46ea1c1a664aca7cd55b1bfb67a054d12697e85b8ec57d7db82316ccb1402c78",
+    "cad_matrix.csv": "0b7ebe5289a1c7120fefb7082d2b597b8f0234408e55bd0aa63c67827f545585"
+  },
+  "max_relative_step_writer_difference": {
+    "volume_mm3": 0.0,
+    "side_area_mm2": 0.0
+  },
+  "max_chord_writer_difference_um": {
+    "source_min_chord_um": 0.0,
+    "dxf_min_chord_um": 0.0,
+    "pillars_min_chord_um": 0.0,
+    "insert_min_chord_um": 0.0,
+    "stl_min_chord_um": 0.0
+  },
+  "max_flagged_chord_writer_difference_um": {
+    "source_chord_um": 0.0,
+    "dxf_chord_um": 0.0,
+    "pillars_chord_um": 0.0,
+    "insert_chord_um": 0.0,
+    "stl_chord_um": 0.0
   },
   "max_abs_writer_difference": {
     "max_profile_error_um": 0.0,
@@ -220,5 +523,10 @@
         "dP_eff_Pa": 35.21083445960619
       }
     ]
+  },
+  "analysis_sources": {
+    "verification/cad_matrix.py": "eb5569eee6a5a3b04ee5549d6d6a00f5cfbdace48e9b5f93697d144ac28ccfd9",
+    "verification/cad_regression.py": "047f5bbc454c2f005f7145d278a78c63c9c68aeba336cd864e4a58bd88302b1d",
+    "verification/test_cad_chord.py": "6f34d4e1e6f889b3d14e89c8e2f95ec6b7959919ee2c2f011413ddacf61931b8"
   }
 }

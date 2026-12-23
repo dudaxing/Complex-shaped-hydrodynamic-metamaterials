@@ -80,3 +80,122 @@ class CadMatrixTests(unittest.TestCase):
                 self.assertEqual(b[kind + "_schema"], "recovered-occt8-ap214")
                 for field in ("_max_profile_error_um", "_h_eff_min_um", "_g_min_um"):
                     self.assertAlmostEqual(float(a[kind+field]), float(b[kind+field]), delta=.01)
+
+
+class TestPrismEvidence(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.proof = json.loads((DATA / "cad_delivery_regression.json").read_bytes())
+
+        def load(name):
+            with (DATA / name).open(encoding="utf8") as stream:
+                return list(csv.DictReader(stream))
+
+        cls.table = load("cad_prism_matrix.csv")
+        cls.flags = load("cad_manufacturing_cells.csv")
+        cls.mass = load("cad_occ_quadrature.csv")
+        cls.keys = {(q["gmsh"], q["device"], q["variant"]): q["key"] for q in load("cad_matrix.csv")}
+
+    def test_run_and_evidence_bindings(self):
+        from hashlib import sha256
+        p = self.proof
+        for name in ("source_sha256", "inputs_sha256"):
+            self.assertRegex(p["snapshot"][name], "^[0-9a-f]{64}$")
+        self.assertRegex(p["snapshot"]["git"]["head"], "^[0-9a-f]{40}$")
+        self.assertEqual(p["snapshot"]["git"]["dirty_paths"], [])
+        self.assertEqual(set(p["csv_sha256"]), {f"cad_{name}.csv" for name in (
+            "matrix", "prism_matrix", "manufacturing_cells", "occ_quadrature",
+            "probe_convergence", "chord_refinement")})
+        for name, digest in p["csv_sha256"].items():
+            self.assertEqual(sha256((DATA / name).read_bytes()).hexdigest(), digest, name)
+        self.assertEqual(len({v["run_sha256"] for v in p["versions"].values()}), 2)
+        for gmsh, v in p["versions"].items():
+            self.assertEqual(v["runtime"]["dependencies"]["gmsh"], gmsh)
+            self.assertEqual(len(v["step_sha256"]), 38)
+            self.assertRegex(v["manifest_sha256"], "^[0-9a-f]{64}$")
+        self.assertLessEqual(max(p["max_relative_step_writer_difference"].values()), 1e-8)
+        self.assertLessEqual(max(p["max_flagged_chord_writer_difference_um"].values()), .01)
+
+    def test_prism_and_probe_counts(self):
+        from .cad_matrix import STEP_LIMITS
+        self.assertEqual(len(self.table), 38)
+        self.assertEqual({(r["gmsh"], r["device"], r["variant"]): r["key"] for r in self.table}, self.keys)
+        for row in self.table:
+            pair = (row["device"], row["variant"])
+            cells = [c for c in self.flags if (c["device"], c["variant"]) == pair]
+            self.assertEqual(sum(c["r40_degenerate"] == "True" for c in cells), int(row["r40_degenerate"]))
+            self.assertEqual(sum(c["short"] == "True" for c in cells), int(row["short_union"]))
+            self.assertEqual(row["requires_geometry_review"], str(bool(cells)))
+            self.assertEqual(row["process_qualification"], "unverified")
+            self.assertAlmostEqual(float(row["r40_pair_gap_remaining_um"]),
+                                   2*float(row["bilateral_gap_margin_um"]), places=9)
+            for prefix in ("r20_", "r40_"):
+                self.assertEqual(row[prefix+"fluid_connected"], "True")
+                self.assertEqual(int(row[prefix+"empty"]) + int(row[prefix+"split"]), 0)
+                self.assertGreater(float(row[prefix+"wall_gap_remaining_um"]), 0)
+            self.assertEqual(int(row["r20_degenerate"]), 0)
+            for fmt, count in (("pillars", 2500), ("insert", 2501)):
+                self.assertEqual(int(row[fmt+"_solids_checked"]), count)
+                for name, tol in STEP_LIMITS.items():
+                    self.assertTrue(0 <= float(row[fmt+"_"+name]) <= tol)
+            self.assertEqual(int(row["insert_side_faces"]) - int(row["pillars_side_faces"]), 5)
+            for field, model in (("volume_mm3", 3868.), ("side_area_mm2", 344+4*2**.5)):
+                delta = float(row["insert_"+field])-float(row["pillars_"+field])
+                self.assertAlmostEqual(delta/model, 1., delta=1e-8)
+        for version, evidence in self.proof["versions"].items():
+            items = [r for r in self.table if r["gmsh"] == version]
+            for name, expected in (("solids_checked", 95019), ("side_faces", 375729), ("occ_raw_over_1pct", 218)):
+                total = sum(int(q[f+"_"+name]) for q in items for f in ("insert", "pillars"))
+                self.assertEqual(total, expected)
+                self.assertEqual(total, evidence["step"][name])
+            for col, expected in (("r40_degenerate", 1055), ("source_short", 9), ("short_union", 24)):
+                self.assertEqual(sum(int(q[col]) for q in items), expected)
+                self.assertEqual(expected, evidence["manufacturing"][col])
+            self.assertEqual(sum(q["requires_geometry_review"] == "True" for q in items), 17)
+
+    def test_warning_locations_and_profiles(self):
+        from collections import Counter
+        self.assertEqual(len(self.flags), 1079)
+        self.assertEqual(len({(q["device"], q["variant"], q["i"], q["j"]) for q in self.flags}), 1079)
+        self.assertEqual(Counter(q["shape"] for q in self.flags), {"0": 576, "2": 479, "5": 24})
+        by_profile = Counter()
+        for cell in self.flags:
+            self.assertTrue(all(0 <= int(cell[k]) < 50 for k in ("i", "j")))
+            p = json.loads(cell["local_parameters"])
+            self.assertEqual(len(p), 8)
+            if cell["short"] == "True":
+                self.assertEqual(cell["shape"], "5")
+                by_profile[cell["local_parameters"]] += 1
+                self.assertAlmostEqual(float(cell["pillars_chord_um"]), float(cell["insert_chord_um"]), delta=.01)
+                if cell["source_chord_um"]:
+                    self.assertAlmostEqual(float(cell["source_chord_um"]), 66.892278, delta=.001)
+                else:
+                    self.assertAlmostEqual(float(cell["insert_chord_um"]), 3.070002, delta=.001)
+            else:
+                self.assertEqual(cell["r40_degenerate"], "True")
+                self.assertAlmostEqual(800*min(p[:2]), 80., delta=1e-10)
+        self.assertEqual(sorted(by_profile.values()), [9, 15])
+
+    def test_quadrature_replay_and_corruption(self):
+        from copy import deepcopy
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from .cad_matrix import _occ_recheck, _save_csv
+        self.assertEqual(len(self.mass), 436)
+        self.assertEqual(len({(r["device"], r["variant"], r["i"], r["j"]) for r in self.mass}), 109)
+        with TemporaryDirectory() as td:
+            folder = Path(td)
+            inputs = [DATA / "cad_occ_quadrature.csv"]
+            _save_csv(folder / "cad_prism_matrix.csv", self.table)
+            proof = deepcopy(self.proof)
+            _occ_recheck(proof, inputs, folder)
+            self.assertEqual(proof, self.proof)
+            bad = folder / "bad.csv"
+            for name, value, error in (("step_sha256", "0"*64, "another STEP"),
+                                       ("gauss1024_volume_mm3", "12.34", "comparison|integration")):
+                _save_csv(bad, [dict(self.mass[0], **{name: value}), *self.mass[1:]])
+                with self.assertRaisesRegex(ValueError, error):
+                    _occ_recheck(proof, [bad], folder)
+            _save_csv(bad, self.mass[:-1])
+            with self.assertRaisesRegex(ValueError, "Missing or extra"):
+                _occ_recheck(proof, [bad], folder)

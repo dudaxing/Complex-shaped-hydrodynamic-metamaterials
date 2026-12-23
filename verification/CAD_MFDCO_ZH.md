@@ -1,5 +1,7 @@
 # 40 mm 样件的布局、几何与制造核验
 
+[三维验收与双版本回归](CAD_PRISM_ZH.md) · [STEP 直挤出证明和反例](CAD_STEP_ZH.md) · [微柱制造判据与数值实验](CAD_PROCESS_ZH.md)
+
 ## 1. 先指定要验证的设计
 
 默认入口从 [paper_design](paper_design.py) 读取 `plain/common`、自由边界的已锁定决策。六款器件对应圆形和复杂边界的旋转器、隐身器、聚流器。默认四件为圆形旋转器、文献矩形基准、复杂隐身器、复杂旋转器。使用 `--all-devices` 加入另外三款。下列命令均在完整源码仓库根目录执行。
@@ -30,16 +32,17 @@ python -B scripts/export_partner_cad_package.py --replay output/single_cloak/rep
 python -B scripts/export_partner_cad_package.py --replay output/single_cloak/replay.json --scale-mm 20.5 --pillar-height-mm 0.82 --base-margin-mm 1.5 --chamfer-mm 1
 ```
 
-第一条命令按原参数重导到新的同级目录。第二条按显式指定的尺寸生成新规格，未指定的尺寸沿用原值。重导会恢复来源、器件列表、边界、策略和外部 NPZ 选择，拒绝改写选择条件。外部输入使用交付包内的冻结副本，无需原机器上的文件。存在交付清单时，先核对配方及所用外部布局副本的摘要，再从归档重新计算所有决策身份。即使某些策略恰好选中同一布局，也要核对提案和选中索引。局部导出的配方保留跳过项，局部结果不能用于交付。
+第一条命令按原参数重导到新的同级目录。第二条按显式指定的尺寸生成新规格，未指定的尺寸沿用原值。重导会恢复来源、器件列表、边界、策略和外部 NPZ 选择，拒绝改写选择条件。外部输入使用交付包内的冻结副本，无需原机器上的文件。完整配方必须带原交付清单，先核对配方及所用外部布局副本的摘要，再从归档重新计算所有决策身份。即使某些策略恰好选中同一布局，也要核对提案和选中索引。局部导出的配方保留跳过项，局部结果不能用于交付。
 
 ### 从文件到两类 ZIP
 
 [打包检查](cad_delivery.py) 将每件的布局、DXF、两种 STEP、STL、PNG 和 PDF 与逐件 SHA-256 对照，另查两个 QA 报告、合作方说明与重导配方。完整包包含全部文件和 `delivery_manifest.json`。工作目录中 `checks` 的逐件记录必须与总报告相等，ZIP 内只放总报告。发布前重新读取 ZIP，核对文件集合与每个成员的字节摘要。哈希用于发现同一批次内部的文件错配，对外交换时还应核对独立记录的整包摘要。
 
-每个审阅 ZIP 严格小于 20,000,000 字节。每卷重复包含清单、文档、所有冻结布局及配方。先分配必需的 DXF，再依次考虑 PNG、PDF 和 STEP。每次更改 STEP 列表后按最终说明与清单重算容量。必需文件超限时按器件分卷，若单件仍超限则停止交付。STL 仅随完整包发送。核对解压目录及其同级原始 ZIP 可运行以下命令。
+每个审阅 ZIP 严格小于 20,000,000 字节。每卷重复包含清单、文档、所有冻结布局及配方。先分配必需的 DXF，再依次考虑 PNG、PDF 和 STEP。每次更改 STEP 列表后按最终说明与清单重算容量。必需文件超限时按器件分卷，若单件仍超限则停止交付。STL 仅随完整包发送。下列命令分别检查原始目录及其同级 ZIP、单个无需解压的完整包。若有来自独立可信渠道的整包摘要，可附加 `--sha256` 和该摘要。
 
 ```bash
-python -B -c "from verification.cad_delivery import verify_delivery; print(verify_delivery('output/single_cloak')['gmsh_version'])"
+python -B -m verification.cad_delivery output/single_cloak
+python -B -m verification.cad_delivery output/single_cloak_CAD.zip
 ```
 
 ## 2. 怎样确认论文和 CAD 用的是同一布局
@@ -61,15 +64,15 @@ $$
 | 对象 | 核对内容 | 允许的最大双向采样轮廓偏差 |
 |---|---|---:|
 | DXF | 毫米单位、壳层和背景图层、解析椭圆和圆弧、闭合多段线、倒角 | 0.5 μm |
-| STEP 柱阵 | AP214、毫米、2,500 个 B-Rep 实体、各柱上下端盖位置及轮廓 | 0.5 μm |
+| STEP 柱阵 | AP214、毫米、2,500 个 B-Rep 实体、端盖、侧壁拓扑、分层截面、体积与侧面积 | 0.5 μm |
 | STEP 插件 | 另加独立底板，共 2,501 个实体，检查高度、相接面和倒角 | 0.5 μm |
 | STL | float32 三角网格上下轮廓、底板、法向、单壳水密、Euler 数 2，体积相对差小于 0.05% | 1.0 μm |
 
-[轮廓核验](cad_readback.py) 以冻结几何函数的 2,880 点轮廓为参考，矩形直接取顶点。两条闭合折线 P、Q 的误差取 P 顶点到 Q 最近线段距离的最大值，再与反向结果取大。计算包括实际文件反解的弧线与样条采样。这个离散量不构成连续曲面的严格误差界。两种 STEP 都重新导入 OCC，并匹配同一实体的上、下端盖。没有把文件字符串计数当作几何通过依据。
+[轮廓核验](cad_readback.py) 以冻结几何函数的 2,880 点轮廓为参考，矩形直接取顶点。两条闭合折线 P、Q 的误差取 P 顶点到 Q 最近线段距离的最大值，再与反向结果取大。计算包括实际文件反解的弧线与样条采样。这个离散量不构成连续曲面的严格误差界。两种 STEP 都重新导入 OCC，并检查同一实体的上、下端盖、侧壁和接缝。单件还须通过直挤出恒等式与曲边加密检查。双版本后处理再校核插件与柱阵的差量、整件几何和原生积分异常。
 
 [STEP 兼容处理](cad_step.py) 保留原生 AP214 头。只在 OCCT 8 写出空 FILE_SCHEMA、DATA 内具有唯一 automotive_design 2000 协议、匹配的应用上下文、毫米长度单位和实体时恢复声明。恢复只改空头，DATA 字节不变。冲突或未知协议拒绝处理。Gmsh 5 可能以不同顺序返回底部边，按端点重新成环后验证。
 
-这轮检查也修正了三个与格式版本无关的问题。
+导出器还保留以下几何处理。
 
 1. 胶囊两端各用两个 90° 圆弧，显式经过最外端点，避免 180° 圆弧向内弯。
 2. S3–S5 在轴线与 Gielis 绝对值分界点分段，按弧长自适应加密。向 OCC 传入三次 B 样条控制点、节点及重数，消除二次插值过冲。
@@ -82,6 +85,8 @@ $$
 柱间净距从所有柱的多边形计算，含对角和背景单元。稠密源轮廓使用包围框距离排除不可能改写最小值的柱对，文件回读使用空间索引逐柱找最近邻。报告同时保留旧 48 点校核与源布局的归档值，取样分辨率引起的差异单列。
 
 若两侧壁面各有 $e$ 的法向定位误差，独立两壁之间的净距最坏可减少 $2e$。因此净距余量小于 $2e$ 时不能承诺实物仍满足 80 μm。取样厚度还受截面位置和局部斜率影响。没有工艺偏差数据时不能从 CAD 通过推断制造良率。柱高 1.6 mm 对应 80 μm 临界特征的高宽比为 20。建议用同工艺试片检查最窄沟槽排液、微柱完整性与盖板顶隙。二维 Stokes 指标和均匀背景的有限高度估算不等于样件三维性能。
+
+新增平面圆盘探针和 Gielis 加密截面用于定位试片。[逐格复查记录](data/cad_manufacturing_cells.csv)包含所有退化和短弦告警位置。19 套中有 17 套触发复查。即使未触发，报告仍将工艺资格标为 `unverified`。详见[制造判据和解析基准](CAD_PROCESS_ZH.md)。
 
 ### 实验读数与水力范围
 
@@ -112,33 +117,35 @@ $$
 
 40 mm 规格中的 44 mm 是底板外形。实验腔须限定有效过流宽度，避免两侧各 2 mm 的无柱压边、沉槽装配间隙和倒角成为并联通道。顶盖装到柱顶标高后仍须检漏。若流体沿压边或柱顶绕流，表中按 40 mm 均匀背景估计的压差就不适用。
 
-另取锁定的 `comp_cloak_matched` 外部 NPZ，按表中第二行的尺寸、单边压边 1.5 mm、倒角 1 mm 和底板厚度 2 mm 重导。两版均得到 23.5 mm 底板，两种文件回读环境的最小有效厚度均为 40.999879 μm，最小净距 42.454430 μm，带底板 STEP 的最大双向采样偏差 0.228521 μm。小数尺寸保留在预览图文件名、图纸和交付说明中。该例独立于下文 40 mm 回归统计。
+早先的尺寸变体验证另取锁定的 `comp_cloak_matched` 外部 NPZ，按表中第二行的尺寸、单边压边 1.5 mm、倒角 1 mm 和底板厚度 2 mm 重导。两版均得到 23.5 mm 底板，两种文件回读环境的最小有效厚度均为 40.999879 μm，最小净距 42.454430 μm，带底板 STEP 的最大双向采样偏差 0.228521 μm。小数尺寸保留在预览图文件名、图纸和交付说明中。该例独立于下文 40 mm 回归统计。
 
 ## 5. 重复本次六款验证
 
-先获取 V6 原始数据，再在各自安装了 CAD 依赖的环境执行。复查工具按原始文件及 ZIP 内成员分别重算摘要，再对照论文归档和 V6 控制记录。二进制 CAD 含时间戳等元数据，跨环境比较使用几何键与测量值。`--evidence` 要求两种不同的指定版本、相同的导出器与设计身份，并复算背景水力表。对同一方案和格式分别比较两版的最大轮廓偏差、最小厚度和最小净距，沿用回归测试的 0.01 μm 跨版本差值阈值，单个文件的验收标准保持不变。
+先获取 V6 原始数据，再在各自安装了 CAD 依赖的环境执行。以下流程使用已提交的探针和切线子实验数据，重建全部子实验见[复现说明](CAD_PRISM_ZH.md)。复查工具按原始文件及 ZIP 内成员分别重算摘要，再对照论文归档和 V6 控制记录。二进制 CAD 含时间戳等元数据，跨环境比较使用几何键与测量值。`--evidence` 要求两种不同的指定版本、相同的导出器与设计身份，并复算背景水力表。对同一方案和格式分别比较两版的最大轮廓偏差、最小厚度和最小净距，沿用回归测试的 0.01 μm 跨版本差值阈值，单个文件的验收标准保持不变。
 
 ```bash
 git fetch origin v6-tomas-supershapes
 python -m pip install ".[cad]" "gmsh==4.15.2"
 python -B scripts/export_partner_cad_package.py --source both --boundary both --all-devices --jobs 4 --output-dir output/gmsh4
+python -B -m verification.cad_regression --occ-run output/gmsh4 --jobs 4 --output output/occ4.csv
 python -m pip install "gmsh==5.0.0"
 python -B scripts/export_partner_cad_package.py --source both --boundary both --all-devices --jobs 4 --output-dir output/gmsh5
-python -B -m verification.cad_matrix output/gmsh4 output/gmsh5 --figure verification/figures/cad_matrix.png --evidence verification/data/cad_delivery_regression.json
+python -B -m verification.cad_regression --occ-run output/gmsh5 --jobs 4 --output output/occ5.csv
+python -B -m verification.cad_matrix output/gmsh4 output/gmsh5 --occ output/occ4.csv output/occ5.csv --figure verification/figures/cad_matrix.png --screen-figure verification/figures/cad_manufacturing.png --evidence verification/data/cad_delivery_regression.json
 ```
 
 ## 6. 实际结果
 
 Windows、Python 3.14.3，Gmsh 4.15.2 和 5.0.0 独立生成，各 19 套。12 套论文布局逐格与 `plain/common` 归档一致，6 套 V6 和 1 套文献基准均匹配锁定控制键。共 38 次样件检查、76 个 STEP 和 380,000 次单柱轮廓对照。全部通过，未发现重叠、自交、错位或镜像。所有 STL 均为单连通水密壳，Euler 数为 2。
 
-两版均用各自首轮的 `replay.json` 完整重导。最终配方与首轮逐字节一致。每版都核对了 19 张蓝图及 31 条性能记录，其中 12 套论文布局各有两个网格，7 套对照各有一个网格。两版的 DXF、STEP 柱阵、STEP 插件和 STL 在最大轮廓偏差、最小有效厚度、最小净距三项指标上的最大版本差均为 0 μm。
+两版从同一生产提交和锁定输入独立导出。每版有 19 套蓝图，合作方说明选取 31 条性能记录，其中 12 套论文布局各列 M20 和 M35，7 套对照各列 M20。QA 完整记录中保留其余可用的归档网格。完整性检查覆盖蓝图文件摘要，性能按布局键和归档复查。两版的 DXF、STEP 柱阵、STEP 插件和 STL 在最大轮廓偏差、最小有效厚度、最小净距三项指标上的最大版本差均为 0 μm。
 
 | Gmsh | 完整 ZIP 字节 | 审阅 ZIP 字节 | 审阅包选入内容 |
 |---|---:|---:|---|
-| 4.15.2 | 447,422,648 | 19,993,500 | 19 DXF、19 NPZ、19 PNG、5 PDF 及配套文档和清单 |
-| 5.0.0 | 447,423,126 | 19,993,498 | 19 DXF、19 NPZ、19 PNG、5 PDF 及配套文档和清单 |
+| 4.15.2 | 447,444,206 | 19,781,843 | 19 DXF、19 NPZ、19 PNG、5 PDF 及配套文档和清单 |
+| 5.0.0 | 447,444,799 | 19,781,934 | 19 DXF、19 NPZ、19 PNG、5 PDF 及配套文档和清单 |
 
-本批审阅包未选入 STEP。制作样件请使用完整包。重跑时目录名、时间戳及压缩库可能影响字节数和可选文件数量，本表只对应下方记录的整包 SHA-256。
+本批审阅包未选入 STEP。确定加工方案时请核对完整包和工艺复查清单。重跑时目录名、时间戳及压缩库可能影响字节数和可选文件数量，本表只对应下方记录的整包 SHA-256。
 
 下表单位为 μm。每格按**最小有效厚度 / 最小净距**列出。两项在全部检查中分别取最小值，可来自不同单元或不同格式。表内保留三位小数，小于 80 μm 的微小偏差已计入原有数值容差。
 

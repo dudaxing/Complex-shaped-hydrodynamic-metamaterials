@@ -5,15 +5,145 @@ import csv
 import json
 import math
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 import numpy as np
 
-from .cad_delivery import REPORT, _digest, verify_delivery, zip_paths
+from .cad_delivery import MANIFEST, REPORT, _digest, verify_archive, verify_delivery, zip_paths
 from .cad_partner import compute_hydraulic_table
+from .cad_provenance import _file
 from .limit_work import DATA, geometry_id
 from .paper_design import inspect_arm
 from .neighbor_fields import DEVICES
+
+
+STEP_LIMITS = dict(max_section_error_um=1e-4, max_volume_rel_error=1e-6,
+                   max_side_area_rel_error=1e-6, max_refinement_rel_error=5e-4)
+STEP_DIAGNOSTICS = ("max_occ_raw_volume_rel_error", "max_occ_cap_vs_refined_rel_error",
+                    "max_occ_volume_vs_refined_rel_error")
+
+
+def _prisms(item):
+    """Audit each file and independently recover the chamfered base from their difference."""
+    pair = []
+    for role, solids in (("pillars", 2500), ("insert", 2501)):
+        step = item[f"step_{role}_qa"]
+        p = step["prism_qa"]
+        if not (step["prism_ok"] and p["solids_checked"] == solids
+                and p["section_levels"] == [.25, .5, .75] and p["side_faces"] >= solids
+                and all(0 <= p[k] <= t for k, t in STEP_LIMITS.items())
+                and all(0 <= p[k] < math.inf for k in STEP_DIAGNOSTICS)
+                and all(0 < p[k] < math.inf for k in ("volume_mm3", "side_area_mm2"))
+                and 0 <= p["occ_raw_over_1pct"] <= solids):
+            raise ValueError(f"STEP prism evidence failed for {item['stem']} {role}")
+        pair.append(p)
+    a, b = pair
+    volume = (44**2 - 2**2/2)*2
+    lateral = (4*44 + (math.sqrt(2)-2)*2)*2
+    v_err = abs((b["volume_mm3"] - a["volume_mm3"])/volume - 1)
+    s_err = abs((b["side_area_mm2"] - a["side_area_mm2"])/lateral - 1)
+    if b["side_faces"] - a["side_faces"] != 5 or not max(v_err, s_err) <= 1e-8:
+        raise ValueError(f"STEP chamfered base mismatch for {item['stem']}")
+    row = dict(base_volume_rel_error=v_err, base_side_area_rel_error=s_err)
+    for label, p in zip(("pillars", "insert"), pair):
+        row.update({f"{label}_{key}": p[key] for key in (
+            "solids_checked", "side_faces", "volume_mm3", "side_area_mm2", "occ_raw_over_1pct",
+            *STEP_LIMITS, *STEP_DIAGNOSTICS)})
+    return row
+
+
+def _screen(item, layout, device, variant):
+    """Rebuild warning sets from all four readbacks and the dense input."""
+    m = item["manufacturing"]
+    sid, params, shell = layout
+    row = dict(device=device, variant=variant, key=item["layout_sha256"])
+    if not (m["checked_cells"] == 2500 and m["floor_um"] == 80 and m["quad_segs"] == 48
+            and m["gielis_stations"] == [65, 33] and m["process_qualification"] == "unverified"
+            and [p["radius_um"] for p in m["probes"]] == [20, 40]
+            and math.isclose(m["bilateral_gap_margin_um"], (item["min_gap_all_checks_um"]-80)/2,
+                             abs_tol=1.e-10)):
+        raise ValueError(f"Inconsistent manufacturing protocol for {device} {variant}")
+    row.update({k: m[k] for k in ("bilateral_gap_margin_um", "wall_clearance_um",
+                                  "requires_geometry_review", "process_qualification")})
+    if variant != "rect" and not (item["min_width_all_checks_um"] >= 79.95
+                                  and item["min_gap_all_checks_um"] >= 79.95):
+        raise ValueError("Combined width or gap is below the prescribed floor")
+    collapsed = {}
+    for p in m["probes"]:
+        prefix = "r%d_" % p["radius_um"]
+        for what in ("empty", "split", "degenerate"):
+            cells = p[f"eroded_{what}_cells"]
+            unique = set(map(tuple, cells))
+            if len(unique) != len(cells) or len(unique) != p[f"eroded_{what}_count"]:
+                raise ValueError("Inconsistent erosion counts")
+            row[prefix+what] = len(unique)
+        collapsed[prefix] = set(map(tuple, p["eroded_degenerate_cells"]))
+        diameter = 2*p["radius_um"]
+        narrow = 800.*np.min(params[:, :, :2], axis=-1)
+        limiting = np.isin(sid, (0, 2)) & np.isclose(narrow, diameter, atol=1e-10, rtol=0.)
+        if set(map(tuple, np.argwhere(limiting))) != collapsed[prefix]:
+            raise ValueError("Mismatch with analytic rectangle/capsule erosion limit")
+        if not (math.isclose(p["pair_gap_remaining_um"], item["min_gap_all_checks_um"]-diameter,
+                             rel_tol=0., abs_tol=1e-10)
+                and math.isclose(p["wall_gap_remaining_um"], m["wall_clearance_um"]-diameter,
+                                 rel_tol=0., abs_tol=1e-10)):
+            raise ValueError("Inconsistent disk probe clearance")
+        if not (p["topology_ok"] and p["fluid_connected"] is True
+                and p["pair_gap_remaining_um"] > 0 and p["wall_gap_remaining_um"] > 0
+                and not (p["dilated_cavity_cells"] or p["eroded_empty_cells"] or p["eroded_split_cells"])
+                and p["positive_area_core_ok"] == (not collapsed[prefix])
+                and 0 <= p["max_opening_loss_pct"] <= 100 and 0 <= p["max_opening_deviation_um"] < math.inf):
+            raise ValueError(f"Probe topology or measurements need investigation for {device} {variant}")
+        for field in ("max_opening_loss_pct", "max_opening_deviation_um", "pair_gap_remaining_um",
+                      "wall_gap_remaining_um", "fluid_connected"):
+            row[prefix+field] = p[field]
+        for field in ("max_opening_loss_cell", "max_opening_deviation_cell"):
+            row[prefix+field] = ",".join(map(str, p[field]))
+    formats = dict(source=m, dxf=item["dxf_qa"]["readback"], pillars=item["step_pillars_qa"],
+                   insert=item["step_insert_qa"], stl=item["stl_qa"]["readback"])
+    short = {}
+    for label, f in formats.items():
+        short[label] = {tuple(w["cell"]): w for w in f["gielis_short_cells"]}
+        if (len(short[label]) != len(f["gielis_short_cells"])
+                or any(not 0 <= v["chord_um"] < 79.95 for v in short[label].values())
+                or (min((v["chord_um"] for v in short[label].values()), default=None)
+                    != (f["gielis_min_chord_um"] if short[label] else None))
+                or (not short[label] and f["gielis_min_chord_um"] is not None
+                    and f["gielis_min_chord_um"] < 79.95)):
+            raise ValueError(f"Inconsistent short chord data for {label}")
+        row[label+"_min_chord_um"] = f["gielis_min_chord_um"]
+        row[label+"_short"] = len(short[label])
+    union = set().union(*short.values())
+    flags = union.union(*collapsed.values())
+    if not (m["probe_topology_ok"] and m["gielis_short_count"] == row["source_short"]
+            and sorted(union) == list(map(tuple, m["all_short_cells"]))
+            and m["requires_geometry_review"] == bool(flags)):
+        raise ValueError(f"Inconsistent review flags for {device} {variant}")
+    row["short_union"] = len(union)
+    details = []
+    for i, j in sorted(flags):
+        k = i, j
+        if not (0 <= i < 50 and 0 <= j < 50 and shell[k]
+                and (sid[k] == 5 if k in union else sid[k] in (0, 2))):
+            raise ValueError("Unexpected flagged cell")
+        src = short["source"].get(k, {})
+        # Local profiles agree up to rigid rotation exactly when these parameters agree.
+        local = np.delete(params[k], 2).tolist()
+        cell = dict(device=device, variant=variant, i=i, j=j, shape=int(sid[k]),
+                    angle_rad=params[i, j, 2], local_parameters=json.dumps(local, separators=(",", ":")),
+                    short=k in union,
+                    **{prefix+"degenerate": k in cells for prefix, cells in collapsed.items()})
+        cell.update({name: src.get(name) for name in (
+            "prescribed_um", "station_axis", "station_fraction", "station_um", "crossings",
+            "opening_loss_pct", "opening_deviation_um")})
+        cell.update({name+"_chord_um": group.get(k, {}).get("chord_um") for name, group in short.items()})
+        if sid[k] in (0, 2):
+            cell["prescribed_um"] = min(local[:2])*800.
+            if not math.isclose(cell["prescribed_um"], 80., abs_tol=1.e-10):
+                raise ValueError("Unexpected limiting rectangle or capsule")
+        details.append(cell)
+    return row, details
 
 
 def verified_layout(folder, row, controls):
@@ -205,40 +335,228 @@ def plot_audit(folder, runs, output):
     plt.close(fig)
 
 
-def _archive(path):
-    with path.open("rb") as stream:
-        digest = _digest(stream)
+def plot_manufacturing(table, output):
+    """Plot each layout once after cross-writer agreement on the flagged cells."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.colors import LinearSegmentedColormap
+
+    with table.open(encoding="utf8") as stream:
+        records = {(q["device"], q["variant"]): q for q in csv.DictReader(stream)
+                   if q["gmsh"] == "4.15.2"}
+    devices = ("circ_cloak", "circ_conc", "circ_rot", "comp_cloak", "comp_conc", "comp_rot")
+    labels = ("Circular cloak", "Circular concentrator", "Circular rotator",
+              "Complex cloak", "Complex concentrator", "Complex rotator")
+    ink, teal, amber, plum = "#19354B", "#066E74", "#AA4721", "#60468F"
+    fig = plt.figure(figsize=(12.4, 5.65), facecolor="white")
+    fig.text(.033, .91, "40 mm arrays    /    geometric screening", color=ink, weight="bold", size=18)
+    fig.text(.034, .85, "Each entry covers 2,500 pillars. The two STEP writers agree on which cells to review.",
+             color=ink, size=11)
+    fields = [("r40_degenerate", "A    Zero-margin cores", teal),
+              ("short_union", "B    Short chords", amber),
+              ("r40_max_opening_loss_pct", "C    Peak area loss (%)", plum)]
+    for col, (field, title, color) in enumerate(fields):
+        matrix = np.array([[float(records[d, v][field]) for v in ("free", "matched", "v6")]
+                           for d in devices])
+        ax = fig.add_axes([.193+col*.27, .173, .237, .535])
+        if col == 0:
+            # Retain the full count range without washing out smaller entries.
+            shaded = np.sqrt(matrix)
+        else:
+            shaded = matrix
+        cmap = LinearSegmentedColormap.from_list("scale", ["#F0F4F7", color])
+        ax.imshow(shaded, vmin=0, cmap=cmap, aspect="auto", interpolation="nearest")
+        ax.set_title(title, color=ink, loc="left", pad=13, size=12, weight="bold")
+        ax.set_xticks(range(3), ("Free", "Matched", "V6"))
+        ax.set_yticks(range(6), labels if col == 0 else [""]*6)
+        ax.tick_params(length=0, pad=8, colors=ink, labelsize=10.5)
+        ax.spines[:].set_visible(False)
+        for i, j in np.ndindex(matrix.shape):
+            value = matrix[i, j]
+            ax.text(j, i, f"{value:.2f}" if col == 2 else str(int(value)),
+                    color="white" if shaded[i, j] > .60*shaded.max() else ink,
+                    ha="center", va="center", fontsize=11, weight="bold" if value > 0 else "normal")
+        for x in (.5, 1.5):
+            ax.axvline(x, color="white", lw=2)
+        for y in np.arange(.5, 5., 1.):
+            ax.axhline(y, color="white", lw=4 if y == 2.5 else 2)
+    fig.text(.034, .048, "A and C use a 40 µm disk on source profiles. B counts unique cells flagged by the source or any readback at 65 + 33 cuts.",
+             color=ink, size=10)
+    fig.savefig(output, dpi=190)
+    plt.close(fig)
+
+
+def _archive(path, version, kind, source_sha256):
+    audit = verify_archive(path)
+    if (audit["gmsh"], audit["kind"], audit["source_sha256"]) != (version, kind, source_sha256):
+        raise ValueError(f"Independent archive check failed for {path.name}")
     with ZipFile(path) as z:
         types = Counter(Path(n).suffix for n in z.namelist())
-    return dict(name=path.name, bytes=path.stat().st_size, sha256=digest,
+    return dict(name=path.name, bytes=path.stat().st_size, sha256=audit["sha256"],
                 members_by_extension=dict(sorted(types.items())))
 
 
-def dual_evidence(folders, runs):
+def _step_summary(rows):
+    totals = {key: sum(q[f"{f}_{key}"] for q in rows for f in ("pillars", "insert"))
+              for key in ("solids_checked", "side_faces", "occ_raw_over_1pct")}
+    for key in (*STEP_LIMITS, *STEP_DIAGNOSTICS):
+        totals[key] = max(q[f"{f}_{key}"] for q in rows for f in ("pillars", "insert"))
+    for key in ("base_volume_rel_error", "base_side_area_rel_error"):
+        totals["max_"+key] = max(q[key] for q in rows)
+    return totals
+
+
+def _screen_summary(rows, cells):
+    summary = dict(checked_cells=2500*len(rows), review_layouts=sum(q["requires_geometry_review"] for q in rows),
+                   short_layouts=sum(q["short_union"] > 0 for q in rows),
+                   zero_margin_layouts=sum(q["r40_degenerate"] > 0 for q in rows),
+                   flagged_by_shape=dict(Counter(q["shape"] for q in cells)),
+                   short_union=sum(q["short_union"] for q in rows),
+                   short_profiles=len({q["local_parameters"] for q in cells if q["short"]}))
+    for prefix in ("r20_", "r40_"):
+        for key in ("degenerate", "empty", "split", "fluid_connected"):
+            summary[prefix+key] = sum(q[prefix+key] for q in rows)
+        for key in ("max_opening_loss_pct", "max_opening_deviation_um"):
+            summary[prefix+key] = max(q[prefix+key] for q in rows)
+    for fmt in ("source", "dxf", "pillars", "insert", "stl"):
+        key = fmt+"_min_chord_um"
+        summary[key] = min(q[key] for q in rows if q[key] is not None)
+        summary[fmt+"_short"] = sum(q[fmt+"_short"] for q in rows)
+    return summary
+
+
+def _compare_details(first, second):
+    """Match per-cell flags and per-format short chords."""
+    lengths = {}
+    for row, other in zip(first, second, strict=True):
+        if row.keys() != other.keys():
+            raise ValueError("Mismatched evidence fields")
+        for key, a in row.items():
+            b = other[key]
+            if key.endswith("_chord_um") and a is not None and b is not None:
+                lengths[key] = max(lengths.get(key, 0.), abs(a-b))
+            elif key != "gmsh" and a != b:
+                raise ValueError(f"Writer-dependent manufacturing evidence for {key}")
+    if not all(value <= .01 for value in lengths.values()):
+        raise ValueError("Short chord discrepancy exceeds 0.01 um")
+    return lengths
+
+
+def _save_csv(path, rows):
+    with path.open("w", encoding="utf-8", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=list(rows[0]), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+    with path.open("rb") as file:
+        return _digest(file)
+
+
+def _verify_snapshot(snapshot):
+    """Compare the recorded production tree and inputs to Git, including absent files."""
+    import hashlib
+    import shutil
+    import subprocess
+    from .cad_provenance import INPUTS, ROOT
+
+    exe = shutil.which("git")
+    if exe is None:
+        raise ValueError("Git is required for the independent source comparison")
+    head = snapshot["git"]["head"]
+    tree = subprocess.check_output([exe, "ls-tree", "-r", "-z", "--name-only", head, "--",
+                                    "verification", "reproduction", "scripts"], cwd=ROOT)
+    paths = {p for p in tree.decode("utf8").split("\0") if p.endswith(".py")
+             and not Path(p).name.startswith("test_")
+             and Path(p).name not in ("cad_regression.py", "cad_matrix.py")}
+    if paths != set(snapshot["sources"]) or "external/layout.npz" in snapshot["inputs"]:
+        raise ValueError("Incomplete Git source tree or external input in the 19-case matrix")
+    selected = {**snapshot["sources"], **{p: snapshot["inputs"][p] for p in INPUTS}}
+    batch = "".join(f"{head}:{path}\n" for path in selected)
+    data = subprocess.check_output([exe, "cat-file", "--batch"], cwd=ROOT, input=batch.encode("utf8"))
+    offset = 0
+    for name, digest in selected.items():
+        end = data.index(b"\n", offset)
+        _, kind, size = data[offset:end].split()
+        offset = end + 1 + int(size)
+        raw = data[end+1:offset]
+        offset += 1
+        if name.endswith((".py", ".json")):
+            raw = raw.replace(b"\r\n", b"\n")
+        if kind != b"blob" or hashlib.sha256(raw).hexdigest() != digest:
+            raise ValueError(f"Production snapshot differs from the Git commit at {name}")
+
+
+def dual_evidence(folders, runs, details_dir=None):
     """Record the audited artifacts and reject two copies of one writer."""
     expected = {"4.15.2": "native-ap214", "5.0.0": "recovered-occt8-ap214"}
     versions = [next(iter(r.values()))["gmsh"] for r in runs]
     if len(versions) != 2 or set(versions) != expected.keys():
         raise ValueError("Expected one Gmsh 4.15.2 and one Gmsh 5.0.0 run")
-    evidence = {}
-    for folder, run, version in zip(folders, runs, versions):
+    evidence, detail, flagged = {}, {}, {}
+    controls = json.loads((DATA / "cad_controls.json").read_bytes())
+    for folder, run, version in zip(folders, runs, versions, strict=True):
         report = json.loads((folder / REPORT).read_bytes())
         recipe = json.loads((folder / "replay.json").read_bytes())
+        snapshot = report["run_provenance"]
+        identity = {k: snapshot[k] for k in ("source_sha256", "inputs_sha256", "git", "pinned_v6_commit")}
+        if not snapshot["include_v6"] or not identity["git"]["head"] or identity["git"]["dirty_paths"] != []:
+            raise ValueError("A clean, versioned production snapshot is required for publication evidence")
         if folder == folders[0]:
             designs = recipe["designs"]
             exporter = report["exporter_sha256"]
             hyd = report["hydraulics_reference"]
-        if recipe["designs"] != designs or report["exporter_sha256"] != exporter:
-            raise ValueError("Writer runs disagree on design identity or exporter")
+            _verify_snapshot(snapshot)
+            base = dict(identity, source_files=len(snapshot['sources']), input_files=len(snapshot['inputs']))
+        if recipe["designs"] != designs or report["exporter_sha256"] != exporter or any(
+                base[k] != v for k, v in identity.items()):
+            raise ValueError("Writer runs disagree on designs, exporter, sources or inputs")
         if any(r[f + "_schema"] != expected[version] for r in run.values() for f in ("insert", "pillars")):
             raise ValueError(f"Unexpected STEP schema action for {version}")
         single, full, *parts = zip_paths(folder)
+        items = {}
+        step_hashes = {}
+        for item in report["devices"]:
+            key, layout = verified_layout(folder, item, controls)
+            items[key] = item, layout
+            for f, suffix in (("pillars", "pillars_only_compound"), ("insert", "plugin_insert_with_base")):
+                name = f"STEP/{item['stem']}_{suffix}.step"
+                step_hashes["/".join((*key, f))] = item["sha256"][name]
+        rows, cells = [], []
+        for key in sorted(run):
+            item, layout = items[key]
+            m, c = _screen(item, layout, *key)
+            rows.append(dict(gmsh=version, **m, **_prisms(item)))
+            cells.extend(c)
+        detail[version], flagged[version] = rows, cells
+        raw, role, worst = max(((d["step_"+f+"_qa"]["prism_qa"]["max_occ_raw_volume_rel_error"], f, k)
+                                for k, (d, _) in items.items() for f in ("pillars", "insert")))
+        witness = items[worst][0]["step_"+role+"_qa"]["prism_qa"]["worst_occ_raw"]
+        with (folder / MANIFEST).open("rb") as stream:
+            manifest_digest = _digest(stream)
         evidence[version] = dict(
             generated_utc=report["generated_utc"], cases=dict(Counter(r["variant"] for r in run.values())),
+            runtime=snapshot["runtime"], started_utc=snapshot["started_utc"], run_sha256=snapshot["run_sha256"],
+            manifest_sha256=manifest_digest, step_sha256=step_hashes,
+            step=_step_summary(rows), manufacturing=_screen_summary(rows, cells),
+            worst_occ_raw=dict(device=worst[0], variant=worst[1], role=role, relative_error=raw, **witness),
             cell_relative_residual=report["hydraulics_reference"]["cell_relative_residual"],
             serialized_profiles=len(run)*4*2500, step_action=expected[version], step_files=2*len(run),
-            full=_archive(full), review=[_archive(p) for p in (parts or [single])],
+            full=_archive(full, version, "CAD", base["source_sha256"]),
+            review=[_archive(p, version, "Review", base["source_sha256"]) for p in (parts or [single])],
         )
+    a, b = expected
+    screening = [{k: v for k, v in row.items() if not k.startswith(("base_", "insert_", "pillars_"))
+                  or k.endswith(("_chord_um", "_short"))} for row in detail[a]+detail[b]]
+    n = len(detail[a])
+    chord = _compare_details(screening[:n], screening[n:])
+    cell_chord = _compare_details(flagged[a], flagged[b])
+    diffs = {}
+    for field in ("volume_mm3", "side_area_mm2"):
+        diffs[field] = max(abs(u[f+"_"+field]/v[f+"_"+field]-1)
+                           for u, v in zip(detail[a], detail[b], strict=True) for f in ("insert", "pillars"))
+    if not all(v <= 1e-8 for v in diffs.values()) or any(
+            evidence[a]["step"][k] != evidence[b]["step"][k] for k in ("solids_checked", "side_faces")):
+        raise ValueError("Cross-writer STEP integrals or topology disagree")
     measures = ("max_profile_error_um", "h_eff_min_um", "g_min_um")
     formats = ("dxf", "pillars", "insert", "stl")
     changes = {m: max(abs(a[f+"_"+m] - runs[1][key][f+"_"+m])
@@ -246,9 +564,86 @@ def dual_evidence(folders, runs):
     if max(changes.values()) > .01:
         raise ValueError(f"Cross-writer readback difference exceeds 0.01 um: {changes}")
     maxima = {f: max(r[f+"_max_profile_error_um"] for run in runs for r in run.values()) for f in formats}
+    digests = {}
+    if details_dir:
+        for name, records in (("cad_prism_matrix.csv", detail[a]+detail[b]),
+                              ("cad_manufacturing_cells.csv", flagged[a])):
+            digests[name] = _save_csv(details_dir / name, records)
     return dict(exporter_sha256=exporter, parameters=report["parameters"], versions=evidence,
+                snapshot=base, csv_sha256=digests, max_relative_step_writer_difference=diffs,
+                max_chord_writer_difference_um=chord, max_flagged_chord_writer_difference_um=cell_chord,
                 max_abs_writer_difference=changes, max_profile_error_um=maxima,
                 hydraulics_reference=hyd)
+
+
+def _occ_recheck(evidence, inputs, destination):
+    """Require both reruns to account for every >1% diagnostic in every STEP file."""
+    with (destination / "cad_prism_matrix.csv").open(encoding="utf8") as stream:
+        cases = list(csv.DictReader(stream))
+    counts, maxima, expected_maxima = Counter(), Counter(), {}
+    for q in cases:
+        for f in ("pillars", "insert"):
+            k = q["gmsh"], q["device"], q["variant"], f
+            counts[k] = int(q[f+"_occ_raw_over_1pct"])
+            if counts[k]:
+                expected_maxima[k] = float(q[f+"_max_occ_raw_volume_rel_error"])
+    lookup, rows = {}, []
+    for path in inputs:
+        with path.open(encoding="utf8") as stream:
+            for q in csv.DictReader(stream):
+                k = q["gmsh"], q["device"], q["variant"], q["role"]
+                ij = int(q["i"]), int(q["j"])
+                if (k not in counts or (k, ij) in lookup or not (0 <= min(ij) <= max(ij) < 50)
+                        or not .01 < float(q["raw_rel"]) < math.inf):
+                    raise ValueError(f"Unexpected or duplicate OCC control {k} {ij}")
+                expected = evidence["versions"][k[0]]["step_sha256"]["/".join(k[1:])]
+                if q["step_sha256"] != expected:
+                    raise ValueError("Independent quadrature refers to another STEP artifact")
+
+                def relative(a, b):
+                    x, y = float(q[a]), float(q[b])
+                    if not (0 < x < math.inf and 0 < y < math.inf):
+                        raise ValueError("Nonpositive or nonfinite integral")
+                    return abs(x/y - 1)
+
+                for measure, units in (("volume", "mm3"), ("side_area", "mm2")):
+                    metric = f"{measure}_{units}"
+                    ref = "gauss1024_"+metric
+                    native = relative("native_"+metric, ref)
+                    if not math.isclose(native, float(q["native_vs_gauss_"+measure+"_rel"]), abs_tol=1e-14):
+                        raise ValueError("Incorrect OCC to quadrature comparison")
+                    for name, label in (("gauss256_", "gauss_delta_"), ("refined_", "refined_vs_gauss_")):
+                        error = relative(name+metric, ref)
+                        if (not math.isclose(error, float(q[label+measure+"_rel"]), abs_tol=1e-14)
+                                or not error < 1e-5):
+                            raise ValueError(f"Independent STEP integration failed for {k} {ij}")
+                if not math.isclose(relative("native_volume_mm3", "native_area_times_height_mm3"),
+                                    float(q["raw_rel"]), abs_tol=1e-12):
+                    raise ValueError("Incorrect native volume difference")
+                maxima[k] = max(maxima[k], float(q["raw_rel"]))
+                counts[k] -= 1
+                lookup[k, ij] = q
+                rows.append(q)
+    if any(counts.values()):
+        raise ValueError("Missing or extra independent OCC checks")
+    if any(not math.isclose(maxima[k], x, rel_tol=0., abs_tol=1e-12) for k, x in expected_maxima.items()):
+        raise ValueError("Per-file native mass discrepancy disagrees with STEP report")
+    for version, report in evidence["versions"].items():
+        current = [r for r in rows if r["gmsh"] == version]
+        if not math.isclose(max(float(r["raw_rel"]) for r in current),
+                            report["step"]["max_occ_raw_volume_rel_error"], abs_tol=1e-12):
+            raise ValueError("Maximum native mass discrepancy disagrees with export")
+        for q in current:
+            for v in evidence["versions"]:
+                for role in ("pillars", "insert"):
+                    if ((v, q["device"], q["variant"], role), (int(q["i"]), int(q["j"]))) not in lookup:
+                        raise ValueError("Mismatch between affected STEP cells")
+        report["gauss"] = dict(occurrences=len(current), max_relative_errors={
+            name: max(float(r[name]) for r in current) for name in
+            ("gauss_delta_volume_rel", "gauss_delta_side_area_rel",
+             "refined_vs_gauss_volume_rel", "refined_vs_gauss_side_area_rel")})
+    name = "cad_occ_quadrature.csv"
+    evidence["csv_sha256"][name] = _save_csv(destination / name, rows)
 
 
 def main(argv=None):
@@ -257,7 +652,11 @@ def main(argv=None):
     parser.add_argument("--output", type=Path, default=DATA / "cad_matrix.csv")
     parser.add_argument("--figure", type=Path, help="Optional comparison PNG")
     parser.add_argument("--evidence", type=Path, help="Require both supported writers and record ZIP digests")
+    parser.add_argument("--screen-figure", type=Path, help="Optional manufacturing screen PNG")
+    parser.add_argument("--occ", type=Path, nargs=2, help="Per-writer independent integration CSVs")
     args = parser.parse_args(argv)
+    if (args.occ or args.screen_figure) and not args.evidence:
+        parser.error("--occ and --screen-figure require --evidence")
     runs = [summarize(f) for f in args.folders]
     records = []
     for run in runs:
@@ -265,16 +664,46 @@ def main(argv=None):
             if run[k]["key"] != runs[0][k]["key"]:
                 raise ValueError(f"Version-dependent layout {k}")
             records.append(run[k])
-    if args.evidence:
-        evidence = dual_evidence(args.folders, runs)
-        args.evidence.write_text(json.dumps(evidence, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
-                                 encoding="utf8")
-    with args.output.open("w", encoding="utf-8", newline="") as file:
-        writer = csv.DictWriter(file, fieldnames=list(records[0]), lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(records)
-    if args.figure:
-        plot_audit(args.folders[0], runs, args.figure)
+    if not args.evidence:
+        _save_csv(args.output, records)
+        if args.figure:
+            plot_audit(args.folders[0], runs, args.figure)
+    else:
+        # Keep an existing published bundle intact if a later check rejects the inputs.
+        folder = args.evidence.parent
+        with TemporaryDirectory(dir=folder) as temp:
+            stage = Path(temp)
+            evidence = dual_evidence(args.folders, runs, stage)
+            if args.occ:
+                _occ_recheck(evidence, args.occ, stage)
+            targets = {stage / name: folder / name for name in evidence["csv_sha256"]}
+            evidence["analysis_sources"] = {
+                f"verification/{name}": _file(Path(__file__).with_name(name)) for name in
+                ("cad_matrix.py", "cad_regression.py", "test_cad_chord.py")}
+            for name in ("cad_probe_convergence.csv", "cad_chord_refinement.csv"):
+                with (DATA / name).open("rb") as stream:
+                    evidence["csv_sha256"][name] = _digest(stream)
+            if args.output.name in evidence["csv_sha256"]:
+                parser.error("--output conflicts with an evidence table")
+            evidence["csv_sha256"][args.output.name] = _save_csv(stage / "geometry.csv", records)
+            targets[stage / "geometry.csv"] = args.output
+            if args.screen_figure:
+                plot_manufacturing(stage / "cad_prism_matrix.csv", stage / "screen.png")
+                targets[stage / "screen.png"] = args.screen_figure
+            if args.figure:
+                plot_audit(args.folders[0], runs, stage / "geometry.png")
+                targets[stage / "geometry.png"] = args.figure
+            proof = stage / "evidence.json"
+            proof.write_text(json.dumps(evidence, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+                             encoding="utf8", newline="\n")
+            targets[proof] = args.evidence
+            if len({p.resolve() for p in targets.values()}) != len(targets):
+                parser.error("Regression artifacts need distinct output paths")
+            for artifact, target in targets.items():
+                with TemporaryDirectory(dir=target.parent) as tmp:
+                    dest = Path(tmp) / target.name
+                    dest.write_bytes(artifact.read_bytes())
+                    dest.replace(target)
     print(f"Verified {len(records)} records, {len(records)*10000:,} serialized profiles, {args.output}")
 
 
