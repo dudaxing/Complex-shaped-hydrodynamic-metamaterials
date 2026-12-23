@@ -65,6 +65,10 @@ class TestManifestReplay(unittest.TestCase):
         self.recipe.write_text(json.dumps(recipe), encoding="utf8")
         self.rejected("SHA-256 mismatch for replay.json")
 
+    def test_complete_requires_manifest(self):
+        self.manifest.unlink()
+        self.rejected("requires delivery_manifest")
+
     def test_reject_missing_or_changed_layout_digest(self):
         self.assertEqual(self.parse().layout_npz, self.layout)
         self.layout.write_bytes(self.layout.read_bytes() + b" ")
@@ -113,7 +117,20 @@ class TestCadReplay(unittest.TestCase):
     def record(self, argv):
         args = self.cad.parse_args(argv)
         write_replay(self.package, args, self.prepared(args))
+        if not (args.skip_stl or args.skip_step):
+            self.index()
         return json.loads(self.recipe.read_bytes())
+
+    def index(self):
+        files = [self.recipe, *self.package.glob("layouts/*.npz")]
+        sums = {p.relative_to(self.package).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                for p in files}
+        (self.package / MANIFEST).write_text(json.dumps(dict(sha256=sums)), encoding="utf8")
+
+    def test_replay_inside_parent_would_spoil_original(self):
+        self.record(["--device", "circ_rot"])
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            self.cad.parse_args(self.replay + ["--output-dir", str(self.package / "new")])
 
     def test_full_matrix_order_dimensions_and_repeated_runs(self):
         recipe = self.record(["--all-devices", "--source", "both", "--boundary", "both",
@@ -148,6 +165,7 @@ class TestCadReplay(unittest.TestCase):
         frozen = self.package / "layouts" / (recipe["designs"][0]["stem"] + ".npz")
         frozen.parent.mkdir()
         original.rename(frozen)
+        self.index()
         args = self.cad.parse_args(self.replay)
         self.assertEqual(args.layout_npz, frozen)
         self.assertEqual(self.prepared(args)[0][2]["provenance"]["arm"], "comp_rot_matched")
@@ -181,6 +199,7 @@ class TestCadReplay(unittest.TestCase):
                 bad = json.loads(json.dumps(recipe))
                 bad["designs"][0][field] = changed
                 self.recipe.write_text(json.dumps(bad), encoding="utf8")
+                self.index()
                 args = self.cad.parse_args(self.replay)
                 with self.assertRaisesRegex(ValueError, "identity mismatch"):
                     write_replay(self.root, args, prepared)
@@ -199,6 +218,7 @@ class TestCadReplay(unittest.TestCase):
         recipe = self.record(["--device", "comp_cloak", "--boundary", "both"])
         recipe["designs"][-1]["key"] = "f" * 64
         self.recipe.write_text(json.dumps(recipe), encoding="utf8")
+        self.index()
         micro = SimpleNamespace(SHAPE_NAMES=range(6))
         with (patch.object(self.cad, "archived_workflow", return_value=(micro, None, None)),
               patch.object(self.cad, "export_one") as export,

@@ -56,6 +56,17 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
+REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from verification.cad_provenance import (
+    EXPORTER, capture_provenance, check_provenance, source_snapshot, verify_v6_data,
+)
+
+# Every spawned worker takes its own snapshot before loading the CAD stack.
+IMPORT_SOURCES = source_snapshot()
+
 import ezdxf
 import gmsh
 import mapbox_earcut as earcut
@@ -71,11 +82,6 @@ from scipy.interpolate import make_interp_spline
 from shapely.geometry import Polygon as ShpPolygon
 import trimesh
 import shapely
-
-# Ensure repository root is importable when invoked as `python scripts/export_partner_cad_package.py`
-REPO_ROOT = Path(__file__).resolve().parent.parent
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
 
 from reproduction.geometry import (
     BG_PILLAR_N,
@@ -93,6 +99,7 @@ from verification.study_lattice_mfdco import REV, archived_workflow
 from verification.study_v4 import K0_DB_REF_N40_DIMLESS
 from verification.neighbor_fields import geometry_id
 from verification.cad_layout import load_paper_layout
+from verification.cad_manufacturing import audit_manufacturing
 from verification.cad_readback import (
     FLOOR_TOLERANCE_UM, array_layer, audit_dxf, audit_stl, profile_thickness_um,
 )
@@ -1252,6 +1259,17 @@ def run_device_qa(
                    for check in readbacks)
     widths = [min_heff_um, dense_min] + [r["h_eff_min_um"] for r in readbacks if "h_eff_min_um" in r]
     gaps = [g_min_shapely_um, g_min_repo_um] + [r["g_min_um"] for r in readbacks if "g_min_um" in r]
+    manufacturing = audit_manufacturing(des, micro, pitch_mm, min(gaps))
+    manufacturing["process_qualification"] = "unverified"
+    short_cells = {tuple(w["cell"]) for w in manufacturing["gielis_short_cells"]}
+    for r in readbacks:
+        short_cells.update(tuple(w["cell"]) for w in r.get("gielis_short_cells", []))
+    manufacturing["all_short_cells"] = [list(c) for c in sorted(short_cells)]
+    manufacturing["requires_geometry_review"] = (
+        not manufacturing["probe_topology_ok"] or bool(short_cells)
+        or any(not p["positive_area_core_ok"] for p in manufacturing["probes"]))
+    files_ok = files_ok and all(q.get("skipped") or q.get("prism_ok", False)
+                                for q in (step_pillars_qa, step_insert_qa))
     heff_pass = all(math.isfinite(h) and h >= floor_um - FLOOR_TOLERANCE_UM for h in widths)
     gmin_pass = all(math.isfinite(g) and g >= floor_um - FLOOR_TOLERANCE_UM for g in gaps)
     shape_counts = {micro.SHAPE_NAMES[k]: int(np.sum(u_sid[sh] == k)) for k in range(6)}
@@ -1292,6 +1310,7 @@ def run_device_qa(
         "layout_sha256": key,
         "layout_match": bool(layout_ok),
         "files_match": bool(files_ok),
+        "manufacturing": manufacturing,
         "h_dense_um": dense_min,
         "h_dense_cell": dense_min_cell,
         "min_width_all_checks_um": min(widths),
@@ -1581,8 +1600,8 @@ def render_device_blueprint(
     stl_wt = "SKIP" if stl.get("skipped") else ("PASS" if stl.get("watertight_manifold_ok") else "FAIL")
     ch_tag = "PASS" if qa["chirality_ok"] else "FAIL"
     spec_lines = [
-        f"QA {_qa_status(qa)}   |   Pillars {qa['n_pillars_total']} ({qa['n_pillars_shell']} shell + "
-        f"{qa['n_pillars_bg_core']} BG/core)   |   STL watertight {stl_wt}   |   Orientation {ch_tag}",
+        f"CAD {_qa_status(qa)}   |   Pillars {qa['n_pillars_total']}   |   STL watertight {stl_wt}"
+        f"   |   Orientation {ch_tag}   |   Process qualification pending",
         blueprint_performance(ref_ev),
         readback_text(qa),
     ]
@@ -1630,7 +1649,9 @@ def write_qa_report(
         "complete": all(q["complete"] for q in qa_list),
         "gmsh_version": gmsh.__version__,
         "source": args.source,
-        "exporter_sha256": file_sha256(Path(__file__)),
+        "exporter_sha256": args.run_provenance["sources"][EXPORTER],
+        "run_provenance": args.run_provenance,
+        "replay_origin": getattr(args, "replay_origin", None),
         "hydraulics_reference": hyd,
         "devices": qa_list,
     }
@@ -1643,7 +1664,10 @@ def write_qa_report(
     lines = [
         f"# {args.scale_mm:g} mm × {args.scale_mm:g} mm（面内 {args.scale_mm/DOMAIN_SIZE_MM:g}×）流体超构材料 CAD 几何与可制造性质检报告",
         "",
-        f"- **全局 QA 门禁状态**：`{status}`",
+        f"- 几何与文件验收 `{status}`。工艺能力及成品良率尚未验证。",
+        f"- 运行摘要 `{args.run_provenance['run_sha256']}`，"
+        f"源码摘要 `{args.run_provenance['source_sha256']}`，"
+        f"输入摘要 `{args.run_provenance['inputs_sha256']}`。",
         f"- 布局源见逐件记录。几何构造版本 `{REV[:10]}`，Gmsh `{gmsh.__version__}`。",
         f"- 阵列 {args.scale_mm:g} × {args.scale_mm:g} mm（50 × 50，节距 {args.scale_mm/N_UNITS:g} mm），"
         f"底板 {2*B:g} × {2*B:g} × {args.base_thickness_mm:g} mm，柱高 {args.pillar_height_mm:g} mm，"
@@ -1703,6 +1727,14 @@ def write_qa_report(
             lines.append(
                 f"- **STEP (Plugin Insert w/ Base)**：`{siq['size_mb']:.3f} MB`，AP214={siq['ap214_ok']}，mm 单位={siq['unit_mm_ok']}，`MANIFOLD_SOLID_BREP` = `{siq['manifold_solid_brep_count']}`。"
             )
+        for name, step in (("柱阵", spq), ("插件", siq)):
+            if step.get("prism_ok"):
+                p = step["prism_qa"]
+                lines.append(
+                    f"- {name}三维验证覆盖 {p['solids_checked']} 个实体、{p['side_faces']} 个侧面。"
+                    f"最大截面偏差 {p['max_section_error_um']:.3g} μm，"
+                    f"体积和侧面积最大相对差 {p['max_volume_rel_error']:.3g}、{p['max_side_area_rel_error']:.3g}。"
+                    f"OCC 默认积分最大体积差 {100*p['max_occ_raw_volume_rel_error']:.5g}%（单列诊断）。")
         if not stq.get("skipped"):
             lines.append(
                 f"- **Binary STL**：`{stq['size_mb']:.3f} MB`，面片 `{stq['faces']:,}`，水密={stq['is_watertight']}，法向一致={stq['is_winding_consistent']}，`Euler = {stq['euler_number']}`，`Bodies = {stq['body_count']}`，体积 `{stq['volume_mm3']:.2f} mm³`（解析对照 `{stq['analytic_volume_mm3']:.2f} mm³`，相对差 `{stq['volume_rel_err_pct']:.4f}%`）。"
@@ -1719,6 +1751,23 @@ def write_qa_report(
                     f"{row['max_profile_error_um']:.4f} μm，最小有效厚度 "
                     f"{row['h_eff_min_um']:.4f} μm，最小净距 {row['g_min_um']:.4f} μm。"
                 )
+        m = q["manufacturing"]
+        lines.extend([
+            f"- 工艺筛查检查 {m['checked_cells']} 根柱、{m['unique_profiles']} 个不同局部轮廓。"
+            f"双侧等幅偏移的名义净距裕量为每侧 {m['bilateral_gap_margin_um']:.6f} μm。"
+            f"加密截面检出 {m['gielis_short_count']} 根 Gielis 短弦柱。短弦不代表承力颈厚。",
+        ])
+        for probe in m["probes"]:
+            state = {True: "连通", False: "存在孤立分量", None: "未证实"}[probe["fluid_connected"]]
+            lines.append(
+                f"- 圆盘半径 {probe['radius_um']:g} μm，侵蚀后 {probe['eroded_empty_count']} 根为空、"
+                f"{probe['eroded_degenerate_count']} 根退化为线或点、"
+                f"{probe['eroded_split_count']} 根分裂。流道探针中心域{state}，"
+                f"最大开运算面积损失 {probe['max_opening_loss_pct']:.5f}%。")
+        for warning in m["gielis_short_cells"]:
+            lines.append(f"- 复查零基单元 {warning['cell']}，规定截面 {warning['prescribed_um']:.5f} μm，"
+                         f"局部 {warning['station_axis']} 跨度 {100*warning['station_fraction']:.4g}% "
+                         f"处的短弦为 {warning['chord_um']:.5f} μm。")
         lines.append("")
 
     (out_dir / "QA_Verification_Report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -1800,6 +1849,7 @@ def prepare_designs(specs, args, td, controls):
     cap_json = {"devices": {"circ_rot": {"Paper_Original": controls["baseline"]}}}
     if any(sp.mode == "ours_codesign" for sp in specs):
         folder = ensure_v6_data_dir(td)
+        verify_v6_data(folder)
         db = cap.build_unified_current_strict8_db(str(folder))
         cap_json = json.loads((folder / "capstone_paper_vs_current_results.json").read_bytes())
     if any(sp.mode == "paper_baseline_rect" for sp in specs):
@@ -1837,6 +1887,7 @@ def file_sha256(path):
 
 def export_one(task):
     sp, des, ref, args, out, work = task
+    check_provenance(args.run_provenance, layout_path=args.layout_npz, import_sources=IMPORT_SOURCES)
     micro, macro, _ = archived_workflow(work)
     prov = ref["provenance"]
     print(f"[START] {sp.stem} {prov['key']}", flush=True)
@@ -1877,12 +1928,15 @@ def export_one(task):
     for key, method in schema.items():
         qa[key]["schema_action"] = method
     qa["complete"] = not (args.skip_step or args.skip_stl)
+    qa["worker_source_sha256"] = args.run_provenance["source_sha256"]
+    qa["run_sha256"] = args.run_provenance["run_sha256"]
     print(f"[QA] {sp.stem} pass={qa['overall_qa_pass']} "
           f"min width={qa['min_width_all_checks_um']:.4f} gap={qa['min_gap_all_checks_um']:.4f} um", flush=True)
     prefix = out / "previews" / f"{sp.stem}_{args.scale_mm:g}mm_blueprint"
     png, pdf = Path(f"{prefix}.png"), Path(f"{prefix}.pdf")
     render_device_blueprint(png, pdf, sp, des, qa, ref, micro, *dims, dense, dxf_cache)
     files.extend((png, pdf))
+    check_provenance(args.run_provenance, layout_path=args.layout_npz, import_sources=IMPORT_SOURCES)
     qa["sha256"] = {p.relative_to(out).as_posix(): file_sha256(p) for p in files}
     (out / "checks" / f"{sp.stem}.json").write_text(json.dumps(qa, indent=2, allow_nan=False) + "\n",
                                                     encoding="utf8")
@@ -1892,6 +1946,9 @@ def export_one(task):
 def main(argv: list[str] | None = None) -> int:
     t0 = time.time()
     args = parse_args(argv)
+    args._import_sources = IMPORT_SOURCES
+    args.run_provenance = capture_provenance(REV, layout_path=args.layout_npz, import_sources=IMPORT_SOURCES,
+                                             include_v6=args.source in ("v6", "both"))
     specs = selected_specs(args)
     name = f"CAD_Package_{args.scale_mm:g}mm_{args.source}"
     if args.source != "v6":
@@ -1905,6 +1962,7 @@ def main(argv: list[str] | None = None) -> int:
     with tempfile.TemporaryDirectory(prefix="hydrometa_cad_") as td:
         work = Path(td)
         prepared = prepare_designs(specs, args, work, controls)
+        check_provenance(args.run_provenance, layout_path=args.layout_npz, import_sources=IMPORT_SOURCES)
         out.mkdir(parents=True, exist_ok=True)
         write_replay(out, args, prepared)
         for folder in ("layouts", "checks", "DXF", "STEP", "STL", "previews"):
@@ -1917,6 +1975,7 @@ def main(argv: list[str] | None = None) -> int:
                 reports = list(pool.map(export_one, tasks))
     hyd = compute_hydraulic_table(args.scale_mm, args.pillar_height_mm, {
         "a1_micro_brinkman_depth": {"by_depth": {"160um": controls["track_a_160um"]}}})
+    check_provenance(args.run_provenance, layout_path=args.layout_npz, import_sources=IMPORT_SOURCES)
     return finish_package(out, specs, args, reports, hyd, t0)
 
 

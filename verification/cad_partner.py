@@ -158,6 +158,27 @@ def write_partner_readme(out_dir, specs, qa_map, args, hyd, email_step_stems):
             cells.extend((_loss(m), _polar(m), _x_projection(m)))
         performance.append("| " + " | ".join(cells) + " |")
 
+    run = getattr(args, "run_provenance", None)
+    if run:
+        lines += [
+            "", "### 送样前的工艺复查", "",
+            f"批次摘要 `{run['run_sha256']}`。两类 STEP 已检查端盖、侧壁拓扑、分层截面、体积和侧面积。"
+            "CAD 通过仅表明满足数值验收要求。请结合试片确定工艺窗口。",
+            "",
+            f"下表使用半径 {floor_um/2:g} μm 的平面圆盘筛查源轮廓。侵蚀后仅剩线或点表示缺少正面积余量。"
+            "加密短弦列汇总源轮廓和四类回读，接近支瓣切点的短弦不能直接视为承力颈厚。"
+            "双侧余量仅针对相邻两柱等幅向流道扩张。具体单元请查 QA 报告。",
+            "",
+            "| 文件前缀 | 侵蚀后空 / 退化 / 分裂 | 最大开运算损失 | 双侧余量 μm/侧 | 加密短弦柱数 |",
+            "|---|---:|---:|---:|---:|",
+        ]
+        for sp in specs:
+            m = qa_map[sp.stem]["manufacturing"]
+            b = m["probes"][-1]
+            lines.append(f"| `{sp.stem}` | {b['eroded_empty_count']} / {b['eroded_degenerate_count']} / "
+                         f"{b['eroded_split_count']} | {b['max_opening_loss_pct']:.3f}% | "
+                         f"{m['bilateral_gap_margin_um']:.4f} | {len(m['all_short_cells'])} |")
+
     lines += [
         "",
         "## 2. 同一布局的二维 Stokes 归档",
@@ -168,7 +189,8 @@ def write_partner_readme(out_dir, specs, qa_map, args, hyd, email_step_stems):
         "",
         "损失 L = √(E² + J²)。极分解列给出归档核心响应矩阵 C 的各向同性增益和旋转角。"
         "方向列取单位背景响应沿 +X 时向量 C·eₓ 的模长和方向角，逆时针为正。"
-        "极分解角不能直接当作单向流动偏角。与实验比较前须按同一背景和核心区域归一化。",
+        "极分解角不能直接当作单向流动偏角。归档采用四边开放的压力边界。若采用左右进出口、上下封闭侧壁，"
+        "须按实验边界重算器件与背景，再按同一核心区域归一化。",
         "",
         "| 文件前缀 | 离散 | M20 L | M20 极分解增益 / 角 | M20 +X 模长 / 角 | "
         "M35 L | M35 极分解增益 / 角 | M35 +X 模长 / 角 |",
@@ -232,7 +254,11 @@ def write_partner_readme(out_dir, specs, qa_map, args, hyd, email_step_stems):
         "",
         "## 6. 复现锁定样件",
         "",
-        f"将含 `replay.json` 和 `layouts` 的解压目录置于源码仓库根目录下，命名为 `{folder}`。"
+        "单个审阅卷或完整 ZIP 可独立校验。将文件名和另行收到的整包摘要代入 "
+        "`python -B -m verification.cad_delivery PACKAGE.zip --sha256 DIGEST`。"
+        "省略摘要只检查包内一致性。",
+        "",
+        f"将含 `delivery_manifest.json`、`replay.json` 和 `layouts` 的解压目录置于源码仓库根目录下，命名为 `{folder}`。"
         "使用配有 CAD 依赖的环境从仓库根目录运行。"
         + ("V6 对照还需事先执行 `git fetch origin v6-tomas-supershapes`。"
            if any(s.mode == "ours_codesign" for s in specs) else ""),

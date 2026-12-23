@@ -131,11 +131,15 @@ class TestExportPartnerCadPackage(unittest.TestCase):
         args = m.parse_args(["--scale-mm", "20.5", "--pillar-height-mm", ".82",
                              "--base-margin-mm", "1.5", "--chamfer-mm", "1", "--skip-step", "--skip-stl"])
         skipped = dict(skipped=True)
+        args.run_provenance = dict(sources={m.EXPORTER: "1"*64}, source_sha256="2"*64,
+                                   run_sha256="3"*64, inputs_sha256="4"*64)
         dxf = dict(size_mb=1., insunits=4, layers_complete=True, pillar_entities=2500,
                    shell_entities=618, bg_core_entities=1882,
                    readback=dict(ok=True, max_profile_error_um=.123, checked_cells=2500,
                                  h_eff_min_um=41.02, g_min_um=42.5))
         record = dict(overall_qa_pass=True, complete=False, stem="case", n_pillars_total=2500,
+                      manufacturing=dict(checked_cells=2500, unique_profiles=1, bilateral_gap_margin_um=0.,
+                                         gielis_short_count=0, gielis_short_cells=[], probes=[]),
                       layout_match=True, min_width_all_checks_um=40.9999, min_gap_all_checks_um=42.4544,
                       strict_floor_required_um=41., n_overlaps_shapely=0, n_self_intersections=0,
                       chirality_ok=True, chirality_note="OK", core_bbox_inside_domain_ok=True,

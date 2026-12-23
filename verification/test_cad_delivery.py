@@ -27,9 +27,17 @@ class DeliveryTests(unittest.TestCase):
         self.specs = [SimpleNamespace(stem=k, mode="paper_locked") for k in ("01_A", "02_B")]
         self.doc = self.out / cad._readme(self.args.scale_mm)
         self.rng = random.Random(500)
+        # Keep the ZIP-size boundary tests independent of the installed CAD stack.
+        # Source drift and internal provenance validation have their own suite.
+        for name in ("validate_provenance", "check_provenance"):
+            hook = patch.object(cad, name)
+            hook.start()
+            self.addCleanup(hook.stop)
 
     def fixture(self, dxf=100, png=100, pdf=100, step=100):
         rows, designs = [], []
+        run = dict(source_sha256="a"*64, run_sha256="b"*64,
+                   sources={"scripts/export_partner_cad_package.py": "e"*64})
         for sp, boundary in zip(self.specs, ("free", "matched")):
             hashes = {}
             sizes = (80, dxf, 100, png, pdf, step, step)
@@ -44,14 +52,20 @@ class DeliveryTests(unittest.TestCase):
                      stage="plain", policy="common", limit_method="shared", selected=1, proposal=1)
             designs.append(dict(stem=sp.stem, mode=sp.mode, boundary=boundary, **p))
             rows.append(dict(complete=True, overall_qa_pass=True, stem=sp.stem, sha256=hashes,
+                             run_sha256=run["run_sha256"], worker_source_sha256=run["source_sha256"],
+                             step_insert_qa=dict(prism_ok=True), step_pillars_qa=dict(prism_ok=True),
+                             manufacturing=dict(checked_cells=2500),
                              mode=sp.mode, device_key=p["device"], layout_sha256=p["key"],
                              provenance=dict(p, matched=boundary == "matched")))
         report = dict(complete=True, all_devices_pass=True, devices=rows, pinned_v6_commit=cad.REV,
+                      run_provenance=run, exporter_sha256="e"*64, gmsh_version="mock",
                       source="paper", parameters=dict(self.dims, pitch_mm=self.args.scale_mm / 50))
         (self.out / cad.REPORT).write_text(json.dumps(report), encoding="utf8")
         (self.out / "QA_Verification_Report.md").write_bytes(b"QA")
         recipe = dict(schema=SCHEMA, settings=dict(vars(self.args), layout_npz=False), designs=designs)
         (self.out / "replay.json").write_text(json.dumps(recipe), encoding="utf8")
+        self.args.run_provenance = run
+        self.args._import_sources = run["sources"]
 
     def package(self, callback=None):
         def write(steps):
@@ -65,6 +79,11 @@ class DeliveryTests(unittest.TestCase):
         self.assertEqual(len(info["review_zip_paths"]), 1)
         self.assertIn(info["email_included_steps"][0], self.doc.read_text(encoding="utf8"))
         cad.verify_delivery(self.out)
+        for path, kind in [(info["review_zip_paths"][0], "Review"), (info["print_zip_path"], "CAD")]:
+            digest = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+            self.assertEqual(cad.verify_archive(path, digest)["kind"], kind)
+            with self.assertRaisesRegex(ValueError, "independent reference"):
+                cad.verify_archive(path, "0"*64)
         with self.assertRaises(FileExistsError):
             self.package()
         for name in ("previews/01_A_42.5mm_blueprint.png", "previews/02_B_42.5mm_blueprint.pdf",
@@ -88,6 +107,7 @@ class DeliveryTests(unittest.TestCase):
         self.assertEqual(info["email_included_steps"], [])
         self.assertTrue(all(n < cad.REVIEW_LIMIT_BYTES for n in info["review_bytes"]))
         for path in info["review_zip_paths"]:
+            self.assertEqual(cad.verify_archive(path)["review_parts"], 2)
             with ZipFile(path) as z:
                 names = z.namelist()
                 self.assertEqual(sum(n.endswith(".npz") for n in names), 2)
@@ -176,6 +196,19 @@ class DeliveryTests(unittest.TestCase):
         path.write_text(json.dumps(recipe), encoding="utf8")
         with self.assertRaisesRegex(ValueError, "identity"):
             self.package()
+        self.assertFalse(any(p.exists() for p in cad.zip_paths(self.out)))
+
+    def test_refuse_worker_drift_or_skipped_prism(self):
+        self.fixture()
+        path = self.out / cad.REPORT
+        original = path.read_bytes()
+        for key, value in (("run_sha256", "1"*64), ("worker_source_sha256", "2"*64),
+                           ("step_insert_qa", dict(prism_ok=False))):
+            report = json.loads(original)
+            report["devices"][0][key] = value
+            path.write_text(json.dumps(report), encoding="utf8")
+            with self.assertRaisesRegex(ValueError, "Unverified worker"):
+                self.package()
         self.assertFalse(any(p.exists() for p in cad.zip_paths(self.out)))
 
     def test_changed_preview_in_review_archive(self):

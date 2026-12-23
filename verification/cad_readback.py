@@ -85,6 +85,8 @@ def audit_profiles(profiles, des, micro, scale_mm, tolerance_um):
     worst, thinnest = -1., np.inf
     worst_cell = thin_cell = None
     failures = []
+    gielis_short = []
+    gielis_min = None
     for xy, layer in profiles:
         if not np.isfinite(xy).all() or len(xy) < 3:
             raise ValueError("Invalid profile coordinates")
@@ -122,6 +124,12 @@ def audit_profiles(profiles, des, micro, scale_mm, tolerance_um):
             thickness = profile_thickness_um(sid, local)
             if thickness < thinnest:
                 thinnest, thin_cell = thickness, [i, j]
+            if sid == 5:
+                from .cad_manufacturing import gielis_chord_um
+                chord = gielis_chord_um(local)
+                gielis_min = chord if gielis_min is None else min(chord, gielis_min)
+                if chord < 100*pitch - FLOOR_TOLERANCE_UM:
+                    gielis_short.append(dict(cell=[i, j], chord_um=chord))
 
     if shp.is_missing(polygons).any() or thin_cell is None:
         raise ValueError("Missing pillar or empty shell")
@@ -135,6 +143,7 @@ def audit_profiles(profiles, des, micro, scale_mm, tolerance_um):
     return dict(
         ok=bool(worst <= tolerance_um and gap > 0 and thinnest > 0),
         checked_cells=n * n, max_profile_error_um=worst, max_profile_error_cell=worst_cell,
+        gielis_min_chord_um=gielis_min, gielis_short_cells=sorted(gielis_short, key=lambda x: x["cell"]),
         profile_failures=len(failures), profile_failure_examples=failures[:10],
         profile_tolerance_um=tolerance_um, h_eff_min_um=thinnest, h_eff_min_cell=thin_cell,
         g_min_um=gap, g_min_pair=[list(divmod(int(k), n)) for k in ids[:, idx]],

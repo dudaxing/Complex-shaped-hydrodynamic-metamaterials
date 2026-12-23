@@ -9,6 +9,8 @@ import tempfile
 
 import numpy as np
 
+from .cad_prism import PrismAudit, check_surfaces
+
 
 _EMPTY = b"FILE_SCHEMA((''));"
 _AP214 = b"FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));"
@@ -57,8 +59,10 @@ def normalize_step_schema(path: Path) -> str:
     return "recovered-occt8-ap214"
 
 
-def _cap(model, face: tuple[int, int], z: float) -> np.ndarray:
+def _cap(model, face: tuple[int, int], z: float):
     """Sample a single ordered, planar outer wire in the serialized CAD model."""
+    if model.getType(*face) != "Plane":
+        raise ValueError(f"STEP cap {face} is not planar")
     pieces = []
     for _, tag in model.getBoundary([face], combined=False, oriented=True):
         edge = (1, abs(tag))
@@ -70,31 +74,32 @@ def _cap(model, face: tuple[int, int], z: float) -> np.ndarray:
             n = max(96, int(round(model.occ.getMass(*edge) / .002)))
         t = np.linspace(lo[0], hi[0], n + 1)
         points = model.getValue(*edge, t).reshape(-1, 3)
-        pieces.append(points if tag > 0 else points[::-1])
+        pieces.append((edge, points if tag > 0 else points[::-1]))
     if not pieces:
         raise ValueError("Empty STEP cap")
     # OCCT 8 may enumerate a reversed bottom wire in unsorted edge order.
     ordered = [pieces.pop()]
     while pieces:
-        point = ordered[-1][-1]
-        for k, part in enumerate(pieces):
+        point = ordered[-1][1][-1]
+        for k, (edge, part) in enumerate(pieces):
             if np.linalg.norm(part[0] - point) <= 1e-7:
                 ordered.append(pieces.pop(k))
                 break
             if np.linalg.norm(part[-1] - point) <= 1e-7:
-                ordered.append(pieces.pop(k)[::-1])
+                pieces.pop(k)
+                ordered.append((edge, part[::-1]))
                 break
         else:
             raise ValueError(f"Disconnected STEP wire at {point.tolist()}")
-    if np.linalg.norm(ordered[0][0] - ordered[-1][-1]) > 1e-7:
+    if len(dict(ordered)) != len(ordered) or np.linalg.norm(ordered[0][1][0] - ordered[-1][1][-1]) > 1e-7:
         raise ValueError("Expected a single closed STEP cap wire")
-    xyz = np.concatenate([p[:-1] for p in ordered])
+    xyz = np.concatenate([p[:-1] for _, p in ordered])
     if np.max(np.abs(xyz[:, 2] - z)) > 1e-7:
         raise ValueError(f"Unexpected STEP cap height (expected {z} mm)")
-    return xyz[:, :2]
+    return xyz[:, :2], dict(ordered)
 
 
-def _read_profiles(path, pillar_height_mm, base_polygon, base_thickness_mm):
+def _read_profiles(path, pillar_height_mm, base_polygon, base_thickness_mm, expected_faces):
     import gmsh
     from shapely.geometry import Polygon
 
@@ -110,6 +115,7 @@ def _read_profiles(path, pillar_height_mm, base_polygon, base_thickness_mm):
         if not solids or any(d != 3 for d, _ in solids):
             raise ValueError("Expected 3D STEP solids")
         profiles = []
+        audit = PrismAudit()
         base_found = False
         for solid in solids:
             faces = model.getBoundary([solid], combined=False, oriented=False)
@@ -122,8 +128,8 @@ def _read_profiles(path, pillar_height_mm, base_polygon, base_thickness_mm):
             if abs(z0 - (-base_thickness_mm if base else 0.)) > 1e-7 or abs(
                     z1 - (0. if base else pillar_height_mm)) > 1e-7:
                 raise ValueError("STEP solid height or vertical placement mismatch")
-            xy = _cap(model, top, z1)
-            foot = _cap(model, bottom, z0)
+            xy, upper = _cap(model, top, z1)
+            foot, lower = _cap(model, bottom, z0)
             # Top and bottom can have different start vertices and orientations.
             start = np.argmin(np.linalg.norm(foot - xy[0], axis=1))
             if len(foot) != len(xy) or not any(
@@ -131,6 +137,8 @@ def _read_profiles(path, pillar_height_mm, base_polygon, base_thickness_mm):
                 for s in (1, -1)
             ):
                 raise ValueError(f"STEP cap projections differ at {xy[0].tolist()}")
+            audit.check(model, solid, [f for f in faces if f not in (top, bottom)], top,
+                        upper, lower, xy, z0, z1-z0)
             if base:
                 if Polygon(xy).exterior.hausdorff_distance(base_polygon.exterior) > 1e-7:
                     raise ValueError("Incorrect STEP base or chamfer")
@@ -139,7 +147,9 @@ def _read_profiles(path, pillar_height_mm, base_polygon, base_thickness_mm):
                 profiles.append((xy, None))
         if base_found != (base_polygon is not None):
             raise ValueError("Missing STEP base")
-        return profiles
+        if audit.data["side_faces"] + 2*len(solids) != expected_faces:
+            raise ValueError("OCC face count does not match the STEP source")
+        return profiles, audit.data
     finally:
         gmsh.finalize()
 
@@ -154,19 +164,24 @@ def audit_step(path: Path | None, pillar_height_mm: float, base_polygon=None, ba
 
     path = Path(path)
     expected = int(des["unit_shape_id"].size) + int(base_polygon is not None)
-    report = dict(ok=False, exists_nonempty=False, ap214_ok=False, unit_mm_ok=False,
+    report = dict(ok=False, prism_ok=False, exists_nonempty=False, ap214_ok=False, unit_mm_ok=False,
                   solid_count_ok=False, manifold_solid_brep_count=0)
     try:
         size = path.stat().st_size
         report.update(exists_nonempty=size > 0, size_mb=round(size / 1e6, 3))
-        head, count, mm = _step_data(path.read_bytes())
+        raw = path.read_bytes()
+        head, count, mm = _step_data(raw)
         report.update(ap214_ok=_AP214 in head, unit_mm_ok=mm, solid_count_ok=count == expected,
                       manifold_solid_brep_count=count)
         if not (report["ap214_ok"] and mm and count == expected):
             raise ValueError("STEP AP214 schema, mm units or solid count mismatch")
-        profiles = _read_profiles(path, pillar_height_mm, base_polygon, base_thickness_mm)
+        expected_faces = check_surfaces(raw)
+        del raw
+        profiles, prism = _read_profiles(path, pillar_height_mm, base_polygon, base_thickness_mm,
+                                         expected_faces)
         report.update(solid_count_ok=len(profiles) == des["unit_shape_id"].size,
-                      cap_extrusion_ok=True, base_present=base_polygon is not None,
+                      cap_extrusion_ok=True, prism_ok=True, prism_qa=prism,
+                      base_present=base_polygon is not None,
                       z_range_mm=[-base_thickness_mm if base_polygon is not None else 0., pillar_height_mm],
                       gmsh_version=gmsh.__version__)
         if not report["solid_count_ok"]:

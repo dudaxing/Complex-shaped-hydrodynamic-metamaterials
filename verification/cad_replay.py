@@ -60,10 +60,11 @@ def _manifest_hashes(package):
         raise ValueError("expected a regular delivery manifest")
     if not path.exists():
         return None
-    manifest = json.loads(path.read_bytes())
+    raw = path.read_bytes()
+    manifest = json.loads(raw)
     if not isinstance(manifest, dict) or not isinstance(manifest.get("sha256"), dict):
         raise ValueError("missing delivery manifest hashes")
-    return manifest["sha256"]
+    return manifest["sha256"], hashlib.sha256(raw).hexdigest()
 
 
 def _check_digest(hashes, name, raw):
@@ -83,12 +84,18 @@ def apply_replay(parser, args, argv):
         if args.replay.is_symlink():
             raise ValueError("expected a regular replay file")
         path = args.replay.resolve(strict=True)
-        hashes = _manifest_hashes(path.parent)
+        index = _manifest_hashes(path.parent)
+        hashes, manifest_digest = index or (None, None)
         raw = path.read_bytes()
         if hashes is not None:
             _check_digest(hashes, "replay.json", raw)
         recipe = json.loads(raw)
         validate_recipe(recipe)
+        if hashes is None and not (recipe["settings"]["skip_step"] or recipe["settings"]["skip_stl"]):
+            raise ValueError("a complete replay requires delivery_manifest.json beside replay.json")
+        args.replay_origin = dict(recipe_sha256=hashlib.sha256(raw).hexdigest(),
+                                  manifest_sha256=manifest_digest,
+                                  settings=recipe["settings"])
         for k, value in recipe["settings"].items():
             if k not in explicit:
                 setattr(args, k, value)
@@ -106,6 +113,10 @@ def apply_replay(parser, args, argv):
             args.layout_npz = layout
         if args.output_dir is None:
             args.output_dir = _fresh_output(path.parent)
+        else:
+            root = Path(__file__).resolve().parents[1]
+            if (root / args.output_dir).resolve().is_relative_to(path.parent):
+                raise ValueError("replay output must be outside the original package")
     except (OSError, ValueError, OverflowError, RuntimeError) as exc:
         parser.error(f"invalid --replay {args.replay}: {exc}")
 

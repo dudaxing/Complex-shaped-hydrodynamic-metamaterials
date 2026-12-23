@@ -1,13 +1,16 @@
 """Build and independently audit the CAD and size-limited Review deliveries."""
+import argparse
 import hashlib
 import io
 import json
+import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import NamedTuple
 from zipfile import ZipFile, ZIP_DEFLATED
 
 from .cad_replay import DIMENSIONS, SELECTORS, validate_recipe
+from .cad_provenance import check_provenance, validate_provenance
 from .study_lattice_coupling import REV
 
 
@@ -64,12 +67,16 @@ def _digest(stream):
     return h.hexdigest()
 
 
-def _inventory(out):
-    report = json.loads((out / REPORT).read_bytes())
+def _asset_index(report, replay):
     if not (report["complete"] and report["all_devices_pass"] and report["devices"]
             and report["pinned_v6_commit"] == REV):
         raise ValueError("A complete, successful export is required")
-    replay = json.loads((out / "replay.json").read_bytes())
+    run = report.get("run_provenance")
+    if not run:
+        raise ValueError("Missing run provenance")
+    validate_provenance(run, expected_v6=REV, expected_gmsh=report["gmsh_version"])
+    if report["exporter_sha256"] != run["sources"]["scripts/export_partner_cad_package.py"]:
+        raise ValueError("Exporter and recorded sources disagree")
     validate_recipe(replay)
     settings = replay["settings"]
     if (settings["source"] != report["source"] or settings["skip_step"] or settings["skip_stl"]
@@ -81,6 +88,11 @@ def _inventory(out):
     scale = report["parameters"]["scale_mm"]
     for row, design in zip(report["devices"], replay["designs"]):
         stem = row["stem"]
+        if row.get("run_sha256") != run["run_sha256"] or row.get("worker_source_sha256") != run["source_sha256"] or not all(
+                row.get(k, {}).get("prism_ok") for k in ("step_insert_qa", "step_pillars_qa")):
+            raise ValueError(f"Unverified worker or STEP extrusion: {stem}")
+        if row.get("manufacturing", {}).get("checked_cells") != 2500:
+            raise ValueError(f"Missing manufacturing audit: {stem}")
         if not stem or "/" in stem or "\\" in stem or not (row["complete"] and row["overall_qa_pass"]):
             raise ValueError(f"Invalid device: {stem}")
         p = row["provenance"]
@@ -100,6 +112,14 @@ def _inventory(out):
         if row["sha256"].keys() != expected or expected.intersection(hashes):
             raise ValueError(f"Missing or repeated files for {stem}")
         hashes.update(row["sha256"])
+    return hashes
+
+
+def _inventory(out):
+    report = json.loads((out / REPORT).read_bytes())
+    replay = json.loads((out / "replay.json").read_bytes())
+    hashes = _asset_index(report, replay)
+    scale = report["parameters"]["scale_mm"]
     deliverables = {*hashes, *DOCUMENTS, _readme(scale)}
     # Per-worker diagnostics are local copies of rows in the delivered report.
     checks = {}
@@ -242,11 +262,80 @@ def package_delivery(out, specs, args, write_readme):
                     z.write(out / name, f"{out.name}/{name}")
                 z.writestr(f"{out.name}/{MANIFEST}", manifest)
             _check_zip(stage / target.name, out.name, {k: hashes[k] for k in [*part, MANIFEST]}, True)
+        # The operating files and the program may have changed during compression.
+        final_report, final_hashes = _inventory(out)
+        if final_report != report or final_hashes != {k: v for k, v in hashes.items() if k != MANIFEST}:
+            raise ValueError("Delivery changed during packaging")
+        if report["run_provenance"] != args.run_provenance:
+            raise ValueError("Run record changed before publication")
+        check_provenance(args.run_provenance, layout_path=args.layout_npz,
+                         import_sources=args._import_sources)
         (out / MANIFEST).write_bytes(manifest)
         for target in [full, *reviews]:
             (stage / target.name).rename(target)
     return dict(review_zip_paths=[str(p) for p in reviews], review_bytes=[p.stat().st_size for p in reviews],
                 print_zip_path=str(full), print_bytes=full.stat().st_size, email_included_steps=steps)
+
+
+def _review_index(report, hashes, parts):
+    """Require a disjoint DXF partition and repeat the replay inputs in each part."""
+    common = {k for k in hashes if "/" not in k or k.startswith("layouts/")}
+    scale = report["parameters"]["scale_mm"]
+    devices = [_assets(row["stem"], scale) for row in report["devices"]]
+    pending = {a.dxf for a in devices}
+    for part in parts:
+        files = set(part)
+        dxf = files & pending
+        optional = {k for a in devices if a.dxf in dxf for k in a.optional}
+        if not dxf or len(files) != len(part) or not common <= files <= common | dxf | optional:
+            raise ValueError("Invalid Review file list")
+        pending -= dxf
+    if pending:
+        raise ValueError(f"Missing Review DXF files: {pending}")
+
+
+def verify_archive(path, expected_sha256=None):
+    """Audit a single complete CAD ZIP or one Review part, without extracting it."""
+    path = Path(path)
+    with path.open("rb") as stream:
+        archive_hash = _digest(stream)
+    if expected_sha256 is not None and archive_hash != expected_sha256.lower():
+        raise ValueError("Archive SHA-256 differs from the independent reference")
+    with ZipFile(path) as z:
+        names = z.namelist()
+        roots = {n.split("/", 1)[0] for n in names}
+        if len(roots) != 1 or len(names) != len(set(names)):
+            raise ValueError("Expected one root and no repeated ZIP members")
+        root = roots.pop()
+        if root in ("", ".", "..") or "\\" in root or ":" in root:
+            raise ValueError("Invalid ZIP root")
+        files = {n[len(root)+1:] for n in names}
+        if not {MANIFEST, *DOCUMENTS} <= files:
+            raise ValueError("Missing mandatory metadata in archive")
+        raw = z.read(f"{root}/{MANIFEST}")
+        manifest = json.loads(raw)
+        report = json.loads(z.read(f"{root}/{REPORT}"))
+        recipe = json.loads(z.read(f"{root}/replay.json"))
+    assets = _asset_index(report, recipe)
+    hashes = manifest["sha256"]
+    if (report["parameters"] != manifest["parameters"]
+            or set(hashes) != {*assets, *DOCUMENTS, _readme(report["parameters"]["scale_mm"])}
+            or any(hashes[k] != v for k, v in assets.items())
+            or any(not re.fullmatch("[0-9a-f]{64}", h) for h in hashes.values())):
+        raise ValueError("Archive inventory disagrees with QA")
+    parts = manifest["review_parts"]
+    _review_index(report, hashes, parts)
+    part = None
+    if files != {*hashes, MANIFEST}:
+        part = next((i for i, items in enumerate(parts, 1) if files == {*items, MANIFEST}), None)
+        if part is None:
+            raise ValueError("Does not match any complete Review part or full CAD archive")
+    hashes[MANIFEST] = hashlib.sha256(raw).hexdigest()
+    _check_zip(path, root, {name: hashes[name] for name in files}, part is not None)
+    return dict(kind="CAD" if part is None else "Review", part=part, review_parts=len(parts),
+                members=len(files), bytes=path.stat().st_size, sha256=archive_hash,
+                reference_checked=expected_sha256 is not None, gmsh=report["gmsh_version"],
+                source_sha256=report["run_provenance"]["source_sha256"])
 
 
 def verify_delivery(folder):
@@ -263,20 +352,23 @@ def verify_delivery(folder):
     reviews = _review_paths(out, len(parts))
     if not parts or {p for p in paths if p.exists()} != {full, *reviews}:
         raise ValueError("Missing or stale delivery ZIPs")
-    common = {k for k in hashes if "/" not in k or k.startswith("layouts/")}
-    scale = report["parameters"]["scale_mm"]
-    devices = [_assets(row["stem"], scale) for row in report["devices"]]
-    pending = {a.dxf for a in devices}
+    _review_index(report, hashes, parts)
     hashes[MANIFEST] = hashlib.sha256(raw).hexdigest()
     for path, part in zip(reviews, parts):
-        files = set(part)
-        dxf = files & pending
-        optional = {k for a in devices if a.dxf in dxf for k in a.optional}
-        if not dxf or len(files) != len(part) or not common <= files <= common | dxf | optional:
-            raise ValueError(f"Invalid Review file list: {path}")
-        pending -= dxf
         _check_zip(path, out.name, {k: hashes[k] for k in [*part, MANIFEST]}, True)
-    if pending:
-        raise ValueError(f"Missing Review DXF files: {pending}")
     _check_zip(full, out.name, hashes)
     return report
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("path", type=Path, help="One ZIP, or export directory with all sibling ZIPs")
+    parser.add_argument("--sha256", help="Independent expected digest for a single ZIP")
+    args = parser.parse_args()
+    if args.path.is_dir():
+        if args.sha256:
+            parser.error("--sha256 requires a single ZIP")
+        result = verify_delivery(args.path)
+        print(f"Verified all archives for {len(result['devices'])} designs, Gmsh {result['gmsh_version']}")
+    else:
+        print(json.dumps(verify_archive(args.path, args.sha256), indent=2))
