@@ -5,3 +5,4 @@ verification/_v6_frozen/*.py -text
 verification/data/cad_*.csv text eol=lf
 verification/data/tol_*.csv text eol=lf
 verification/data/fab_*.csv text eol=lf
+verification/data/joint_*.csv text eol=lf

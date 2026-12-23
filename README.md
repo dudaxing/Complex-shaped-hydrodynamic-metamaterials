@@ -8,6 +8,10 @@ Reproducible numerical modeling, reduced-order Stokes interface condensation (**
 
 ---
 
+## Joint shape, orientation and group optimization
+
+The [two-grid Pareto study](verification/JOINT_ZH.md) examines why the circular rotator lost performance after geometric repair. It tests section changes, pillar rotations and grouped substitutions from three feasible starts per device. The [optimization derivation](verification/JOINT_METHOD_ZH.md) and [finite-front analysis](verification/JOINT_FRONT_ZH.md) distinguish R6 screening, whole-array decisions under a nominal loss limit and subsequent verification on 53 scenarios. Both the [primary](verification/data/joint_winners.npz) and [secondary layouts](verification/data/joint_secondary.npz) are archived research candidates. The original paper layouts and CAD are unchanged.
+
 ## Manufacturing-aware reoptimization
 
 The [six-device comparison and reproduction guide](verification/FABRICATION_ZH.md) follows the [discrete robust optimization derivation](verification/FAB_MODEL_ZH.md) and [R6 adjoint verification](verification/FAB_ADJOINT_ZH.md). The [six new layouts](verification/data/fab_winners.npz) are separate research outputs. The original paper designs and partner CAD remain unchanged. Each new layout uses the same three-start budget, exact nominal whole-array calibration, and a two-grid evaluation across 53 scenarios.

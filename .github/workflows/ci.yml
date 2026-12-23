@@ -27,6 +27,7 @@ jobs:
           python -B -m unittest verification.test_cad_regression verification.test_cad_chord
           python -B -m unittest discover -s verification -t . -p "test_tol_*.py"
           python -B -m unittest discover -s verification -t . -p "test_fab_*.py"
+          python -B -m unittest discover -s verification -t . -p "test_joint_*.py"
 
   verify:
     runs-on: ubuntu-latest
