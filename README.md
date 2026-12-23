@@ -8,6 +8,10 @@ Reproducible numerical modeling, reduced-order Stokes interface condensation (**
 
 ---
 
+## Functional constraints under manufacturing variation
+
+The [functional Pareto study](verification/GUARD_ZH.md) traces the [circular rotator’s angle and distortion](verification/GUARD_ROTATION_ZH.md) and the [complex concentrator’s response to thicker pillars](verification/GUARD_GROWTH_ZH.md). It couples a [channel-calibrated R6 search](verification/GUARD_METHOD_ZH.md) with whole-array checks of the functional requirements on both grids. The [six research layouts](verification/data/guard_winners.npz), [direct Pareto comparisons](verification/data/guard_front.csv) and [53-scenario results](verification/data/guard_panel.csv) are archived separately from the paper designs and CAD. The 53-scenario protocol combines direct channels, gap elimination and reduced-order predictions.
+
 ## Joint shape, orientation and group optimization
 
 The [two-grid Pareto study](verification/JOINT_ZH.md) examines why the circular rotator lost performance after geometric repair. It tests section changes, pillar rotations and grouped substitutions from three feasible starts per device. The [optimization derivation](verification/JOINT_METHOD_ZH.md) and [finite-front analysis](verification/JOINT_FRONT_ZH.md) distinguish R6 screening, whole-array decisions under a nominal loss limit and subsequent verification on 53 scenarios. Both the [primary](verification/data/joint_winners.npz) and [secondary layouts](verification/data/joint_secondary.npz) are archived research candidates. The original paper layouts and CAD are unchanged.

@@ -28,6 +28,7 @@ jobs:
           python -B -m unittest discover -s verification -t . -p "test_tol_*.py"
           python -B -m unittest discover -s verification -t . -p "test_fab_*.py"
           python -B -m unittest discover -s verification -t . -p "test_joint_*.py"
+          python -B -m unittest discover -s verification -t . -p "test_guard_*.py"
 
   verify:
     runs-on: ubuntu-latest
