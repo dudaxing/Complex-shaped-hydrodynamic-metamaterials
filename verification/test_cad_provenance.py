@@ -1,7 +1,9 @@
-"""Small isolated run snapshots. These tests use neither Gmsh nor the V6 branch."""
+"""Isolated run snapshots and the Git lookup round trip with optional Gmsh."""
 from copy import deepcopy
+from importlib.util import find_spec
 import json
 from pathlib import Path
+import shutil
 import sys
 from tempfile import TemporaryDirectory
 from types import ModuleType
@@ -9,6 +11,21 @@ import unittest
 from unittest.mock import patch
 
 from . import cad_provenance as cp
+
+
+class TestGitAfterCad(unittest.TestCase):
+    @unittest.skipUnless(find_spec("gmsh") and (cp.ROOT / ".git").exists() and shutil.which("git"),
+                         "requires a Git checkout and Gmsh")
+    def test_git_stays_visible_after_initialization(self):
+        import gmsh
+        before = cp._git(set(cp.source_snapshot()) | set(cp.INPUTS))
+        self.assertIsNotNone(before["head"])
+        gmsh.initialize(readConfigFiles=False)
+        try:
+            self.assertEqual(before, cp._git(set(cp.source_snapshot()) | set(cp.INPUTS)))
+        finally:
+            gmsh.finalize()
+        self.assertEqual(before, cp._git(set(cp.source_snapshot()) | set(cp.INPUTS)))
 
 
 class TestProvenance(unittest.TestCase):

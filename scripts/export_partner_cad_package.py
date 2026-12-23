@@ -1755,7 +1755,8 @@ def write_qa_report(
         lines.extend([
             f"- 工艺筛查检查 {m['checked_cells']} 根柱、{m['unique_profiles']} 个不同局部轮廓。"
             f"双侧等幅偏移的名义净距裕量为每侧 {m['bilateral_gap_margin_um']:.6f} μm。"
-            f"加密截面检出 {m['gielis_short_count']} 根 Gielis 短弦柱。短弦不代表承力颈厚。",
+            f"源轮廓加密截面检出 {m['gielis_short_count']} 根 Gielis 短弦柱，"
+            f"合并文件读回后共 {len(m['all_short_cells'])} 根。短弦不代表承力颈厚。",
         ])
         for probe in m["probes"]:
             state = {True: "连通", False: "存在孤立分量", None: "未证实"}[probe["fluid_connected"]]
@@ -1764,6 +1765,10 @@ def write_qa_report(
                 f"{probe['eroded_degenerate_count']} 根退化为线或点、"
                 f"{probe['eroded_split_count']} 根分裂。流道探针中心域{state}，"
                 f"最大开运算面积损失 {probe['max_opening_loss_pct']:.5f}%。")
+        for label, check in (("DXF", dq["readback"]), ("STEP 柱阵", spq),
+                             ("STEP 插件", siq), ("STL", stq.get("readback", stq))):
+            for cell in check.get("gielis_short_cells", []):
+                lines.append(f"- {label} 零基单元 {cell['cell']} 加密截面短弦 {cell['chord_um']:.5f} μm。")
         for warning in m["gielis_short_cells"]:
             lines.append(f"- 复查零基单元 {warning['cell']}，规定截面 {warning['prescribed_um']:.5f} μm，"
                          f"局部 {warning['station_axis']} 跨度 {100*warning['station_fraction']:.4g}% "

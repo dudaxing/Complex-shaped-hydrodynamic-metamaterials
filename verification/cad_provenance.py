@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 import platform
 import re
+import shutil
 import subprocess
 import sys
 from types import CodeType, FunctionType
@@ -99,18 +100,21 @@ def _check_loaded(sources):
 
 
 def _git(paths):
+    # On Windows, Gmsh 4 can change the native executable search path during
+    # initialization. Resolve against Python's environment and pass an
+    # absolute path to CreateProcess, including in long-lived CAD workers.
+    executable = shutil.which("git")
+    if executable is None or not (ROOT / ".git").exists():
+        return {"head": None, "dirty_paths": None}
+    executable = str(Path(executable).absolute())
+
     def git(*args):
-        return subprocess.check_output(["git", "--no-optional-locks", *args], cwd=ROOT,
+        return subprocess.check_output([executable, "--no-optional-locks", *args], cwd=ROOT,
                                        stderr=subprocess.DEVNULL)
 
-    if not (ROOT / ".git").exists():
-        return {"head": None, "dirty_paths": None}
-    try:
-        head = git("rev-parse", "--verify", "HEAD").decode().strip()
-        status = git("status", "--porcelain=v1", "--no-renames", "-z", "-uall",
-                     "--", "scripts", "verification", "reproduction").split(b"\0")
-    except FileNotFoundError:
-        return {"head": None, "dirty_paths": None}
+    head = git("rev-parse", "--verify", "HEAD").decode().strip()
+    status = git("status", "--porcelain=v1", "--no-renames", "-z", "-uall",
+                 "--", "scripts", "verification", "reproduction").split(b"\0")
     # Restrict the status to recorded sources/inputs. Plotting or editing a
     # report alongside a CAD job does not change its scientific identity.
     changed = [s[3:].decode("utf8", errors="replace") for s in status if s]

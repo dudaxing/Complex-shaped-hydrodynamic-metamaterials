@@ -136,10 +136,11 @@ class TestExportPartnerCadPackage(unittest.TestCase):
         dxf = dict(size_mb=1., insunits=4, layers_complete=True, pillar_entities=2500,
                    shell_entities=618, bg_core_entities=1882,
                    readback=dict(ok=True, max_profile_error_um=.123, checked_cells=2500,
-                                 h_eff_min_um=41.02, g_min_um=42.5))
+                                 h_eff_min_um=41.02, g_min_um=42.5,
+                                 gielis_short_cells=[dict(cell=[19, 31], chord_um=3.07)]))
         record = dict(overall_qa_pass=True, complete=False, stem="case", n_pillars_total=2500,
                       manufacturing=dict(checked_cells=2500, unique_profiles=1, bilateral_gap_margin_um=0.,
-                                         gielis_short_count=0, gielis_short_cells=[], probes=[]),
+                                         gielis_short_count=0, gielis_short_cells=[], all_short_cells=[[19, 31]], probes=[]),
                       layout_match=True, min_width_all_checks_um=40.9999, min_gap_all_checks_um=42.4544,
                       strict_floor_required_um=41., n_overlaps_shapely=0, n_self_intersections=0,
                       chirality_ok=True, chirality_note="OK", core_bbox_inside_domain_ok=True,
@@ -155,7 +156,8 @@ class TestExportPartnerCadPackage(unittest.TestCase):
         self.assertFalse(report["all_devices_pass"])
         self.assertEqual(report["status"], "PARTIAL")
         for item in ("20.5 mm × 20.5 mm", "23.5 × 23.5", "40.9999 (名义 41)", "42.4544",
-                     "0.123 / SKIP / SKIP / SKIP", "**PARTIAL**"):
+                     "0.123 / SKIP / SKIP / SKIP", "**PARTIAL**", "合并文件读回后共 1 根",
+                     "DXF 零基单元 [19, 31] 加密截面短弦 3.07000 μm"):
             self.assertIn(item, text)
 
     def test_mixed_shape_roundtrip_and_critical_width(self):
