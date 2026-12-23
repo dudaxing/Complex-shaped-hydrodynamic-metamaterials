@@ -1,0 +1,787 @@
+{
+  "catalog_identity": "0868ce269b8486ab127f7545c0ce2bba7725e574754519d1915ac8fd462378e8",
+  "meshes": [
+    30,
+    40
+  ],
+  "controls": "open affine pressure, two axes",
+  "representation": "Track A lateral viscosity, common depth plus uniform bypass",
+  "geometry": {
+    "nominal": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "minus2": [
+      -2.0,
+      0.0,
+      0.0
+    ],
+    "plus2": [
+      2.0,
+      0.0,
+      0.0
+    ],
+    "minus5": [
+      -5.0,
+      0.0,
+      0.0
+    ],
+    "plus5": [
+      5.0,
+      0.0,
+      0.0
+    ],
+    "round10": [
+      0.0,
+      10.0,
+      0.0
+    ],
+    "round20": [
+      0.0,
+      20.0,
+      0.0
+    ],
+    "shrink25": [
+      0.0,
+      0.0,
+      0.0025
+    ],
+    "shrink50": [
+      0.0,
+      0.0,
+      0.005
+    ],
+    "expand50": [
+      0.0,
+      0.0,
+      -0.005
+    ],
+    "mix_minus": [
+      -5.0,
+      20.0,
+      0.005
+    ],
+    "mix_plus": [
+      5.0,
+      20.0,
+      0.005
+    ],
+    "mix_inner": [
+      -2.0,
+      10.0,
+      0.0025
+    ],
+    "mix_outer": [
+      2.0,
+      10.0,
+      0.0025
+    ]
+  },
+  "scenarios": {
+    "nominal": [
+      "nominal",
+      "nominal",
+      1600,
+      0,
+      1.0
+    ],
+    "minus2": [
+      "wall",
+      "minus2",
+      1600,
+      0,
+      1.0
+    ],
+    "plus2": [
+      "wall",
+      "plus2",
+      1600,
+      0,
+      1.0
+    ],
+    "minus5": [
+      "wall",
+      "minus5",
+      1600,
+      0,
+      1.0
+    ],
+    "plus5": [
+      "wall",
+      "plus5",
+      1600,
+      0,
+      1.0
+    ],
+    "round10": [
+      "corner",
+      "round10",
+      1600,
+      0,
+      1.0
+    ],
+    "round20": [
+      "corner",
+      "round20",
+      1600,
+      0,
+      1.0
+    ],
+    "shrink25": [
+      "scale",
+      "shrink25",
+      1600,
+      0,
+      1.0
+    ],
+    "shrink50": [
+      "scale",
+      "shrink50",
+      1600,
+      0,
+      1.0
+    ],
+    "expand50": [
+      "scale",
+      "expand50",
+      1600,
+      0,
+      1.0
+    ],
+    "mix_minus": [
+      "combined_xy",
+      "mix_minus",
+      1600,
+      0,
+      1.0
+    ],
+    "mix_plus": [
+      "combined_xy",
+      "mix_plus",
+      1600,
+      0,
+      1.0
+    ],
+    "mix_inner": [
+      "combined_xy",
+      "mix_inner",
+      1600,
+      0,
+      1.0
+    ],
+    "mix_outer": [
+      "combined_xy",
+      "mix_outer",
+      1600,
+      0,
+      1.0
+    ],
+    "height1520": [
+      "height",
+      "d1520",
+      1520,
+      0,
+      1.0
+    ],
+    "height1560": [
+      "height",
+      "d1560",
+      1560,
+      0,
+      1.0
+    ],
+    "height1580": [
+      "height",
+      "d1580",
+      1580,
+      0,
+      1.0
+    ],
+    "height1620": [
+      "height",
+      "d1620",
+      1620,
+      0,
+      1.0
+    ],
+    "height1640": [
+      "height",
+      "d1640",
+      1640,
+      0,
+      1.0
+    ],
+    "height1680": [
+      "height",
+      "d1680",
+      1680,
+      0,
+      1.0
+    ],
+    "raised20": [
+      "raised_lid",
+      "d1620",
+      1600,
+      20,
+      1.0
+    ],
+    "short20": [
+      "fixed_lid",
+      "nominal",
+      1580,
+      20,
+      1.0
+    ],
+    "raised40": [
+      "raised_lid",
+      "d1640",
+      1600,
+      40,
+      1.0
+    ],
+    "short40": [
+      "fixed_lid",
+      "nominal",
+      1560,
+      40,
+      1.0
+    ],
+    "raised80": [
+      "raised_lid",
+      "d1680",
+      1600,
+      80,
+      1.0
+    ],
+    "short80": [
+      "fixed_lid",
+      "nominal",
+      1520,
+      80,
+      1.0
+    ],
+    "raised160": [
+      "raised_lid",
+      "d1760",
+      1600,
+      160,
+      1.0
+    ],
+    "short160": [
+      "fixed_lid",
+      "nominal",
+      1440,
+      160,
+      1.0
+    ],
+    "mix_plus_1560_0": [
+      "joint",
+      "mix_plus_1560",
+      1560,
+      0,
+      1.0
+    ],
+    "mix_plus_1560_80": [
+      "joint",
+      "mix_plus_1640",
+      1560,
+      80,
+      1.0
+    ],
+    "mix_plus_1640_0": [
+      "joint",
+      "mix_plus_1640",
+      1640,
+      0,
+      1.0
+    ],
+    "mix_plus_1640_80": [
+      "joint",
+      "mix_plus_1720",
+      1640,
+      80,
+      1.0
+    ],
+    "mix_minus_1560_0": [
+      "joint",
+      "mix_minus_1560",
+      1560,
+      0,
+      1.0
+    ],
+    "mix_minus_1560_80": [
+      "joint",
+      "mix_minus_1640",
+      1560,
+      80,
+      1.0
+    ],
+    "mix_minus_1640_0": [
+      "joint",
+      "mix_minus_1640",
+      1640,
+      0,
+      1.0
+    ],
+    "mix_minus_1640_80": [
+      "joint",
+      "mix_minus_1720",
+      1640,
+      80,
+      1.0
+    ],
+    "plus2_shell": [
+      "spatial",
+      "plus2_shell",
+      1600,
+      0,
+      1.0
+    ],
+    "plus2_background": [
+      "spatial",
+      "plus2_background",
+      1600,
+      0,
+      1.0
+    ],
+    "plus2_gradient": [
+      "spatial",
+      "plus2_gradient",
+      1600,
+      0,
+      1.0
+    ],
+    "plus2_checker": [
+      "spatial",
+      "plus2_checker",
+      1600,
+      0,
+      1.0
+    ],
+    "plus2_random0": [
+      "spatial",
+      "plus2_random0",
+      1600,
+      0,
+      1.0
+    ],
+    "plus2_random1": [
+      "spatial",
+      "plus2_random1",
+      1600,
+      0,
+      1.0
+    ],
+    "plus2_random2": [
+      "spatial",
+      "plus2_random2",
+      1600,
+      0,
+      1.0
+    ],
+    "plus2_random3": [
+      "spatial",
+      "plus2_random3",
+      1600,
+      0,
+      1.0
+    ],
+    "minus2_shell": [
+      "spatial",
+      "minus2_shell",
+      1600,
+      0,
+      1.0
+    ],
+    "minus2_background": [
+      "spatial",
+      "minus2_background",
+      1600,
+      0,
+      1.0
+    ],
+    "minus2_gradient": [
+      "spatial",
+      "minus2_gradient",
+      1600,
+      0,
+      1.0
+    ],
+    "minus2_checker": [
+      "spatial",
+      "minus2_checker",
+      1600,
+      0,
+      1.0
+    ],
+    "minus2_random0": [
+      "spatial",
+      "minus2_random0",
+      1600,
+      0,
+      1.0
+    ],
+    "minus2_random1": [
+      "spatial",
+      "minus2_random1",
+      1600,
+      0,
+      1.0
+    ],
+    "minus2_random2": [
+      "spatial",
+      "minus2_random2",
+      1600,
+      0,
+      1.0
+    ],
+    "minus2_random3": [
+      "spatial",
+      "minus2_random3",
+      1600,
+      0,
+      1.0
+    ],
+    "similarity995": [
+      "similarity",
+      "nominal",
+      1600,
+      0,
+      0.995
+    ],
+    "similarity990": [
+      "similarity",
+      "nominal",
+      1600,
+      0,
+      0.99
+    ],
+    "stokes": [
+      "model",
+      "stokes",
+      1600,
+      0,
+      1.0
+    ],
+    "parabola": [
+      "model",
+      "parabola",
+      1600,
+      0,
+      1.0
+    ],
+    "height1720": [
+      "height",
+      "d1720",
+      1720,
+      0,
+      1.0
+    ]
+  },
+  "mild": [
+    "nominal",
+    "minus2",
+    "plus2",
+    "round10",
+    "shrink25",
+    "mix_inner",
+    "mix_outer",
+    "height1580",
+    "height1620",
+    "short20",
+    "raised20"
+  ],
+  "stress": [
+    "nominal",
+    "minus2",
+    "plus2",
+    "minus5",
+    "plus5",
+    "round10",
+    "round20",
+    "shrink25",
+    "shrink50",
+    "expand50",
+    "mix_minus",
+    "mix_plus",
+    "mix_inner",
+    "mix_outer",
+    "height1520",
+    "height1560",
+    "height1580",
+    "height1620",
+    "height1640",
+    "height1680",
+    "raised20",
+    "short20",
+    "raised40",
+    "short40",
+    "raised80",
+    "short80",
+    "raised160",
+    "short160",
+    "mix_plus_1560_0",
+    "mix_plus_1560_80",
+    "mix_plus_1640_0",
+    "mix_plus_1640_80",
+    "mix_minus_1560_0",
+    "mix_minus_1560_80",
+    "mix_minus_1640_0",
+    "mix_minus_1640_80",
+    "plus2_shell",
+    "plus2_background",
+    "plus2_gradient",
+    "plus2_checker",
+    "plus2_random0",
+    "plus2_random1",
+    "plus2_random2",
+    "plus2_random3",
+    "minus2_shell",
+    "minus2_background",
+    "minus2_gradient",
+    "minus2_checker",
+    "minus2_random0",
+    "minus2_random1",
+    "minus2_random2",
+    "minus2_random3",
+    "height1720"
+  ],
+  "computation": {
+    "solves": 1764,
+    "blocks": 126360,
+    "max_residual": 5.555396855865518e-10,
+    "max_flux": 2.32054668085668e-15,
+    "max_reciprocity": 1.6709353125115654e-15,
+    "clipped": 0,
+    "sealed_total": 1155
+  },
+  "held_out": {
+    "r6_L": {
+      "mae": 0.003523162095665953,
+      "maximum": 0.013516803960035274
+    },
+    "r6_delta_L": {
+      "mae": 0.0033335950113132116,
+      "maximum": 0.011554169113366146
+    },
+    "r6_dp": {
+      "mae": 0.15265127226580752,
+      "maximum": 0.5690884036251962
+    },
+    "r6_sign": 31,
+    "corrected_L": {
+      "mae": 0.000908448137630803,
+      "maximum": 0.0026662853209321914
+    },
+    "corrected_delta_L": {
+      "mae": 0.000908448137630803,
+      "maximum": 0.0026662853209321914
+    },
+    "corrected_dp": {
+      "mae": 0.039043203845108586,
+      "maximum": 0.18930431075241572
+    },
+    "corrected_sign": 36
+  },
+  "held_out40": {
+    "r6_L": {
+      "mae": 0.004334459845452441,
+      "maximum": 0.017354322790917143
+    },
+    "r6_delta_L": {
+      "mae": 0.0025680373590297395,
+      "maximum": 0.008576935345311648
+    },
+    "r6_dp": {
+      "mae": 0.23079586959613632,
+      "maximum": 0.7372470493466903
+    },
+    "r6_sign": 31,
+    "corrected_L": {
+      "mae": 0.0011187507980023935,
+      "maximum": 0.004026647249479442
+    },
+    "corrected_delta_L": {
+      "mae": 0.0011187507980023935,
+      "maximum": 0.004026647249479442
+    },
+    "corrected_dp": {
+      "mae": 0.12266025752178747,
+      "maximum": 0.4490578143218631
+    },
+    "corrected_sign": 36
+  },
+  "joint30": {
+    "r6_L": {
+      "mae": 0.0027196803317110765,
+      "maximum": 0.009280391358858747
+    },
+    "r6_delta_L": {
+      "mae": 0.0019315232158870473,
+      "maximum": 0.008437733850423068
+    },
+    "r6_dp": {
+      "mae": 0.201998925747138,
+      "maximum": 0.7680262884934042
+    },
+    "r6_sign": 18,
+    "corrected_L": {
+      "mae": 0.001744105189731397,
+      "maximum": 0.004185655998342447
+    },
+    "corrected_delta_L": {
+      "mae": 0.001744105189731397,
+      "maximum": 0.004185655998342447
+    },
+    "corrected_dp": {
+      "mae": 0.0953852793155378,
+      "maximum": 0.4129967988639187
+    },
+    "corrected_sign": 18
+  },
+  "joint40": {
+    "r6_L": {
+      "mae": 0.003119423771371991,
+      "maximum": 0.010968237090619587
+    },
+    "r6_delta_L": {
+      "mae": 0.004613155639052052,
+      "maximum": 0.01562518562587356
+    },
+    "r6_dp": {
+      "mae": 0.3322641504352383,
+      "maximum": 1.1321837034914957
+    },
+    "r6_sign": 18,
+    "corrected_L": {
+      "mae": 0.002656510395012347,
+      "maximum": 0.007690944042193851
+    },
+    "corrected_delta_L": {
+      "mae": 0.002656510395012347,
+      "maximum": 0.007690944042193851
+    },
+    "corrected_dp": {
+      "mae": 0.22494563517397637,
+      "maximum": 0.7540503213078864
+    },
+    "corrected_sign": 18
+  },
+  "contact30": {
+    "r6_L": {
+      "mae": 0.002748070239104835,
+      "maximum": 0.009294348561641935
+    },
+    "r6_delta_L": {
+      "mae": 0.0019360677986512737,
+      "maximum": 0.008400057932461069
+    },
+    "r6_dp": {
+      "mae": 0.21445382558993545,
+      "maximum": 0.8130203402449077
+    },
+    "r6_sign": 18,
+    "corrected_L": {
+      "mae": 0.001708121710936845,
+      "maximum": 0.004202995777547458
+    },
+    "corrected_delta_L": {
+      "mae": 0.001708121710936845,
+      "maximum": 0.004202995777547458
+    },
+    "corrected_dp": {
+      "mae": 0.10982565415421133,
+      "maximum": 0.45973727689937505
+    },
+    "corrected_sign": 18
+  },
+  "contact40": {
+    "r6_L": {
+      "mae": 0.003107856578675357,
+      "maximum": 0.010973468924123847
+    },
+    "r6_delta_L": {
+      "mae": 0.004615150535968324,
+      "maximum": 0.015558136762095998
+    },
+    "r6_dp": {
+      "mae": 0.3527928645853448,
+      "maximum": 1.1997270351826739
+    },
+    "r6_sign": 17,
+    "corrected_L": {
+      "mae": 0.002649350394003068,
+      "maximum": 0.007791323129059918
+    },
+    "corrected_delta_L": {
+      "mae": 0.002649350394003068,
+      "maximum": 0.007791323129059918
+    },
+    "corrected_dp": {
+      "mae": 0.2488323568098781,
+      "maximum": 0.829682631581873
+    },
+    "corrected_sign": 18
+  },
+  "full_mac": {
+    "meshes": [
+      30,
+      40
+    ],
+    "systems_including_background": 190,
+    "rhs": 380,
+    "states": [
+      "nominal",
+      "minus5",
+      "plus5",
+      "mix_minus_1560_80",
+      "mix_minus_1560_0"
+    ],
+    "fixed_lid": "Use the nominal full-depth channel field, eliminate the uniform bypass analytically",
+    "selection": "Use direct controls where available and nominal-anchored R6 otherwise"
+  },
+  "data_sha256": {
+    "tol_anchor.csv": "66c3c17adf1f75e419db8ef3e46b3f1809443283aa557feded33d1b2b720e74a",
+    "tol_clearance.csv": "fdb8907f6442c1c212d546d241a182764d5ecccc13d7c9e341b3e4943ad035fc",
+    "tol_cloak40.csv": "c199cc27aaec4602ad2aec3ad71a338cffa17da347e942211ced265f0430b4f0",
+    "tol_contact30.csv": "8d61fb050637250a55491586bfcb03cc3a9f853894c0428fd56f9c672fffcf78",
+    "tol_contact40.csv": "0b09dd2c9b9f78530811b7b452c397998899bf4c58ccdaad3b0e0d958fbb29e2",
+    "tol_decision.csv": "83cbe2046246abb9c030b08229b990d67aed5cca8c9ca8551874b9865447c9e6",
+    "tol_depth.csv": "21c9549251a0fb58d20494c819cc2c5a8233354291bf2249fff0645311e3c784",
+    "tol_derivative.csv": "f58676645960f6ee957028c25f4a45d2565a5e4a1c194f1adde81a4a6817eff4",
+    "tol_direct.csv": "23baaf7ae2a457f9b04d1ee04b055c183d4a581fc5d98adae17f031919a7313a",
+    "tol_direct40.csv": "e30a669a13cecb3b0b038ab1e70c1ba8966e5eadc0125c1f87cd865ef94b5834",
+    "tol_envelope.csv": "afb4634ee34a8f7d28832cb4e28dacd8a551d027685611ed38c6ceca50b2096d",
+    "tol_interaction.csv": "a3d399fe40dca9f00e957bf09b3c56d64c25c46d565c42621a38e425916ef330",
+    "tol_joint30.csv": "0824e26f9f7c16226b72e187a3ccae336b618971e1bf5f79a53bbb7c4f573890",
+    "tol_joint40.csv": "d53c876916d9b496e672731d4edd18a7bc848a800a576f5c288091e4f623cf0a",
+    "tol_panel.csv": "15c2d5258c0362672928964a0a4892d1ddc6b5f7052422335a59b9dcba395f67",
+    "tol_phase.csv": "b40ae396afd2e30e907b792c4c252dd76b5247d61f7ef53481eb8310caae4573",
+    "tol_scenarios.csv": "f25b478850081afedb45f56bc458b77968f151163c6ce3802e8b2eed55d59088",
+    "tol_solves.csv": "5d97b61e06a1d8ab0aec5c9437bd4d9e65f70db08013f746fd3013211d3aa629",
+    "tol_spatialqa.csv": "1a296e2ada300034af4545569893de24ecf453b907af4f6c2d6e243876acaec3",
+    "tol_summary.csv": "29c05548a1d52d4d05eb474e3ea86eface5b872a38e693a4e911ad29fe2431b5",
+    "tol_transfer.csv": "9e1225ad85eb57488e37f40cb546dde2c55354a05cfbd035df5d5f96294a3e9f",
+    "tol_transfer40.csv": "b67c0c85f5505aad297ba2399bfc50d0716e3f99c2547a666c087840833658fe",
+    "tol_v6_layouts.npz": "1727a76915f29beaeb41da5c167447f65996c6da4b2857cd09af1fc32d422a7e"
+  },
+  "analysis_sha256": {
+    "tol_anchor.py": "fb54c2731f1ef5995ae06f67c0a46173fdadb4a560f009568d5c4948fb976daf",
+    "tol_clearance.py": "9cac579ca756f2b797016ef4da5f667c7292bff56f5efd1dbb85578f8f80f310",
+    "tol_cloak.py": "a4b9fc46482bcc21b6d47b919373fb1d5ec371dc8cca5a68510a646fe8d93993",
+    "tol_compare.py": "94f52cec6ffd020415282e11913d2faf8d560fa6a92b25a0a5ff015504c19686",
+    "tol_depth.py": "9f3dddd8c3a853c3b87dd8dfd226469a235288d4a9a9175f893a47ac82586f08",
+    "tol_derivative.py": "f3dc772b85806e093c68bb89d9e19bfb809edf80f431abffd7fc726a7f546670",
+    "tol_direct.py": "ad36d3df0b6710684612870ddf725a21307dbc295fd20ae4ce4923903ee707e8",
+    "tol_extra.py": "14421cb44a9def4a149c6387d95a820664ad5038a955f3d1ae5975699df32490",
+    "tol_flow.py": "1838709441759632b792bc958997ea66da7b5d1da7c215d511a7c7be5343255a",
+    "tol_geometry.py": "ef7bc24072c4d465e72a4cc6684fa5b804531f0b11833ad708c15b969233025f",
+    "tol_joint.py": "e68cf0158bc70cc81f8dff5cc8898e9d3d23caad0ab6024d507459c4f93cf90e",
+    "tol_layouts.py": "42e04cd7dc2c352e8e14a0fa772d70d225fa860faad70cf0b601133816f5b1f4",
+    "tol_phase.py": "c2ef0a98e967261a53cb963d7539161ded44cfb83b4cb9d498c919ce3122e6e0",
+    "tol_response.py": "9a7874ef35a651062655fdb8e4b10f0d29df205b5e7b8e60546e0403c650c9ae",
+    "tol_spatialqa.py": "b53c538fed2020c250cdd27b9d0a033f4e9b898a3b0add603429e455ee21385d",
+    "tol_validation.py": "80004fee36b8ab7d9d36e861c157d6d11cb45255dbdeecd682bd85de7b53fca7"
+  }
+}

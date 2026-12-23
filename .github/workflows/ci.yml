@@ -25,6 +25,7 @@ jobs:
           python -B -m unittest verification.test_cad_replay verification.test_cad_partner verification.test_cad_delivery verification.test_cad_matrix
           python -B -m unittest verification.test_cad_step_prism verification.test_cad_manufacturing verification.test_cad_provenance
           python -B -m unittest verification.test_cad_regression verification.test_cad_chord
+          python -B -m unittest discover -s verification -t . -p "test_tol_*.py"
 
   verify:
     runs-on: ubuntu-latest

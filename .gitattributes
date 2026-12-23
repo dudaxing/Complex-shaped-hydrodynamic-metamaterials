@@ -3,3 +3,4 @@ verification/_v6_frozen/*.py -text
 
 # The public CAD regression report includes byte digests for these UTF-8 CSVs.
 verification/data/cad_*.csv text eol=lf
+verification/data/tol_*.csv text eol=lf

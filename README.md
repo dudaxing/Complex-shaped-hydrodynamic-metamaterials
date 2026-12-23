@@ -8,6 +8,10 @@ Reproducible numerical modeling, reduced-order Stokes interface condensation (**
 
 ---
 
+## Manufacturing tolerance study
+
+The [Chinese study and reproduction guide](verification/TOLERANCE_ZH.md) compares all 18 locked 40 mm layouts under wall shifts, rounding, local shrinkage, height changes and lid gaps. It separates feature and clearance limits from hydraulic ranking. See the [model derivation](verification/TOL_MODEL_ZH.md), [per-layout decisions](verification/data/tol_decision.csv) and [numerical evidence](verification/data/tol_study.json). The pressure estimates assume open affine loading. The stress scenarios carry no measured production probabilities.
+
 ## Quick Start
 
 ### Tier 1 — Zero-MKL Offline Verification & Layout Export (~15 s, no `pypardiso`, no `.git` required)

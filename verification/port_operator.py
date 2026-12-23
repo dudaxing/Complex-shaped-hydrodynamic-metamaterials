@@ -75,7 +75,20 @@ def _basis(m, r):
 def _block(micro, kind, p, m, r):
     """Condense directly onto reduced traces, without a full Schur matrix."""
     sdf, changed = distances(micro, kind, p, m)
+    return condense_tile(sdf, changed, m, r)
+
+
+def condense_tile(sdf, changed, m, r, drag=0.):
+    """Shared pressure-constrained condensation, optionally with depth drag.
+
+    MAC body-force rows sum to the dual area (half on external normals).
+    Pressure rows carry zero weight. Keep the original Stokes path exact.
+    """
+    if not np.isfinite(drag) or drag < 0.:
+        raise ValueError("Expected nonnegative finite drag")
     sys = mac(sdf, 1./m, False)
+    if drag:
+        sys.A = (sys.A + sp.diags(drag*sys.F.sum(axis=1))).tocsc()
     u, v = sys.faces
     normal = np.r_[u[0], u[-1], v[:, 0], v[:, -1]]
     tangent = np.r_[v[0], v[-1], u[:, 0], u[:, -1]]
