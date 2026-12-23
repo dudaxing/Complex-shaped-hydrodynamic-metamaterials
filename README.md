@@ -37,10 +37,13 @@ python -B scripts/export_partner_cad_package.py --device circ_cloak --layout-npz
 
 # Compare six devices under both boundary conditions, six V6 controls and the reference rotator
 git fetch origin v6-tomas-supershapes
-python -B scripts/export_partner_cad_package.py --all-devices --source both --boundary both --jobs 4
+python -B scripts/export_partner_cad_package.py --all-devices --source both --boundary both --jobs 4 --output-dir output/cad_all
+
+# Repeat the same ordered designs and dimensions in a fresh directory
+python -B scripts/export_partner_cad_package.py --replay output/cad_all/replay.json
 ```
 
-The default is the paper's plain/common free-boundary decision. Select `--source v6` to reproduce the original controls. All CAD formats must pass readback before the exporter writes distribution archives.
+The default is the paper's plain/common free-boundary decision. Select `--source v6` to reproduce the original controls. All CAD formats must pass readback before the exporter writes distribution archives. Each Review ZIP is strictly below 20,000,000 bytes. The full CAD ZIP includes both STEP variants, STL, DXF, drawings, locked layouts and a file manifest. The [two-writer regression](verification/data/cad_delivery_regression.json) records the distribution checksums and the uniform-background hydraulic estimates.
 
 ### Tier 2 — Recommended Paper-Mainline Design Pipeline (`verification/paper_design.py`)
 

@@ -49,7 +49,7 @@ def _periodic_rect_sdf(X, Y, w, h, theta):
 
 
 def solve_periodic_stokes_full_tensor(w, h_rect, theta, N=64, use_cutcell=True, alpha_min=0.05,
-                                     periodic_sdf=None, force_superlu=False):
+                                     periodic_sdf=None, force_superlu=False, *, brinkman_drag=0.0):
     """Compute the 2x2 dimensionless effective permeability tensor K / a^2
     for an inclusion (w*a, h_rect*a) rotated CCW by theta inside a FIXED [0, a]^2
     Cartesian periodic square unit cell, by solving periodic 2D Stokes flow under
@@ -58,9 +58,14 @@ def solve_periodic_stokes_full_tensor(w, h_rect, theta, N=64, use_cutcell=True, 
     periodic_sdf(X, Y, w, h_rect, theta) supplies signed distances in pitch units
     (negative in the solid). The default geometry is a centered periodic rectangle.
     force_superlu=True keeps the small-grid SciPy backend on finer meshes too.
+    brinkman_drag is the dimensionless coefficient of u in -Laplace(u) + drag*u.
+    Zero reproduces 2D Stokes. Parallel plates in Track A use 12*(a/H)**2.
     Returns dict: Kxx, Kxy, Kyx, Kyy (all dimensionless K / a^2), sym_err, porosity.
     """
+    if not np.isfinite(brinkman_drag) or brinkman_drag < 0:
+        raise ValueError("Brinkman resistance must be finite and nonnegative")
     dx = 1.0 / N
+    diagonal = 4.0 + float(brinkman_drag) * dx**2
     xc = (np.arange(N) + 0.5) * dx
     xf = np.arange(N) * dx
     XC, YC = np.meshgrid(xc, xc, indexing="ij")
@@ -116,7 +121,7 @@ def solve_periodic_stokes_full_tensor(w, h_rect, theta, N=64, use_cutcell=True, 
     # --- u-momentum ---
     if nu > 0:
         ui, uj = np.where(u_active); r_u = u_idx[ui, uj]
-        diag_u = np.full(nu, 4.0)
+        diag_u = np.full(nu, diagonal)
         for di in (-1, 1):
             ni = (ui + di) % N
             c = u_idx[ni, uj]; m = c >= 0
@@ -144,7 +149,7 @@ def solve_periodic_stokes_full_tensor(w, h_rect, theta, N=64, use_cutcell=True, 
     # --- v-momentum ---
     if nv > 0:
         vi, vj = np.where(v_active); r_v = v_idx[vi, vj]
-        diag_v = np.full(nv, 4.0)
+        diag_v = np.full(nv, diagonal)
         for dj in (-1, 1):
             nj = (vj + dj) % N
             c = v_idx[vi, nj]; m = c >= 0

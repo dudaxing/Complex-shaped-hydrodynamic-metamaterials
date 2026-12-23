@@ -1,0 +1,224 @@
+{
+  "exporter_sha256": "1136cc91d15f692921ba9070c00b6a88c5a7f2010cdc400ff6fa3689bd46e0df",
+  "parameters": {
+    "scale_mm": 40.0,
+    "pitch_mm": 0.8,
+    "pillar_height_mm": 1.6,
+    "base_thickness_mm": 2.0,
+    "base_margin_mm": 2.0,
+    "chamfer_mm": 2.0
+  },
+  "versions": {
+    "4.15.2": {
+      "generated_utc": "2026-12-23T05:35:42Z",
+      "cases": {
+        "free": 6,
+        "matched": 6,
+        "v6": 6,
+        "rect": 1
+      },
+      "cell_relative_residual": 4.3499153225618137e-14,
+      "serialized_profiles": 190000,
+      "step_action": "native-ap214",
+      "step_files": 38,
+      "full": {
+        "name": "P0_Final4_CAD.zip",
+        "bytes": 447422648,
+        "sha256": "abbc7c4dbd477d041fedf54fe6d1f5609a4efcea1930dc36719c795cf599a030",
+        "members_by_extension": {
+          ".dxf": 19,
+          ".json": 3,
+          ".md": 2,
+          ".npz": 19,
+          ".pdf": 19,
+          ".png": 19,
+          ".step": 38,
+          ".stl": 19
+        }
+      },
+      "review": [
+        {
+          "name": "P0_Final4_Review.zip",
+          "bytes": 19993500,
+          "sha256": "63e7c5fb59fc48e0910a8dcd453b4722e06359cd09c8975e191bff17f75e6c6d",
+          "members_by_extension": {
+            ".dxf": 19,
+            ".json": 3,
+            ".md": 2,
+            ".npz": 19,
+            ".pdf": 5,
+            ".png": 19
+          }
+        }
+      ]
+    },
+    "5.0.0": {
+      "generated_utc": "2026-12-23T05:35:32Z",
+      "cases": {
+        "free": 6,
+        "matched": 6,
+        "v6": 6,
+        "rect": 1
+      },
+      "cell_relative_residual": 4.3499153225618137e-14,
+      "serialized_profiles": 190000,
+      "step_action": "recovered-occt8-ap214",
+      "step_files": 38,
+      "full": {
+        "name": "P0_Final5_CAD.zip",
+        "bytes": 447423126,
+        "sha256": "302f8a55d4543e0cc0ec8235e9e7b52c0ab968b75c033d3934aa5da9f8cfb683",
+        "members_by_extension": {
+          ".dxf": 19,
+          ".json": 3,
+          ".md": 2,
+          ".npz": 19,
+          ".pdf": 19,
+          ".png": 19,
+          ".step": 38,
+          ".stl": 19
+        }
+      },
+      "review": [
+        {
+          "name": "P0_Final5_Review.zip",
+          "bytes": 19993498,
+          "sha256": "959642e599970b824e8385c0a9b2636723b5fe195dbe99aba094591d0af559d8",
+          "members_by_extension": {
+            ".dxf": 19,
+            ".json": 3,
+            ".md": 2,
+            ".npz": 19,
+            ".pdf": 5,
+            ".png": 19
+          }
+        }
+      ]
+    }
+  },
+  "max_abs_writer_difference": {
+    "max_profile_error_um": 0.0,
+    "h_eff_min_um": 0.0,
+    "g_min_um": 0.0
+  },
+  "max_profile_error_um": {
+    "dxf": 0.34989522910589843,
+    "pillars": 0.21092510274107573,
+    "insert": 0.21092510274107573,
+    "stl": 0.7499641766692596
+  },
+  "hydraulics_reference": {
+    "scale_mm": 40.0,
+    "a_mm": 0.8,
+    "H_mm": 1.6,
+    "H_over_a": 2.0,
+    "k0_norm_2d": 0.008931117141088556,
+    "k0_norm_eff": 0.008379239799307329,
+    "brinkman_ratio": 0.9382073560269121,
+    "K0_2d_mm2": 0.005715914970296677,
+    "K0_eff_mm2": 0.005362713471556691,
+    "model": "track_a_brinkman_n40",
+    "brinkman_drag": 3.0,
+    "cell_relative_residual": 4.3499153225618137e-14,
+    "rows": [
+      {
+        "fluid": "纯水（20 °C）",
+        "rho_kg_m3": 998.2,
+        "mu_mPa_s": 1.002,
+        "Re_p": 0.1,
+        "K0_2d_mm2": 0.005715914970296677,
+        "K0_eff_mm2": 0.005362713471556691,
+        "U_mm_s": 0.1254758565417752,
+        "Q_mL_min": 0.4818272891204168,
+        "dP_2d_Pa": 0.8798367988901913,
+        "dP_eff_Pa": 0.9377850144088548
+      },
+      {
+        "fluid": "纯水（20 °C）",
+        "rho_kg_m3": 998.2,
+        "mu_mPa_s": 1.002,
+        "Re_p": 0.2,
+        "K0_2d_mm2": 0.005715914970296677,
+        "K0_eff_mm2": 0.005362713471556691,
+        "U_mm_s": 0.2509517130835504,
+        "Q_mL_min": 0.9636545782408336,
+        "dP_2d_Pa": 1.7596735977803826,
+        "dP_eff_Pa": 1.8755700288177095
+      },
+      {
+        "fluid": "纯水（20 °C）",
+        "rho_kg_m3": 998.2,
+        "mu_mPa_s": 1.002,
+        "Re_p": 0.5,
+        "K0_2d_mm2": 0.005715914970296677,
+        "K0_eff_mm2": 0.005362713471556691,
+        "U_mm_s": 0.627379282708876,
+        "Q_mL_min": 2.409136445602084,
+        "dP_2d_Pa": 4.399183994450956,
+        "dP_eff_Pa": 4.688925072044274
+      },
+      {
+        "fluid": "40 wt% 甘油水溶液（20 °C）",
+        "rho_kg_m3": 1099.3,
+        "mu_mPa_s": 3.72,
+        "Re_p": 0.1,
+        "K0_2d_mm2": 0.005715914970296677,
+        "K0_eff_mm2": 0.005362713471556691,
+        "U_mm_s": 0.42299645228781957,
+        "Q_mL_min": 1.6243063767852275,
+        "dP_2d_Pa": 11.011687967282803,
+        "dP_eff_Pa": 11.73694481986873
+      },
+      {
+        "fluid": "40 wt% 甘油水溶液（20 °C）",
+        "rho_kg_m3": 1099.3,
+        "mu_mPa_s": 3.72,
+        "Re_p": 0.2,
+        "K0_2d_mm2": 0.005715914970296677,
+        "K0_eff_mm2": 0.005362713471556691,
+        "U_mm_s": 0.8459929045756391,
+        "Q_mL_min": 3.248612753570455,
+        "dP_2d_Pa": 22.023375934565607,
+        "dP_eff_Pa": 23.47388963973746
+      },
+      {
+        "fluid": "40 wt% 甘油水溶液（20 °C）",
+        "rho_kg_m3": 1099.3,
+        "mu_mPa_s": 3.72,
+        "Re_p": 0.5,
+        "K0_2d_mm2": 0.005715914970296677,
+        "K0_eff_mm2": 0.005362713471556691,
+        "U_mm_s": 2.114982261439098,
+        "Q_mL_min": 8.121531883926137,
+        "dP_2d_Pa": 55.05843983641402,
+        "dP_eff_Pa": 58.684724099343654
+      }
+    ],
+    "glycerol_window": [
+      {
+        "fluid": "40 wt% 甘油水溶液（20 °C）",
+        "rho_kg_m3": 1099.3,
+        "mu_mPa_s": 3.72,
+        "Re_p": 0.1,
+        "K0_2d_mm2": 0.005715914970296677,
+        "K0_eff_mm2": 0.005362713471556691,
+        "U_mm_s": 0.42299645228781957,
+        "Q_mL_min": 1.6243063767852275,
+        "dP_2d_Pa": 11.011687967282803,
+        "dP_eff_Pa": 11.73694481986873
+      },
+      {
+        "fluid": "40 wt% 甘油水溶液（20 °C）",
+        "rho_kg_m3": 1099.3,
+        "mu_mPa_s": 3.72,
+        "Re_p": 0.3,
+        "K0_2d_mm2": 0.005715914970296677,
+        "K0_eff_mm2": 0.005362713471556691,
+        "U_mm_s": 1.2689893568634585,
+        "Q_mL_min": 4.872919130355681,
+        "dP_2d_Pa": 33.03506390184841,
+        "dP_eff_Pa": 35.21083445960619
+      }
+    ]
+  }
+}

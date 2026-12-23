@@ -32,7 +32,7 @@ class TestCadReadback(unittest.TestCase):
         doc = ezdxf.new("R2010", units=4)
         msp = doc.modelspace()
         for box in (self.base, self.base / 2):
-            msp.add_lwpolyline(box, close=True, dxfattribs={"layer": "00_ACTIVE_ARRAY_40MM_BOX"})
+            msp.add_lwpolyline(box, close=True, dxfattribs={"layer": "00_ACTIVE_ARRAY_BOX"})
         for i, j in reversed(list(np.ndindex(2, 2))):
             xy = _Rectangle.shape_local_polygon(0, self.des["unit_params"][i, j], 4)
             layer = "02_PILLARS_SHELL" if i == j else "03_PILLARS_BG_AND_CORE"
@@ -41,6 +41,14 @@ class TestCadReadback(unittest.TestCase):
         doc.write(raw)
         raw.seek(0)
         return ezdxf.read(raw)
+
+    def test_dxf_reject_legacy_scale_on_custom_array(self):
+        doc = self._dxf()
+        self.assertEqual(self.reader.array_layer(40.), "00_ACTIVE_ARRAY_40MM_BOX")
+        for e in doc.modelspace():
+            if e.dxf.layer == "00_ACTIVE_ARRAY_BOX":
+                e.dxf.layer = self.reader.array_layer(40.)
+        self.assertFalse(self.reader.audit_dxf(doc, self.des, _Rectangle, 2., self.base)["ok"])
 
     def test_dxf_order_gap_and_shift(self):
         doc = self._dxf()

@@ -13,8 +13,13 @@ import shapely as shp
 
 _SHELL = "02_PILLARS_SHELL"
 _BACKGROUND = "03_PILLARS_BG_AND_CORE"
-_ARRAY = "00_ACTIVE_ARRAY_40MM_BOX"
+FLOOR_TOLERANCE_UM = 0.05
 _ARC_SAG_MM = 1e-5
+
+
+def array_layer(scale_mm):
+    """Keep the original layer for 40 mm tooling only."""
+    return "00_ACTIVE_ARRAY_40MM_BOX" if scale_mm == 40. else "00_ACTIVE_ARRAY_BOX"
 
 
 def profile_thickness_um(sid, local_mm):
@@ -174,7 +179,7 @@ def audit_dxf(doc, des, micro, scale_mm, base_poly):
             layer = e.dxf.layer
             if layer in (_SHELL, _BACKGROUND):
                 profiles.append((_dxf_xy(e), layer))
-            elif layer == _ARRAY and e.dxftype() == "LWPOLYLINE":
+            elif layer == array_layer(scale_mm) and e.dxftype() == "LWPOLYLINE":
                 outlines.append(shp.Polygon(_dxf_xy(e)))
         half = scale_mm / 2
         if len(outlines) != 2 or not all(

@@ -22,6 +22,7 @@ jobs:
         run: |
           python -m pip install ".[cad]" "gmsh==${{ matrix.gmsh }}"
           python -B -m unittest verification.test_cad_layout verification.test_cad_readback verification.test_cad_step verification.test_export_partner_cad
+          python -B -m unittest verification.test_cad_replay verification.test_cad_partner verification.test_cad_delivery verification.test_cad_matrix
 
   verify:
     runs-on: ubuntu-latest

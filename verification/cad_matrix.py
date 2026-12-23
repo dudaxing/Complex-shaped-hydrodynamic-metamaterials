@@ -1,69 +1,19 @@
 """Recheck complete 40 mm common/free + matched + V6 CAD runs and write compact evidence."""
 import argparse
+from collections import Counter
 import csv
-import hashlib
 import json
+import math
 from pathlib import Path
-import zipfile
+from zipfile import ZipFile
 
 import numpy as np
 
+from .cad_delivery import REPORT, _digest, verify_delivery, zip_paths
+from .cad_partner import compute_hydraulic_table
 from .limit_work import DATA, geometry_id
 from .paper_design import inspect_arm
 from .neighbor_fields import DEVICES
-from .study_lattice_mfdco import REV
-
-
-def digest(stream):
-    h = hashlib.sha256()
-    for data in iter(lambda: stream.read(1 << 20), b""):
-        h.update(data)
-    return h.hexdigest()
-
-
-def verify_delivery(folder):
-    """Re-hash raw inputs, full CAD archive and all included review files."""
-    report = json.loads((folder / "QA_Verification_Report.json").read_bytes())
-    if not (report["complete"] and report["all_devices_pass"] and report["pinned_v6_commit"] == REV):
-        raise ValueError("A complete, successful export is required")
-    if report["parameters"] != dict(scale_mm=40., pitch_mm=.8, pillar_height_mm=1.6,
-                                    base_margin_mm=2., base_thickness_mm=2., chamfer_mm=2.):
-        raise ValueError("Unexpected test dimensions")
-    hashes = {}
-    for row in report["devices"]:
-        s = row["stem"]
-        expected = {f"layouts/{s}.npz", f"DXF/{s}.dxf", f"STL/{s}_plugin_insert_with_base.stl",
-                    f"STEP/{s}_pillars_only_compound.step", f"STEP/{s}_plugin_insert_with_base.step"}
-        if expected != row["sha256"].keys() or expected.intersection(hashes):
-            raise ValueError(f"Missing or repeated files for {s}")
-        hashes.update(row["sha256"])
-    for name in ("QA_Verification_Report.json", "QA_Verification_Report.md", "README_40mm实验样件CAD与水力参数说明.md"):
-        hashes[name] = hashlib.sha256((folder / name).read_bytes()).hexdigest()
-    for name, h in hashes.items():
-        with (folder / name).open("rb") as stream:
-            if digest(stream) != h:
-                raise ValueError(f"File changed since QA: {name}")
-    for bundle in ("CAD", "Review"):
-        archive = folder.parent / f"{folder.name}_{bundle}.zip"
-        with zipfile.ZipFile(archive) as z:
-            members = z.namelist()
-            if len(set(members)) != len(members) or any(not m.startswith(folder.name + "/") for m in members):
-                raise ValueError(f"Ambiguous ZIP entries: {archive}")
-            seen = set()
-            for member in members:
-                name = member.split("/", 1)[1]
-                with z.open(member) as stream:
-                    h = digest(stream)
-                if name in hashes:
-                    if h != hashes[name]:
-                        raise ValueError(f"Archive mismatch: {member}")
-                    seen.add(name)
-                elif not name.startswith("previews/"):
-                    raise ValueError(f"Unexpected file: {member}")
-            missing = hashes.keys() - seen
-            if any(bundle == "CAD" or not m.startswith(("STEP/", "STL/")) for m in missing):
-                raise ValueError(f"Incomplete ZIP: {archive}")
-    return report
 
 
 def verified_layout(folder, row, controls):
@@ -75,8 +25,9 @@ def verified_layout(folder, row, controls):
         a = p["source"]
         if a == "paper_design":
             arm = p["arm"]
-            expected, _, meta = inspect_arm(arm, policy="common")
+            expected, metrics, meta = inspect_arm(arm, policy="common")
             if (p["policy"] != "common" or not arm.startswith(device + "_")
+                    or p["metrics"] != metrics
                     or any(not np.array_equal(data[k], v) for k, v in expected.items())):
                 raise ValueError(f"Paper layout mismatch for {arm}")
             pinned, variant = meta["key"], arm.rsplit("_", 1)[1]
@@ -86,14 +37,45 @@ def verified_layout(folder, row, controls):
             pinned, variant = controls["baseline"]["key"], "rect"
         else:
             raise ValueError("Unrecognized CAD source")
+        if variant in ("v6", "rect"):
+            pin = controls["baseline"] if variant == "rect" else controls["v6"][device]
+            expected = dict(mesh=20, C=pin["C_matrix"], **{k: pin[k] for k in (
+                "E_worst", "J_core_spectral", "polar_iso_gain", "polar_rot_deg")})
+            if p["metrics"] != [expected]:
+                raise ValueError(f"Inconsistent control performance for {device} {variant}")
         if not key == row["layout_sha256"] == p["key"] == data["key"].item() == pinned:
             raise ValueError(f"Source SHA-256 mismatch for {device} {variant}")
     return (device, variant), (sid, params, shell)
 
 
+def _check_operating_conditions(actual, controls):
+    """Allow round-off across sparse solver builds, including in the residual."""
+    expected = compute_hydraulic_table(40., 1.6, {
+        "a1_micro_brinkman_depth": {"by_depth": {"160um": controls["track_a_160um"]}}})
+
+    def same(a, b):
+        if isinstance(b, str):
+            return a == b
+        if isinstance(b, list):
+            return isinstance(a, list) and len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
+        if isinstance(b, dict):
+            return isinstance(a, dict) and a.keys() == b.keys() and all(same(a[k], b[k]) for k in b)
+        return type(a) in (int, float) and math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-12)
+
+    values = actual.copy()
+    residual = values.pop("cell_relative_residual")
+    expected.pop("cell_relative_residual")
+    if not 0 <= residual < 1e-8 or not same(values, expected):
+        raise ValueError("Hydraulic table disagrees with the 40 mm background cell")
+
+
 def summarize(folder):
     r = verify_delivery(folder)
+    if r["parameters"] != dict(scale_mm=40., pitch_mm=.8, pillar_height_mm=1.6,
+                               base_margin_mm=2., base_thickness_mm=2., chamfer_mm=2.):
+        raise ValueError("Unexpected test dimensions")
     controls = json.loads((DATA / "cad_controls.json").read_bytes())
+    _check_operating_conditions(r["hydraulics_reference"], controls)
     rows, layouts = {}, {}
     for item in r["devices"]:
         k, layout = verified_layout(folder, item, controls)
@@ -223,11 +205,58 @@ def plot_audit(folder, runs, output):
     plt.close(fig)
 
 
+def _archive(path):
+    with path.open("rb") as stream:
+        digest = _digest(stream)
+    with ZipFile(path) as z:
+        types = Counter(Path(n).suffix for n in z.namelist())
+    return dict(name=path.name, bytes=path.stat().st_size, sha256=digest,
+                members_by_extension=dict(sorted(types.items())))
+
+
+def dual_evidence(folders, runs):
+    """Record the audited artifacts and reject two copies of one writer."""
+    expected = {"4.15.2": "native-ap214", "5.0.0": "recovered-occt8-ap214"}
+    versions = [next(iter(r.values()))["gmsh"] for r in runs]
+    if len(versions) != 2 or set(versions) != expected.keys():
+        raise ValueError("Expected one Gmsh 4.15.2 and one Gmsh 5.0.0 run")
+    evidence = {}
+    for folder, run, version in zip(folders, runs, versions):
+        report = json.loads((folder / REPORT).read_bytes())
+        recipe = json.loads((folder / "replay.json").read_bytes())
+        if folder == folders[0]:
+            designs = recipe["designs"]
+            exporter = report["exporter_sha256"]
+            hyd = report["hydraulics_reference"]
+        if recipe["designs"] != designs or report["exporter_sha256"] != exporter:
+            raise ValueError("Writer runs disagree on design identity or exporter")
+        if any(r[f + "_schema"] != expected[version] for r in run.values() for f in ("insert", "pillars")):
+            raise ValueError(f"Unexpected STEP schema action for {version}")
+        single, full, *parts = zip_paths(folder)
+        evidence[version] = dict(
+            generated_utc=report["generated_utc"], cases=dict(Counter(r["variant"] for r in run.values())),
+            cell_relative_residual=report["hydraulics_reference"]["cell_relative_residual"],
+            serialized_profiles=len(run)*4*2500, step_action=expected[version], step_files=2*len(run),
+            full=_archive(full), review=[_archive(p) for p in (parts or [single])],
+        )
+    measures = ("max_profile_error_um", "h_eff_min_um", "g_min_um")
+    formats = ("dxf", "pillars", "insert", "stl")
+    changes = {m: max(abs(a[f+"_"+m] - runs[1][key][f+"_"+m])
+                      for key, a in runs[0].items() for f in formats) for m in measures}
+    if max(changes.values()) > .01:
+        raise ValueError(f"Cross-writer readback difference exceeds 0.01 um: {changes}")
+    maxima = {f: max(r[f+"_max_profile_error_um"] for run in runs for r in run.values()) for f in formats}
+    return dict(exporter_sha256=exporter, parameters=report["parameters"], versions=evidence,
+                max_abs_writer_difference=changes, max_profile_error_um=maxima,
+                hydraulics_reference=hyd)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folders", type=Path, nargs="+")
     parser.add_argument("--output", type=Path, default=DATA / "cad_matrix.csv")
     parser.add_argument("--figure", type=Path, help="Optional comparison PNG")
+    parser.add_argument("--evidence", type=Path, help="Require both supported writers and record ZIP digests")
     args = parser.parse_args(argv)
     runs = [summarize(f) for f in args.folders]
     records = []
@@ -236,6 +265,10 @@ def main(argv=None):
             if run[k]["key"] != runs[0][k]["key"]:
                 raise ValueError(f"Version-dependent layout {k}")
             records.append(run[k])
+    if args.evidence:
+        evidence = dual_evidence(args.folders, runs)
+        args.evidence.write_text(json.dumps(evidence, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+                                 encoding="utf8")
     with args.output.open("w", encoding="utf-8", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=list(records[0]), lineterminator="\n")
         writer.writeheader()

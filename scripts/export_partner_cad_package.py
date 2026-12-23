@@ -6,7 +6,7 @@ Directly reuses the repository's verified microscale geometry constructors
 and the paper's SHA-256 locked designs. The original V6 co-design reconstruction
 is an explicit control. No tensor rematching or optimization is used for paper layouts.
 
-Outputs per device under `--output-dir` (default: `output/CAD_Package_40mm_10x/`):
+Outputs per device under `--output-dir` (default: `output/CAD_Package_40mm_paper_common_free/`):
   1. `DXF/<stem>.dxf`
        AutoCAD R2010 vector photomask / CAD (`$INSUNITS = 4`, mm) with 5 color-coded
        semantic layers, native CIRCLE / ELLIPSE / arc-bulge capsule LWPOLYLINE,
@@ -22,18 +22,20 @@ Outputs per device under `--output-dir` (default: `output/CAD_Package_40mm_10x/`
        cell-by-cell 2D constrained ear-clipping triangulation.
   4. `previews/<stem>_40mm_blueprint.{png,pdf}`
        High-resolution engineering verification blueprints with millimeter scales,
-       5x magnified microstructure inset, +X inflow arrow, and top-left 45-deg
+       microstructure detail, +X inflow arrow, and top-left 45-deg
        foolproof chamfer callout.
   5. `QA_Verification_Report.{md,json}`
        Independent geometry, manufacturability, chirality, and file-integrity QA gate.
   6. `README_40mm实验样件CAD与水力参数说明.md`
        One-page partner assembly & hydraulic operating window guide auto-computed
        from the repository's verified normalized permeability `K0_norm`.
-  7. Distribution ZIPs next to the package, only after all formats pass.
+  7. replay.json and delivery_manifest.json for layout identity and file integrity.
+  8. Distribution ZIPs next to the package, only after all formats pass.
 
 Usage:
     python scripts/export_partner_cad_package.py
     python scripts/export_partner_cad_package.py --all-devices --source both --boundary both --jobs 4
+    python scripts/export_partner_cad_package.py --replay output/RUN/replay.json
     python scripts/export_partner_cad_package.py --scale-mm 40.0 --pillar-height-mm 1.6 \\
         --base-thickness-mm 2.0 --base-margin-mm 2.0
 """
@@ -49,7 +51,6 @@ import subprocess
 import sys
 import tempfile
 import time
-import zipfile
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -92,7 +93,14 @@ from verification.study_lattice_mfdco import REV, archived_workflow
 from verification.study_v4 import K0_DB_REF_N40_DIMLESS
 from verification.neighbor_fields import geometry_id
 from verification.cad_layout import load_paper_layout
-from verification.cad_readback import audit_dxf, audit_stl, profile_thickness_um
+from verification.cad_readback import (
+    FLOOR_TOLERANCE_UM, array_layer, audit_dxf, audit_stl, profile_thickness_um,
+)
+from verification.cad_delivery import package_delivery, zip_paths
+from verification.cad_partner import (
+    blueprint_performance, compute_hydraulic_table, readback_text, readback_value, write_partner_readme,
+)
+from verification.cad_replay import apply_replay, write_replay
 from verification.cad_step import normalize_step_schema
 from verification.paper_design import INSPECT_POLICIES
 
@@ -430,12 +438,13 @@ def _get_rdp_local_mm(micro, sid: int, pv: np.ndarray, pitch_mm: float, tol_mm: 
     if key not in rdp_cache:
         dense = _dense_local_curve_mm(micro, sid, pv, pitch_mm, dense_cache)
         # Chord error alone does not preserve width at the prescribed stations.
-        # Subdivide the SAME curve only when a feature that meets the nominal
-        # 0.1*pitch floor in the dense reference would become thinner after RDP.
+        # Protect every dense reference admitted by the QA tolerance. Do not
+        # force clearly sub-floor designs (including controls) into dense output.
         floor_um = 100.0 * pitch_mm
         poly = simplify_closed_rdp(dense, tol_mm)
-        if profile_thickness_um(sid, dense) >= floor_um - 1e-6:
-            while profile_thickness_um(sid, poly) < floor_um:
+        reference_um = profile_thickness_um(sid, dense)
+        if reference_um >= floor_um - FLOOR_TOLERANCE_UM:
+            while profile_thickness_um(sid, poly) < min(reference_um, floor_um):
                 if tol_mm <= 1e-5:
                     poly = dense
                     break
@@ -527,9 +536,10 @@ def export_device_dxf(
     doc.header["$MEASUREMENT"] = 1  # Metric
     doc.header["$LTSCALE"] = 1.0
 
+    unit = scale_mm / 40.
     # Define 5 semantic color-coded layers
     layers = [
-        ("00_ACTIVE_ARRAY_40MM_BOX", 5, "Continuous"),  # Blue
+        (array_layer(scale_mm), 5, "Continuous"),  # Blue
         ("01_R1_R2_REF_CURVES", 1, "DASHED"),           # Red dashed (reference only)
         ("02_PILLARS_SHELL", 3, "Continuous"),          # Green (machining)
         ("03_PILLARS_BG_AND_CORE", 4, "Continuous"),    # Cyan (machining)
@@ -549,18 +559,18 @@ def export_device_dxf(
     pitch_mm = scale_mm / N_UNITS
     scale_factor = scale_mm / DOMAIN_SIZE_MM
 
-    # Layer 00: 40x40 mm active array box, 44x44 mm chamfered base outline, center crosshairs
-    box_40 = [(-half, -half), (half, -half), (half, half), (-half, half)]
-    msp.add_lwpolyline(box_40, close=True, dxfattribs={"layer": "00_ACTIVE_ARRAY_40MM_BOX"})
+    # Layer 00: active array box, chamfered base outline, center crosshairs
+    array_box = [(-half, -half), (half, -half), (half, half), (-half, half)]
+    msp.add_lwpolyline(array_box, close=True, dxfattribs={"layer": array_layer(scale_mm)})
 
     base_poly = chamfered_base_polygon_mm(scale_mm, base_margin_mm, chamfer_mm)
     msp.add_lwpolyline(
         [(float(x), float(y)) for x, y in base_poly],
         close=True,
-        dxfattribs={"layer": "00_ACTIVE_ARRAY_40MM_BOX"},
+        dxfattribs={"layer": array_layer(scale_mm)},
     )
-    msp.add_line((-B - 1.5, 0.0), (B + 1.5, 0.0), dxfattribs={"layer": "00_ACTIVE_ARRAY_40MM_BOX", "linetype": "CENTER"})
-    msp.add_line((0.0, -B - 1.5), (0.0, B + 1.5), dxfattribs={"layer": "00_ACTIVE_ARRAY_40MM_BOX", "linetype": "CENTER"})
+    msp.add_line((-B - 1.5 * unit, 0.0), (B + 1.5 * unit, 0.0), dxfattribs={"layer": array_layer(scale_mm), "linetype": "CENTER"})
+    msp.add_line((0.0, -B - 1.5 * unit), (0.0, B + 1.5 * unit), dxfattribs={"layer": array_layer(scale_mm), "linetype": "CENTER"})
 
     # Layer 01: Theoretical R1(theta), R2(theta) reference curves (non-machining)
     r1_fn, r2_fn, _, _ = get_device_boundaries(spec.device_key)
@@ -658,33 +668,24 @@ def export_device_dxf(
                 entity_counts["LWPOLYLINE_CURVED"] += 1
 
     # Layer 04: Orientation marks, +X primary inflow arrow, TOP VIEW (NO MIRROR), chamfer label
-    ax0, ax1, ay = -B - 9.0, -B - 1.5, 0.0
-    msp.add_line((ax0, ay), (ax1, ay), dxfattribs={"layer": "04_ORIENTATION_MARK"})
+    ax0, ax1 = -B - 9 * unit, -B - 1.5 * unit
+    mark = {"layer": "04_ORIENTATION_MARK"}
+    msp.add_line((ax0, 0), (ax1, 0), dxfattribs=mark)
     msp.add_lwpolyline(
-        [(ax1 - 2.0, ay + 1.0), (ax1, ay), (ax1 - 2.0, ay - 1.0)],
-        close=False,
-        dxfattribs={"layer": "04_ORIENTATION_MARK"},
+        [(ax1 - 2 * unit, unit), (ax1, 0), (ax1 - 2 * unit, -unit)],
+        close=False, dxfattribs=mark,
     )
-    msp.add_text(
-        "+X Primary Inflow",
-        dxfattribs={"layer": "04_ORIENTATION_MARK", "height": 1.35, "insert": (ax0 - 1.0, ay + 1.8)},
-    )
-    msp.add_text(
-        "TOP VIEW (NO MIRROR) | UNITS: mm",
-        dxfattribs={"layer": "04_ORIENTATION_MARK", "height": 1.4, "insert": (-B, B + 2.0)},
-    )
-    msp.add_text(
-        f"{spec.stem} | Active {scale_mm:.1f}x{scale_mm:.1f} mm (50x50, a={pitch_mm:.3f} mm)",
-        dxfattribs={"layer": "04_ORIENTATION_MARK", "height": 1.15, "insert": (-B, -B - 3.0)},
-    )
-    msp.add_text(
-        f"CHAMFER {chamfer_mm:.1f}mm x 45deg (-X, +Y)",
-        dxfattribs={"layer": "04_ORIENTATION_MARK", "height": 1.0, "insert": (-B - 14.0, B - 0.5)},
-    )
-    msp.add_text(
-        "NOTE: Layer 01_R1_R2_REF_CURVES is optical/needle alignment REF ONLY (non-machining)",
-        dxfattribs={"layer": "04_ORIENTATION_MARK", "height": 0.9, "insert": (-B, -B - 5.0)},
-    )
+
+    def label(text, height, x, y):
+        msp.add_text(text, dxfattribs={**mark, "height": height * unit, "insert": (x, y)})
+
+    label("+X Primary Inflow", 1., ax0 - 5 * unit, 1.8 * unit)
+    label("TOP VIEW (NO MIRROR) | UNITS: mm", 1.4, -B, B + 2 * unit)
+    label(f"{spec.stem} | Active {scale_mm:g}x{scale_mm:g} mm (50x50, a={pitch_mm:g} mm)",
+          1.15, -B, -B - 3 * unit)
+    label(f"CHAMFER {chamfer_mm:g}mm x 45deg (-X, +Y)", 1., -B, B + 4.5 * unit)
+    label("NOTE: Layer 01_R1_R2_REF_CURVES is optical/needle alignment REF ONLY (non-machining)",
+          .9, -B, -B - 5 * unit)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     doc.saveas(str(out_path))
@@ -1150,7 +1151,7 @@ def run_device_qa(
         r1_top = float(r1_fn(0.5 * math.pi)) * scale_factor
         r1_bot = float(r1_fn(-0.5 * math.pi)) * scale_factor
         # Eq. (11)/(12): R1(+pi/2) > R1(-pi/2) because -2*sin(3*pi/2) = +2 > -2
-        lobe_ok = r1_top > r1_bot + 0.5
+        lobe_ok = r1_top > r1_bot + 0.5 * (scale_mm / 40.)
         chirality_ok = lobe_ok
         extra = ""
         if spec.device_key == "comp_rot":
@@ -1167,7 +1168,7 @@ def run_device_qa(
     dxf_units = int(dxf_doc.header.get("$INSUNITS", -1))
     dxf_layers = {lyr.dxf.name for lyr in dxf_doc.layers}
     req_layers = {
-        "00_ACTIVE_ARRAY_40MM_BOX",
+        array_layer(scale_mm),
         "01_R1_R2_REF_CURVES",
         "02_PILLARS_SHELL",
         "03_PILLARS_BG_AND_CORE",
@@ -1245,28 +1246,31 @@ def run_device_qa(
     for check in (step_pillars_qa, step_insert_qa):
         if not check.get("skipped"):
             readbacks.append(check)
-    files_ok = all(check["ok"] and check["checked_cells"] == n_pillars for check in readbacks)
-    widths = [min_heff_um, dense_min] + [r.get("h_eff_min_um", 0.) for r in readbacks]
-    gaps = [g_min_shapely_um, g_min_repo_um] + [r.get("g_min_um", 0.) for r in readbacks]
-    heff_pass = all(math.isfinite(h) and h >= floor_um - 0.05 for h in widths)
-    gmin_pass = all(math.isfinite(g) and g >= floor_um - 0.05 for g in gaps)
+    files_ok = all(check["ok"] and check["checked_cells"] == n_pillars
+                   and all(math.isfinite(check.get(k, math.nan))
+                           for k in ("h_eff_min_um", "g_min_um", "max_profile_error_um"))
+                   for check in readbacks)
+    widths = [min_heff_um, dense_min] + [r["h_eff_min_um"] for r in readbacks if "h_eff_min_um" in r]
+    gaps = [g_min_shapely_um, g_min_repo_um] + [r["g_min_um"] for r in readbacks if "g_min_um" in r]
+    heff_pass = all(math.isfinite(h) and h >= floor_um - FLOOR_TOLERANCE_UM for h in widths)
+    gmin_pass = all(math.isfinite(g) and g >= floor_um - FLOOR_TOLERANCE_UM for g in gaps)
     shape_counts = {micro.SHAPE_NAMES[k]: int(np.sum(u_sid[sh] == k)) for k in range(6)}
     key = geometry_id(u_sid, u_prm)
     layout_ok = (ref_ev["provenance"]["key"] == key
                  and shape_counts == ref_ev["shape_counts"]
                  and np.array_equal(sh, device_region_masks(*unit_centroids_mm(), spec.device_key)[1]))
 
-    core_bbox_inside_40mm = (p_xmin >= -half) and (p_xmax <= half) and (p_ymin >= -half) and (p_ymax <= half)
+    core_bbox_inside_domain = (p_xmin >= -half) and (p_xmax <= half) and (p_ymin >= -half) and (p_ymax <= half)
     overall_pass = bool(
         n_pillars == 2500
         and layout_ok and files_ok
-        and core_bbox_inside_40mm
+        and core_bbox_inside_domain
         and n_overlaps_shapely == 0
         and clr_repo["n_overlaps"] == 0
         and n_self_intersect == 0
         and chirality_ok
         and max_dxf_chord_um <= 0.5
-        and max_stl_chord_um <= 1.0
+        and (stl_qa.get("skipped") or max_stl_chord_um <= 1.0)
         and dxf_qa["insunits_mm_ok"]
         and dxf_qa["layers_complete"]
         and dxf_qa["pillar_count_ok"]
@@ -1292,11 +1296,11 @@ def run_device_qa(
         "h_dense_cell": dense_min_cell,
         "min_width_all_checks_um": min(widths),
         "min_gap_all_checks_um": min(gaps),
-        "floor_tolerance_um": 0.05,
+        "floor_tolerance_um": FLOOR_TOLERANCE_UM,
         "nominal_margin_um": min(min(widths), min(gaps)) - floor_um,
         "core_array_domain_mm": [-half, half, -half, half],
         "pillar_envelope_mm": [round(p_xmin, 5), round(p_xmax, 5), round(p_ymin, 5), round(p_ymax, 5)],
-        "core_bbox_inside_domain_ok": core_bbox_inside_40mm,
+        "core_bbox_inside_domain_ok": core_bbox_inside_domain,
         "base_plate_domain_mm": [-B, B, -B, B],
         "z_range_insert_mm": [-base_thickness_mm, pillar_height_mm],
         "h_eff_min_um": round(min_heff_um, 4),
@@ -1314,7 +1318,7 @@ def run_device_qa(
         "gielis_m3_pillar_count": gielis_m3_checked,
         "gielis_m3_y_symmetry_max_err_mm": gielis_m3_sym_err_max,
         "max_dxf_chord_error_um": round(max_dxf_chord_um, 4),
-        "max_stl_chord_error_um": round(max_stl_chord_um, 4),
+        "max_stl_chord_error_um": None if stl_qa.get("skipped") else round(max_stl_chord_um, 4),
         "chirality_ok": chirality_ok,
         "chirality_note": chirality_note,
         "dxf_qa": dxf_qa,
@@ -1328,6 +1332,12 @@ def run_device_qa(
 # ==============================================================================
 # Stage 5A: High-Resolution Engineering Blueprint Previews (PNG & PDF)
 # ==============================================================================
+def _qa_status(qa):
+    if not qa["overall_qa_pass"]:
+        return "FAIL"
+    return "PASS" if qa["complete"] else "PARTIAL"
+
+
 def render_device_blueprint(
     out_png: Path,
     out_pdf: Path,
@@ -1345,7 +1355,8 @@ def render_device_blueprint(
     rdp_dxf_cache: dict,
 ) -> None:
     """Render 300-DPI partner verification blueprint (PNG + PDF):
-    Full 44x44 mm chamfered top view + connected 5x microstructure zoom + spec card."""
+    Chamfered top view, microstructure detail and spec card."""
+    unit = scale_mm / 40.
     pitch_mm = scale_mm / N_UNITS
     scale_factor = scale_mm / DOMAIN_SIZE_MM
     half = 0.5 * scale_mm
@@ -1378,8 +1389,8 @@ def render_device_blueprint(
     )
     fig.text(
         0.5, 0.922,
-        f"10× Scaled Fabrication Blueprint: Active Array {scale_mm:.1f}×{scale_mm:.1f} mm (50×50, a={pitch_mm:.3f} mm, H={pillar_height_mm:.2f} mm) | "
-        f"Base Insert {2*B:.1f}×{2*B:.1f}×{base_thickness_mm:.2f} mm | TOP VIEW (NO MIRROR, Pillars Facing +Z)",
+        f"{scale_factor:g}× in-plane scale | Active Array {scale_mm:g}×{scale_mm:g} mm (50×50, a={pitch_mm:g} mm, H={pillar_height_mm:g} mm) | "
+        f"Base Insert {2*B:g}×{2*B:g}×{base_thickness_mm:g} mm | TOP VIEW (NO MIRROR, Pillars Facing +Z)",
         ha="center", va="center", fontsize=8.8, color="#334155",
     )
 
@@ -1434,7 +1445,7 @@ def render_device_blueprint(
             rr = rfn(th_c) * scale_factor
             ax.plot(rr * np.cos(th_c), rr * np.sin(th_c), color="#DC2626", lw=1.05, ls="--", zorder=6)
 
-    # --- Left Panel: Full 44x44 mm chamfered base + 40x40 mm active array ---
+    # --- Left Panel: Chamfered base and active array ---
     ax_full.set_facecolor("#F8FAFC")
     base_poly = chamfered_base_polygon_mm(scale_mm, base_margin_mm, chamfer_mm)
     ax_full.add_patch(MplPolygon(
@@ -1452,17 +1463,17 @@ def render_device_blueprint(
         fill=False, edgecolor="#E11D48", lw=1.8, zorder=10,
     ))
     ax_full.text(
-        zx0 + 0.3, zy1 + 0.6, "5× Zoom Window",
+        zx0 + 0.3*unit, zy1 + 0.6*unit, "Detail B",
         color="#E11D48", fontsize=8.0, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.18", fc="white", ec="#E11D48", lw=0.8, alpha=0.92),
         zorder=11,
     )
 
-    # Top-left 2.0 mm x 45 deg foolproof chamfer callout
+    # Top-left 45 deg foolproof chamfer callout
     ax_full.annotate(
-        f"Foolproof Chamfer\n{chamfer_mm:.1f} mm × 45°\n(-{B:.0f}, +{B:.0f}) mm",
+        f"Foolproof Chamfer\n{chamfer_mm:g} mm × 45°\n(-{B:g}, +{B:g}) mm",
         xy=(-B + 0.5 * chamfer_mm, B - 0.5 * chamfer_mm),
-        xytext=(-B - 5.2, B + 1.8),
+        xytext=(-B - 5.2*unit, B + 1.8*unit),
         fontsize=7.8, fontweight="bold", color="#991B1B", ha="left", va="bottom",
         arrowprops=dict(arrowstyle="->", color="#991B1B", lw=1.3),
         bbox=dict(boxstyle="round,pad=0.25", fc="#FEF2F2", ec="#991B1B", lw=0.9),
@@ -1471,71 +1482,69 @@ def render_device_blueprint(
 
     # +X Primary Inflow arrow on left
     arr = FancyArrowPatch(
-        (-B - 5.2, 0.0), (-B - 0.6, 0.0),
+        (-B - 5.2*unit, 0.0), (-B - 0.6*unit, 0.0),
         arrowstyle="Simple,tail_width=4.0,head_width=10.0,head_length=8.0",
         color="#0369A1", zorder=15,
     )
     ax_full.add_patch(arr)
     ax_full.text(
-        -B - 2.9, -2.5, "+X Primary\nInflow",
+        -B - 2.9*unit, -2.5*unit, "+X Primary\nInflow",
         ha="center", va="top", fontsize=8.2, fontweight="bold", color="#0369A1",
         bbox=dict(boxstyle="round,pad=0.2", fc="#F0F9FF", ec="#0369A1", lw=0.8),
         zorder=15,
     )
 
-    # 10 mm scale bar on bottom-right of full view
-    sb_x0, sb_y = half - 11.2, -B + 0.65
-    ax_full.add_patch(Rectangle((sb_x0 - 0.8, sb_y - 0.45), 11.6, 2.3, fc="white", ec="#475569", lw=0.7, alpha=0.92, zorder=14))
-    ax_full.plot([sb_x0, sb_x0 + 10.0], [sb_y + 0.2, sb_y + 0.2], color="#0F172A", lw=2.4, zorder=15)
-    ax_full.text(sb_x0 + 5.0, sb_y + 0.55, "10.0 mm", ha="center", va="bottom", fontsize=8.0, fontweight="bold", zorder=15)
+    def scale_bar(ax, x, y, length):
+        # All coordinates in data space, including the bar endpoints.
+        ax.add_patch(Rectangle((x - .09*length, y - .08*length), 1.18*length, .34*length,
+                               fc="white", ec="#475569", lw=.7, alpha=.92, zorder=14))
+        ax.plot([x, x + length], [y, y], color="#0F172A", lw=2.2, solid_capstyle="butt", zorder=15)
+        ax.text(x + .5*length, y + .04*length, f"{length:g} mm", ha="center", va="bottom",
+                fontsize=7.8, fontweight="bold", zorder=15)
 
-    # TOP VIEW stamp
+    scale_bar(ax_full, half - 11.2*unit, -B + .9*unit, scale_mm / 4)
     ax_full.text(
-        B, B + 1.1, "TOP VIEW (NO MIRROR)  |  +Z Pillars Up",
+        B, B + 1.1*unit, "TOP VIEW (NO MIRROR)  |  +Z Pillars Up",
         ha="right", va="bottom", fontsize=8.0, fontweight="bold", color="#1E293B",
         bbox=dict(boxstyle="round,pad=0.2", fc="#FEF9C3", ec="#CA8A04", lw=0.8),
         zorder=15,
     )
 
-    ax_full.set_xlim(-B - 6.2, B + 2.2)
-    ax_full.set_ylim(-B - 2.2, B + 5.8)
+    ax_full.set_xlim(-B - 6.2*unit, B + 2.2*unit)
+    ax_full.set_ylim(-B - 2.2*unit, B + 5.8*unit)
     ax_full.set_aspect("equal", adjustable="box")
-    ax_full.set_xlabel("X coordinate (mm) — Active Array [-20, +20] mm, Base [-22, +22] mm", fontsize=8.8)
+    ax_full.set_xlabel(f"X (mm) — Active [−{half:g}, +{half:g}] mm, Base [−{B:g}, +{B:g}] mm", fontsize=8.8)
     ax_full.set_ylabel("Y coordinate (mm)", fontsize=8.8)
-    ax_full.set_title("A. Full 44×44 mm Plugin Insert & 40×40 mm Active Array", fontsize=10.0, fontweight="bold", pad=6)
+    ax_full.set_title(f"A. Insert {2*B:g}×{2*B:g} mm & Active Array {scale_mm:g}×{scale_mm:g} mm", fontsize=10.0, fontweight="bold", pad=6)
 
-    # --- Top-Right Panel: 5x Magnified Microstructure Detail (8x8 mm = 10x10 cells) ---
+    # --- Top-Right Panel: Microstructure detail ---
     ax_zoom.set_facecolor("#F1F5F9")
     draw_pillars(ax_zoom, (zx0, zx1), (zy0, zy1), edge_lw=0.55, show_grid=True)
     ax_zoom.set_xlim(zx0, zx1)
     ax_zoom.set_ylim(zy0, zy1)
     ax_zoom.set_aspect("equal", adjustable="box")
-    ax_zoom.set_xlabel("X (mm) — Lattice pitch a = 0.800 mm (800 μm)", fontsize=8.5)
+    ax_zoom.set_xlabel(f"X (mm) — Lattice pitch a = {pitch_mm:g} mm ({pitch_mm*1000:g} μm)", fontsize=8.5)
     ax_zoom.set_ylabel("Y (mm)", fontsize=8.5)
     ax_zoom.set_title(
-        f"B. 5× Microstructure Zoom ({zx1-zx0:.1f}×{zy1-zy0:.1f} mm = 10×10 Cells)",
+        f"B. Microstructure ({zx1-zx0:g}×{zy1-zy0:g} mm = 10×10 Cells)",
         fontsize=10.0, fontweight="bold", pad=6,
     )
     for spn in ax_zoom.spines.values():
         spn.set_edgecolor("#E11D48")
         spn.set_linewidth(1.5)
 
-    # 2.0 mm scale bar inside zoom
-    zb_w = zx1 - zx0
-    ax_zoom.add_patch(Rectangle((zx1 - 2.6, zy0 + 0.25), 2.35, 0.72, fc="white", ec="#334155", lw=0.7, alpha=0.92, zorder=14))
-    ax_zoom.plot([zx1 - 2.42, zx1 - 0.42], [zy0 + 0.48, zy0 + 0.48], color="#0F172A", lw=2.2, zorder=15)
-    ax_zoom.text(zx1 - 1.42, zy0 + 0.56, "2.0 mm", ha="center", va="bottom", fontsize=7.8, fontweight="bold", zorder=15)
+    scale_bar(ax_zoom, zx1 - 2.42*unit, zy0 + .48*unit, (zx1 - zx0) / 4)
 
     # Min thickness / clearance badge inside zoom (strictest across all audited formats)
     h_disp = qa.get("min_width_all_checks_um", qa["h_eff_min_um"])
     g_disp = qa.get("min_gap_all_checks_um", qa["g_min_shapely_um"])
     badge_txt = (
-        f"Min solid wall h_eff = {h_disp:.2f} μm\n"
-        f"Min channel gap g_min = {g_disp:.2f} μm\n"
+        f"Min solid wall h_eff = {h_disp:.4f} μm\n"
+        f"Min channel gap g_min = {g_disp:.4f} μm\n"
         f"Overlaps = {qa['n_overlaps_shapely']}  |  Self-int = {qa['n_self_intersections']}"
     )
     ax_zoom.text(
-        zx0 + 0.22, zy1 - 0.22, badge_txt,
+        zx0 + 0.22*unit, zy1 - 0.22*unit, badge_txt,
         ha="left", va="top", fontsize=7.8, fontweight="bold", color="#0F172A",
         bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="#0F172A", lw=0.85, alpha=0.93),
         zorder=16,
@@ -1549,7 +1558,7 @@ def render_device_blueprint(
 
     if spec.mode == "paper_baseline_rect":
         leg_handles = [
-            Patch(fc="#CBD5E1", ec="#64748B", lw=0.7, label=f"BG/Core Square ({micro.BG_PILLAR_W*pitch_mm*1000:.0f} μm)"),
+            Patch(fc="#CBD5E1", ec="#64748B", lw=0.7, label=f"BG/Core Square ({micro.BG_PILLAR_W*pitch_mm*1000:g} μm)"),
             Patch(fc="#8B5A2B", ec="#0F172A", lw=0.7, label=f"Baseline Rotated Rect ({qa['n_pillars_shell']})"),
         ]
     else:
@@ -1568,27 +1577,14 @@ def render_device_blueprint(
         ncol=4, frameon=False, fontsize=7.6, handlelength=1.2, columnspacing=0.9,
     )
 
-    stl_wt = "PASS (Euler=2, 1-body)" if qa["stl_qa"].get("watertight_manifold_ok") else "N/A"
-    ch_tag = "PASS (matches Fig. S2/S3, NO mirror)" if qa["chirality_ok"] else "FAIL"
-    mets = ref_ev.get("provenance", {}).get("metrics", [])
-    by_m = {int(r["mesh"]): r for r in mets if "mesh" in r}
-    if 35 in by_m:
-        m35 = by_m[35]
-        perf_line = (
-            f"Archived 2D Stokes (M35 fine): E = {m35['E']:.4f}, J = {m35['J']:.4f}, "
-            f"Gain = {m35['polar_iso_gain']:.4f}, Rot = {m35['polar_rot_deg']:+.2f}° "
-            f"(M20 Rot = {ref_ev['polar_rot_deg']:+.2f}°)"
-        )
-    else:
-        perf_line = (
-            f"Archived 2D Stokes (M20): E_worst = {ref_ev['E_worst']:.4f}, "
-            f"J_core = {ref_ev['J_core_spectral']:.4f}, Gain = {ref_ev['polar_iso_gain']:.4f}, "
-            f"Rot = {ref_ev['polar_rot_deg']:+.2f}°"
-        )
+    stl = qa["stl_qa"]
+    stl_wt = "SKIP" if stl.get("skipped") else ("PASS" if stl.get("watertight_manifold_ok") else "FAIL")
+    ch_tag = "PASS" if qa["chirality_ok"] else "FAIL"
     spec_lines = [
-        f"QA Gate: {'FAIL' if not qa['overall_qa_pass'] else ('PASS' if qa['complete'] else 'PARTIAL')}   |   Pillars: {qa['n_pillars_total']} ({qa['n_pillars_shell']} shell + {qa['n_pillars_bg_core']} BG/core)   |   STL Watertight: {stl_wt}",
-        perf_line,
-        f"Readback Max Err: DXF {qa['dxf_qa']['readback'].get('max_profile_error_um', qa['max_dxf_chord_error_um']):.3f} μm, STL {qa['stl_qa'].get('readback', {}).get('max_profile_error_um', qa['max_stl_chord_error_um']):.3f} μm   |   Chirality: {ch_tag}",
+        f"QA {_qa_status(qa)}   |   Pillars {qa['n_pillars_total']} ({qa['n_pillars_shell']} shell + "
+        f"{qa['n_pillars_bg_core']} BG/core)   |   STL watertight {stl_wt}   |   Orientation {ch_tag}",
+        blueprint_performance(ref_ev),
+        readback_text(qa),
     ]
     ax_spec.text(
         0.025, 0.44, "\n".join(spec_lines),
@@ -1607,84 +1603,8 @@ def render_device_blueprint(
 
 
 # ==============================================================================
-# Stage 5B: Hydraulic Operating Window & Partner Chinese README
+# Stage 5B: Machine-readable and human-readable QA
 # ==============================================================================
-def compute_hydraulic_table(
-    scale_mm: float,
-    pillar_height_mm: float,
-    track_a_json: dict[str, Any],
-) -> dict[str, Any]:
-    """Compute physical permeability, velocity, flow rate, and pressure drop directly from
-    repository's verified normalized fixed-lattice background permeability K0_norm."""
-    a_mm = scale_mm / N_UNITS
-    a_m = a_mm * 1e-3
-    L_m = scale_mm * 1e-3
-    W_m = scale_mm * 1e-3
-    H_m = pillar_height_mm * 1e-3
-    area_m2 = W_m * H_m
-
-    # Verified repository normalized background permeabilities (28/50 = 0.56 square pillar)
-    k0_norm_2d = float(K0_DB_REF_N40_DIMLESS)  # 0.008931117141...
-    h_over_a = pillar_height_mm / a_mm
-    by_depth = track_a_json.get("a1_micro_brinkman_depth", {}).get("by_depth", {})
-    # Interpolate or take exact H/a = 2.0 (160 um / 80 um) Brinkman factor from Track A
-    k0_norm_brink_2p0 = float(by_depth["160um"]["K0_raw"])  # 0.0083792398...
-    brink_ratio_2p0 = float(by_depth["160um"]["K0_over_K0_2d"])  # 0.938207...
-
-    if abs(h_over_a - 2.0) < 1e-6:
-        k0_norm_eff = k0_norm_brink_2p0
-        brink_ratio = brink_ratio_2p0
-    else:
-        # Analytical Hele-Shaw harmonic correction anchored at exact Track A 2D & H/a=2.0
-        # 1/K_eff = 1/K_2D + 12/H^2  =>  K_eff/K_2D = 1 / (1 + 12 * K0_norm_2d / (H/a)^2)
-        brink_ratio = 1.0 / (1.0 + 12.0 * k0_norm_2d / max(h_over_a ** 2, 1e-9))
-        k0_norm_eff = k0_norm_2d * brink_ratio
-
-    K0_2d_mm2 = k0_norm_2d * (a_mm ** 2)
-    K0_eff_mm2 = k0_norm_eff * (a_mm ** 2)
-    K0_2d_m2 = K0_2d_mm2 * 1e-6
-    K0_eff_m2 = K0_eff_mm2 * 1e-6
-
-    fluids = [
-        ("纯水（20 °C）", 998.2, 1.002e-3),
-        ("40 wt% 甘油水溶液（20 °C）", 1099.3, 3.72e-3),
-    ]
-    rows = []
-    for fname, rho, mu in fluids:
-        for re_p in (0.1, 0.2, 0.5):
-            U_ms = re_p * mu / (rho * a_m)
-            U_mms = U_ms * 1e3
-            Q_m3s = U_ms * area_m2
-            Q_ml_min = Q_m3s * 1e6 * 60.0
-            dp_2d_pa = mu * U_ms * L_m / K0_2d_m2
-            dp_eff_pa = mu * U_ms * L_m / K0_eff_m2
-            rows.append({
-                "fluid": fname,
-                "rho_kg_m3": rho,
-                "mu_mPa_s": round(mu * 1e3, 3),
-                "Re_p": re_p,
-                "K0_2d_mm2": K0_2d_mm2,
-                "K0_eff_mm2": K0_eff_mm2,
-                "U_mm_s": U_mms,
-                "Q_mL_min": Q_ml_min,
-                "dP_2d_Pa": dp_2d_pa,
-                "dP_eff_Pa": dp_eff_pa,
-            })
-
-    return {
-        "scale_mm": scale_mm,
-        "a_mm": a_mm,
-        "H_mm": pillar_height_mm,
-        "H_over_a": h_over_a,
-        "k0_norm_2d": k0_norm_2d,
-        "k0_norm_eff": k0_norm_eff,
-        "brinkman_ratio": brink_ratio,
-        "K0_2d_mm2": K0_2d_mm2,
-        "K0_eff_mm2": K0_eff_mm2,
-        "rows": rows,
-    }
-
-
 def write_qa_report(
     out_dir: Path,
     qa_list: list[dict[str, Any]],
@@ -1705,7 +1625,8 @@ def write_qa_report(
             "base_margin_mm": args.base_margin_mm,
             "chamfer_mm": args.chamfer_mm,
         },
-        "all_devices_pass": all_pass,
+        "all_devices_pass": status == "ALL PASS",
+        "status": status,
         "complete": all(q["complete"] for q in qa_list),
         "gmsh_version": gmsh.__version__,
         "source": args.source,
@@ -1714,21 +1635,25 @@ def write_qa_report(
         "devices": qa_list,
     }
     (out_dir / "QA_Verification_Report.json").write_text(
-        json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
+        json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False) + "\n",
         encoding="utf-8",
     )
 
     B = 0.5 * args.scale_mm + args.base_margin_mm
     lines = [
-        "# 40 mm × 40 mm（10× 放大）流体超构材料 CAD 自动化几何与可制造性质检报告",
+        f"# {args.scale_mm:g} mm × {args.scale_mm:g} mm（面内 {args.scale_mm/DOMAIN_SIZE_MM:g}×）流体超构材料 CAD 几何与可制造性质检报告",
         "",
         f"- **全局 QA 门禁状态**：`{status}`",
         f"- 布局源见逐件记录。几何构造版本 `{REV[:10]}`，Gmsh `{gmsh.__version__}`。",
-        f"- **基准尺寸**：核心阵列 `{args.scale_mm:.3f} × {args.scale_mm:.3f} mm`（`50 × 50`，节距 `a = {args.scale_mm/N_UNITS:.3f} mm`），底板 `{2*B:.3f} × {2*B:.3f} × {args.base_thickness_mm:.2f} mm`，柱高 `H = {args.pillar_height_mm:.2f} mm`，左上角防呆倒角 `{args.chamfer_mm:.1f} mm × 45°`",
+        f"- 阵列 {args.scale_mm:g} × {args.scale_mm:g} mm（50 × 50，节距 {args.scale_mm/N_UNITS:g} mm），"
+        f"底板 {2*B:g} × {2*B:g} × {args.base_thickness_mm:g} mm，柱高 {args.pillar_height_mm:g} mm，"
+        f"左上角倒角 {args.chamfer_mm:g} mm × 45°。",
+        f"- 优化件按 0.1 倍节距（{args.scale_mm*100/N_UNITS:g} μm）判定，数值容差 {FLOOR_TOLERANCE_UM:g} μm。"
+        "矩形基准单列，不设该下限。表中取已完成检查的最小值，SKIP 表示没有回读，PARTIAL 不可交付。",
         "",
         "## 1. 逐器件几何、制造红线与流形质检汇总",
         "",
-        "| 器件代号 | 微柱总数 | 布局哈希及壳层 | 最小壁厚 `h_eff` (μm) | 最小流道净距 `g_min` (μm, Shapely / Repo) | 重叠 / 自交 | DXF / STL 弦高误差 (μm) | STL 水密流形 (`Euler/Bodies`) | 手性校验 | 总结论 |",
+        "| 器件代号 | 微柱总数 | 布局哈希及壳层 | 最小有效厚度 (μm) | 最小流道净距 (μm) | 重叠 / 自交 | DXF / STEP 柱阵 / STEP 插件 / STL 最大回读误差 (μm) | STL 水密流形 (`Euler/Bodies`) | 手性校验 | 总结论 |",
         "|---|---:|:---:|---:|---:|:---:|---:|:---:|:---:|:---:|",
     ]
     for q in qa_list:
@@ -1737,15 +1662,17 @@ def write_qa_report(
             if q["stl_qa"].get("watertight_manifold_ok")
             else ("SKIP" if q["stl_qa"].get("skipped") else "FAIL")
         )
-        floor_tag = "≥80" if q["strict_floor_required_um"] is not None else "Baseline"
+        floor = q["strict_floor_required_um"]
+        floor_tag = f"名义 {floor:g}" if floor is not None else "矩形基准"
+        errors = " / ".join(readback_value(q, k) for k in ("dxf", "pillars", "insert", "stl"))
         lines.append(
             f"| `{q['stem']}` | {q['n_pillars_total']} | {'YES' if q['layout_match'] else 'NO'} "
-            f"| {q['h_eff_min_um']:.2f} ({floor_tag}) "
-            f"| {q['g_min_shapely_um']:.2f} / {q['g_min_repo_um']:.2f} "
+            f"| {q['min_width_all_checks_um']:.4f} ({floor_tag}) "
+            f"| {q['min_gap_all_checks_um']:.4f} "
             f"| {q['n_overlaps_shapely']} / {q['n_self_intersections']} "
-            f"| {q['max_dxf_chord_error_um']:.3f} / {q['max_stl_chord_error_um']:.3f} "
+            f"| {errors} "
             f"| {stl_s} | {'PASS' if q['chirality_ok'] else 'FAIL'} "
-            f"| **{'PASS' if q['overall_qa_pass'] else 'FAIL'}** |"
+            f"| **{_qa_status(q)}** |"
         )
 
     lines += [
@@ -1761,9 +1688,9 @@ def write_qa_report(
         lines += [
             f"### `{q['stem']}`",
             f"- 来源 `{q['provenance']['source']}`，布局 SHA-256 `{q['layout_sha256']}`。",
-            f"- 逐柱回读 {'通过' if q['files_match'] else '未通过'}。各检查最小有效厚度 "
+            f"- 已导出格式逐柱回读 {'通过' if q['files_match'] else '未通过'}。各检查最小有效厚度 "
             f"{q['min_width_all_checks_um']:.4f} µm，最小间距 {q['min_gap_all_checks_um']:.4f} µm。",
-            f"- **阵列与底板包围盒**：核心微柱包络 `X ∈ [{q['pillar_envelope_mm'][0]:.3f}, {q['pillar_envelope_mm'][1]:.3f}] mm`, `Y ∈ [{q['pillar_envelope_mm'][2]:.3f}, {q['pillar_envelope_mm'][3]:.3f}] mm`（严格位于 `[-{0.5*args.scale_mm:.1f}, +{0.5*args.scale_mm:.1f}]² mm` 内）；底板 `[-{B:.1f}, +{B:.1f}]² mm`，`Z ∈ [-{args.base_thickness_mm:.2f}, +{args.pillar_height_mm:.2f}] mm`。",
+            f"- **阵列与底板包围盒**：核心微柱包络 `X ∈ [{q['pillar_envelope_mm'][0]:.3f}, {q['pillar_envelope_mm'][1]:.3f}] mm`, `Y ∈ [{q['pillar_envelope_mm'][2]:.3f}, {q['pillar_envelope_mm'][3]:.3f}] mm`，阵列 `[-{0.5*args.scale_mm:g}, +{0.5*args.scale_mm:g}]² mm`，包络检查 {q['core_bbox_inside_domain_ok']}。底板 `[-{B:g}, +{B:g}]² mm`，`Z ∈ [-{args.base_thickness_mm:g}, +{args.pillar_height_mm:g}] mm`。",
             f"- **Gielis `m=3` 闭合与对称检查**：本器件含 `{q['gielis_m3_pillar_count']}` 根 `m=3` 异形柱，局部 `y → -y` 对称残差上限 `{q['gielis_m3_y_symmetry_max_err_mm']:.2e} mm`。",
             f"- **手性方向（对照 Fig. S2 / S3）**：{q['chirality_note']}。",
             f"- **DXF**：`{dq['size_mb']:.3f} MB`，`$INSUNITS = {dq['insunits']}`（mm），5 语义图层完整={dq['layers_complete']}，微柱实体 `{dq['pillar_entities']}`（壳层 `{dq['shell_entities']}` + 背景/核心 `{dq['bg_core_entities']}`）。",
@@ -1781,8 +1708,10 @@ def write_qa_report(
                 f"- **Binary STL**：`{stq['size_mb']:.3f} MB`，面片 `{stq['faces']:,}`，水密={stq['is_watertight']}，法向一致={stq['is_winding_consistent']}，`Euler = {stq['euler_number']}`，`Bodies = {stq['body_count']}`，体积 `{stq['volume_mm3']:.2f} mm³`（解析对照 `{stq['analytic_volume_mm3']:.2f} mm³`，相对差 `{stq['volume_rel_err_pct']:.4f}%`）。"
             )
         for name, row in (("DXF", dq["readback"]), ("STEP 柱阵", spq),
-                          ("STEP 插件", siq), ("STL", stq.get("readback", {}))):
-            if row.get("error"):
+                          ("STEP 插件", siq), ("STL", stq.get("readback", stq))):
+            if row.get("skipped"):
+                lines.append(f"- {name} SKIP")
+            elif row.get("error"):
                 lines.append(f"- {name} 回读失败，{row['error']}")
             elif "checked_cells" in row:
                 lines.append(
@@ -1795,212 +1724,13 @@ def write_qa_report(
     (out_dir / "QA_Verification_Report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def write_partner_readme(
-    out_dir: Path,
-    specs: tuple[DeviceSpec, ...],
-    qa_map: dict[str, dict[str, Any]],
-    args: argparse.Namespace,
-    hyd: dict[str, Any],
-    email_step_stems: list[str],
-) -> None:
-    """Write the concise Chinese partner handoff README with exact hydraulic operating table."""
-    B = 0.5 * args.scale_mm + args.base_margin_mm
-    pitch_mm = args.scale_mm / N_UNITS
-    bg_w_um = float(BG_PILLAR_N) / 50.0 * pitch_mm * 1000.0
-
-    lines = [
-        f"# {args.scale_mm:g} mm 超构材料样件 · CAD 装配与水力参考",
-        "",
-        "## 1. 几何与来源",
-        "",
-        f"有效阵列 {args.scale_mm:g} × {args.scale_mm:g} mm，50 × 50 柱。节距 {pitch_mm:g} mm，"
-        f"背景方柱边长 {bg_w_um:g} μm，柱高 {args.pillar_height_mm:g} mm。"
-        f"底板 {2*B:g} × {2*B:g} × {args.base_thickness_mm:g} mm。DXF 和 STEP 采用毫米，STL 导入时请选择毫米。",
-        "",
-        "论文布局、V6 对照与文献矩形基准按文件名区分。layouts 下的数组与 QA JSON 中的 SHA-256 "
-        "可用于复查。二维模拟性能只对应同一布局。样件流动性能需独立测试。",
-        "",
-        f"优化设计的名义下限为 {100*pitch_mm:g} μm。下表取各项几何检查的最小值，"
-        "允许 0.05 μm 数值容差。有效厚度采用项目规定的截面取样。数值容差不能充当制造公差。"
-        "临界件需先用试片核实曝光、收缩、排液及盖板间隙。",
-        "",
-        "| 文件前缀 | 方案 | 2D 流体参考指标（M35 / M20） | 有效厚度 μm | 净距 μm | 布局 SHA-256 前缀 |",
-        "|---|---|---|---:|---:|---|",
-    ]
-    for sp in specs:
-        q = qa_map[sp.stem]
-        mets = {int(r["mesh"]): r for r in q["provenance"].get("metrics", []) if "mesh" in r}
-        if 35 in mets:
-            m35 = mets[35]
-            L35 = math.hypot(m35["E"], m35["J"])
-            perf_s = f"M35 `L={L35:.4f}`, `gain={m35['polar_iso_gain']:.3f}`, `rot={m35['polar_rot_deg']:+.2f}°`"
-        else:
-            m20 = mets.get(20, {})
-            e20 = m20.get("E_worst", m20.get("E", 0.0))
-            j20 = m20.get("J_core_spectral", m20.get("J", 0.0))
-            perf_s = f"M20 `L={math.hypot(e20, j20):.4f}`, `gain={m20.get('polar_iso_gain', 0.0):.3f}`, `rot={m20.get('polar_rot_deg', 0.0):+.2f}°`"
-        lines.append(
-            f"| `{sp.stem}` | {sp.role_zh} | {perf_s} | {q['min_width_all_checks_um']:.4f} | "
-            f"{q['min_gap_all_checks_um']:.4f} | `{q['layout_sha256'][:16]}` |"
-        )
-
-    lines += [
-        "",
-        "## 2. 文件用途",
-        "",
-        "完整 CAD 包内含全部 DXF、STEP（独立柱阵及带底板两种装配）、单壳水密 STL、蓝图、"
-        "锁定数组及 QA 报告。STEP 插件是底板和各柱独立接触的实体集合，STL 才是单壳打印模型。",
-        "",
-        "审阅包仅含部分文件。所附 STEP 为 " + ("、".join(f"`{s}`" for s in email_step_stems) or "无") + "。",
-        "",
-        "## 3. DXF 语义图层说明（AutoCAD R2010, `$INSUNITS = 4`）",
-        "",
-        "| 图层名 | 颜色 | 用途说明 | 是否加工实体 |",
-        "|---|---|---|:---:|",
-        "| `00_ACTIVE_ARRAY_40MM_BOX` | 蓝 | `40×40 mm` 核心阵列框、`44×44 mm` 倒角底板外框、中心十字基准线 | 定位外框 |",
-        "| `01_R1_R2_REF_CURVES` | 红虚线 | 理论内外壳层边界 `R1(θ)` / `R2(θ)`（用于对齐相机视场与上游染色针头） | **否（仅参考）** |",
-        "| `02_PILLARS_SHELL` | 绿 | 超构材料功能壳层微柱闭合轮廓（原版解析椭圆/圆弧胶囊/≤0.35 μm 样条折线） | **是** |",
-        "| `03_PILLARS_BG_AND_CORE` | 青 | 背景区与核心区均匀方柱闭合轮廓（`448 × 448 μm`） | **是** |",
-        "| `04_ORIENTATION_MARK` | 紫红 | `+X Primary Inflow` 来流箭头、`TOP VIEW (NO MIRROR)` 与倒角标注 | 仅刻字/参考 |",
-        "",
-        "## 4. SolidWorks / COMSOL 两种装配方式与防呆朝向规则",
-        "",
-        f"1. **方式 A — 独立柱阵直接贴合腔底（`*_pillars_only_compound.step`）**：仅含 `z ∈ [0, {args.pillar_height_mm:g}] mm` 的 2,500 根光滑实体柱，以 `z = 0` 面贴合自制六边形观测腔底板并与 `(0, 0)` 中心对齐。",
-        f"2. **方式 B — 模块化嵌入式插件（`*_plugin_insert_with_base.step`）**：在观测腔底面预留 `{2*B+0.2:.1f} × {2*B+0.2:.1f} × {args.base_thickness_mm:.2f} mm` 沉槽（单边 `0.1 mm` 装配间隙），**务必通过透明顶盖与微柱顶面 `z = +{args.pillar_height_mm:.2f} mm` 紧密压合以消除顶隙旁路漏流**（顶隙漏流会直接衰减旋转偏转角与隐身效果）；同一腔体可快速互换实验组与对照组插件。",
-        f"3. **防呆定位倒角规则（防镜像装反，务必核对！）**：底板在 **俯视图左上角 `(-X, +Y)` = `(-{B:.1f}, +{B:.1f}) mm`** 处切有 **`{args.chamfer_mm:.1f} mm × 45°` 定位倒角**。安装时必须保证 **微柱朝上（`+Z` 朝向观测盖板/相机）**、**倒角位于上游左侧（左上角）**、**主来流沿 `+X` 从左向右流入**。严禁翻转倒扣，否则 `60°` / `22.5°` 旋转器偏转手性与三叶异形边界将发生镜像反转。",
-        "4. 选择样件时核对文件前缀、边界条件与布局 SHA-256 摘要，不要混用不同版本的仿真记录。",
-        "",
-        "## 5. 均匀背景的水力参考",
-        "",
-        "下列估计仅用于规划量程。H/a = 2 取 V6 的 Track A 归档点，其他高度采用近似公式。"
-        "两者在切换处不连续，不用于成品公差预测或六款器件的性能认证。",
-        "",
-        f"基于本仓库固定方格背景方柱（`w/a = 28/50 = 0.56`）精确标定的无量纲渗透率：2D Stokes 基准 `K0_norm,2D = {hyd['k0_norm_2d']:.6f}`（对应 `K0,2D = {hyd['K0_2d_mm2']:.5f} mm²`），在当前柱高比 `H/a = {hyd['H_over_a']:.2f}` 下经 2.5D Brinkman 顶底壁面阻尼修正后 `K0_norm,eff = {hyd['k0_norm_eff']:.6f}`（`K0,eff / K0,2D = {hyd['brinkman_ratio']*100:.2f}%`，对应等效渗透率 **`K0,eff = {hyd['K0_eff_mm2']:.5f} mm²`**）。按有效过流截面 `W × H = {args.scale_mm:.1f} × {args.pillar_height_mm:.2f} = {args.scale_mm*args.pillar_height_mm:.1f} mm²`、流向长度 `L = {args.scale_mm:.1f} mm` 与孔隙雷诺数 `Re_p = ρ U a / μ ∈ [0.1, 0.5]` 计算如下：",
-        "",
-        "| 工作介质（20 °C） | 动力黏度 `μ` (mPa·s) | 目标 `Re_p` | 等效渗透率 `K0,eff` (mm²) | 推荐表观流速 `U` (mm/s) | 注射泵流量 `Q` (mL/min) | 理论压差 `ΔP` (Pa, Brinkman / 2D) |",
-        "|---|---:|---:|---:|---:|---:|---:|",
-    ]
-    for r in hyd["rows"]:
-        lines.append(
-            f"| {r['fluid']} | {r['mu_mPa_s']:.2f} | `{r['Re_p']:.1f}` | `{r['K0_eff_mm2']:.5f}` "
-            f"| `{r['U_mm_s']:.3f}` | **`{r['Q_mL_min']:.3f}`** | `{r['dP_eff_Pa']:.2f}` / `{r['dP_2d_Pa']:.2f}` |"
-        )
-
-    lines += [
-        "",
-        "> **实验实操建议与快速改参重导**：",
-        "> - **推荐工作介质**：优先选用 **40 wt% 甘油水溶液**（目标 `Re_p ≈ 0.1–0.3`，对应注射泵流量约 `1.6–4.8 mL/min`、进出口压差约 `12–35 Pa`），既能显著提高压差传感信噪比与染色示踪稳态速度，又维持低雷诺数 Stokes 流态；打印前建议先打 1 块临界微柱试片验证 `80 μm`（高宽比 20）沟槽排液、收缩补偿与顶盖密合度。",
-        "> - **一键改参重导**：若合作方后续微调相机视场宽度或腔体高度 `H`，可直接运行：",
-        ">   ```bash",
-        f">   python -B scripts/export_partner_cad_package.py --scale-mm {args.scale_mm:g} --pillar-height-mm {args.pillar_height_mm:g} --base-thickness-mm {args.base_thickness_mm:g} --base-margin-mm {args.base_margin_mm:g} --jobs 4",
-        ">   ```",
-        "",
-    ]
-
-    (out_dir / "README_40mm实验样件CAD与水力参数说明.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
-# ==============================================================================
-# Stage 5C: Distribution ZIP Packaging (Email <= 20 MB + Full 3DPrint Bundle)
-# ==============================================================================
-def zip_paths(out_dir):
-    return tuple(out_dir.parent / f"{out_dir.name}_{label}.zip" for label in ("Review", "CAD"))
-
-
-def build_distribution_zips(
-    out_dir: Path,
-    specs: tuple[DeviceSpec, ...],
-    args: argparse.Namespace,
-    email_limit_mb: float = 19.5,
-) -> dict[str, Any]:
-    """Select files only from this run, enforcing a strict decimal MB cap (< 20 MB) for .edu.cn email."""
-    email_zip, print_zip = zip_paths(out_dir)
-
-    # Base files always included in Email ZIP
-    email_base_files = [
-        out_dir / "README_40mm实验样件CAD与水力参数说明.md",
-        out_dir / "QA_Verification_Report.md",
-        out_dir / "QA_Verification_Report.json",
-    ]
-    email_base_files += sorted((out_dir / "layouts").glob("*.npz"))
-    email_base_files += sorted((out_dir / "previews").glob("*.png"))
-    email_base_files += sorted((out_dir / "previews").glob("*.pdf"))
-    email_base_files += sorted((out_dir / "DXF").glob("*.dxf"))
-    ordered_specs = sorted(specs, key=lambda s: (s.stem[:2] not in ("01", "03"), s.mode != "paper_locked"))
-    candidate_steps = [out_dir / "STEP" / f"{sp.stem}_plugin_insert_with_base.step" for sp in ordered_specs]
-    candidate_steps += [out_dir / "STEP" / f"{sp.stem}_pillars_only_compound.step" for sp in ordered_specs]
-    candidate_steps = [p for p in candidate_steps if p.is_file()]
-
-    # Measure individual compressed sizes so we fit maximum core STEPs strictly under decimal `email_limit_mb`
-    def compressed_size(path: Path) -> int:
-        with tempfile.SpooledTemporaryFile() as buf:
-            with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
-                zf.write(path, path.relative_to(out_dir))
-            return buf.tell()
-
-    limit_bytes = int(email_limit_mb * 1_000_000)
-    base_bytes = sum(compressed_size(p) for p in email_base_files if p.is_file())
-    budget_bytes = limit_bytes - base_bytes - 128 * 1024
-    chosen_steps: list[Path] = []
-    used = 0
-    if budget_bytes < 0:
-        email_base_files = [f for f in email_base_files if f.suffix not in (".png", ".pdf")]
-        base_bytes = sum(compressed_size(p) for p in email_base_files)
-        budget_bytes = limit_bytes - base_bytes - 128 * 1024
-    for sp_file in candidate_steps:
-        if budget_bytes - used < 800_000:
-            break
-        cz = compressed_size(sp_file)
-        if used + cz <= budget_bytes:
-            chosen_steps.append(sp_file)
-            used += cz
-
-    return {
-        "email_zip": email_zip,
-        "print_zip": print_zip,
-        "email_base_files": email_base_files,
-        "chosen_steps": chosen_steps,
-    }
-
-
-def finalize_zips(
-    out_dir: Path,
-    plan: dict[str, Any],
-) -> dict[str, Any]:
-    """Write both final ZIP bundles after README reflects exact included STEP list."""
-    email_zip: Path = plan["email_zip"]
-    print_zip: Path = plan["print_zip"]
-    email_files: list[Path] = plan["email_base_files"] + plan["chosen_steps"]
-
-    with zipfile.ZipFile(email_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
-        for f in email_files:
-            if f.is_file():
-                zf.write(f, f"{out_dir.name}/{f.relative_to(out_dir).as_posix()}")
-
-    print_files = list(plan["email_base_files"])
-    print_files += sorted(f for f in (out_dir / "previews").glob("*") if f not in print_files)
-    print_files += sorted((out_dir / "STL").glob("*.stl"))
-    print_files += sorted((out_dir / "STEP").glob("*.step"))
-    with zipfile.ZipFile(print_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
-        for f in print_files:
-            if f.is_file():
-                zf.write(f, f"{out_dir.name}/{f.relative_to(out_dir).as_posix()}")
-
-    return {
-        "email_zip_path": str(email_zip),
-        "email_zip_mb": round(email_zip.stat().st_size / (1024 * 1024), 3),
-        "email_included_steps": [p.name for p in plan["chosen_steps"]],
-        "print_zip_path": str(print_zip),
-        "print_zip_mb": round(print_zip.stat().st_size / (1024 * 1024), 3),
-    }
-
-
 # ==============================================================================
 # Main CLI Entry Point
 # ==============================================================================
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(
-        description="Export 40 mm x 40 mm (10x scaled) industrial CAD partner package (DXF, AP214 STEP, Watertight STL)."
+        allow_abbrev=False,
+        description="Export a parametric CAD partner package (DXF, AP214 STEP, Watertight STL)."
     )
     p.add_argument("--scale-mm", type=float, default=40.0, help="Active 50x50 porous array side length in mm (default: 40.0)")
     p.add_argument("--pillar-height-mm", type=float, default=1.6, help="Vertical micropillar height H in mm (default: 1.6)")
@@ -2020,7 +1750,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--output-dir", type=Path, help="Fresh directory under the repo or an absolute path")
     p.add_argument("--skip-step", action="store_true", help="Partial QA only, no distribution ZIP")
     p.add_argument("--skip-stl", action="store_true", help="Partial QA only, no distribution ZIP")
+    p.add_argument("--replay", type=Path, help="Restore a delivery from its replay.json in a fresh directory")
     args = p.parse_args(argv)
+    apply_replay(p, args, argv)
     if args.layout_npz and (not args.device or args.boundary == "both" or args.source != "paper"):
         p.error("--layout-npz requires --device and a single paper boundary")
     if args.source == "v6" and (args.boundary != "free" or args.policy != "common"):
@@ -2086,7 +1818,7 @@ def prepare_designs(specs, args, td, controls):
             ref = dict(pin, provenance=dict(
                 source="Paper_Original" if baseline else "Current_Full_CoDesign",
                 V6=REV, key=pin["key"], device=sp.device_key,
-                metrics=[dict(mesh=20, **{k: pin[k] for k in
+                metrics=[dict(mesh=20, C=pin["C_matrix"], **{k: pin[k] for k in
                               ("E_worst", "J_core_spectral", "polar_iso_gain", "polar_rot_deg")})],
             ))
         if geometry_id(des["unit_shape_id"], des["unit_params"]) != ref["provenance"]["key"]:
@@ -2144,15 +1876,16 @@ def export_one(task):
                        stl, stl_info, dense, dxf_cache, stl_cache)
     for key, method in schema.items():
         qa[key]["schema_action"] = method
-    qa["sha256"] = {p.relative_to(out).as_posix(): file_sha256(p) for p in files}
     qa["complete"] = not (args.skip_step or args.skip_stl)
     print(f"[QA] {sp.stem} pass={qa['overall_qa_pass']} "
           f"min width={qa['min_width_all_checks_um']:.4f} gap={qa['min_gap_all_checks_um']:.4f} um", flush=True)
-    (out / "checks" / f"{sp.stem}.json").write_text(json.dumps(qa, indent=2, allow_nan=False) + "\n",
-                                                  encoding="utf8")
     prefix = out / "previews" / f"{sp.stem}_{args.scale_mm:g}mm_blueprint"
-    render_device_blueprint(prefix.with_suffix(".png"), prefix.with_suffix(".pdf"), sp, des, qa,
-                            ref, micro, *dims, dense, dxf_cache)
+    png, pdf = Path(f"{prefix}.png"), Path(f"{prefix}.pdf")
+    render_device_blueprint(png, pdf, sp, des, qa, ref, micro, *dims, dense, dxf_cache)
+    files.extend((png, pdf))
+    qa["sha256"] = {p.relative_to(out).as_posix(): file_sha256(p) for p in files}
+    (out / "checks" / f"{sp.stem}.json").write_text(json.dumps(qa, indent=2, allow_nan=False) + "\n",
+                                                    encoding="utf8")
     return qa
 
 
@@ -2172,8 +1905,10 @@ def main(argv: list[str] | None = None) -> int:
     with tempfile.TemporaryDirectory(prefix="hydrometa_cad_") as td:
         work = Path(td)
         prepared = prepare_designs(specs, args, work, controls)
+        out.mkdir(parents=True, exist_ok=True)
+        write_replay(out, args, prepared)
         for folder in ("layouts", "checks", "DXF", "STEP", "STL", "previews"):
-            (out / folder).mkdir(parents=True, exist_ok=True)
+            (out / folder).mkdir()
         tasks = [(*job, args, out, work / "v6_mods") for job in prepared]
         if args.jobs == 1:
             reports = list(map(export_one, tasks))
@@ -2194,10 +1929,11 @@ def finish_package(out, specs, args, reports, hyd, t0):
         print("[PARTIAL] Skipped formats. No distribution ZIP written.")
         return 0
     qa_map = {q["stem"]: q for q in reports}
-    write_partner_readme(out, specs, qa_map, args, hyd, [])
-    plan = build_distribution_zips(out, specs, args)
-    write_partner_readme(out, specs, qa_map, args, hyd, [p.name for p in plan["chosen_steps"]])
-    info = finalize_zips(out, plan)
+
+    def write_readme(step_names):
+        write_partner_readme(out, specs, qa_map, args, hyd, step_names)
+
+    info = package_delivery(out, specs, args, write_readme)
     print(f"[PASS] {len(reports)} designs in {time.time()-t0:.1f}s | {info}", flush=True)
     return 0
 

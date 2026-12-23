@@ -1,6 +1,7 @@
 """Lightweight unit tests for the 40 mm (10x) industrial CAD export pipeline."""
 
 import importlib.util
+import json
 from unittest.mock import patch
 import tempfile
 import unittest
@@ -99,6 +100,13 @@ class TestExportPartnerCadPackage(unittest.TestCase):
         poly = self.mod._get_rdp_local_mm(ThinEllipse(), 1, pv, 0.8, 0.00075, {}, {})
         self.assertLess(len(poly), 200)
 
+        # The dense and library profiles pass with the 0.05 um allowance.
+        # An unguarded RDP would give only 79.855 um at the outer station.
+        pv[1] = 79.99 / (800 * np.sqrt(.51))
+        for tol in (.00075, .001):
+            poly = self.mod._get_rdp_local_mm(ThinEllipse(), 1, pv, .8, tol, {}, {})
+            self.assertGreaterEqual(self.mod.profile_thickness_um(1, poly), 79.95)
+
     def test_control_identity_and_unique_stems(self):
         m = self.mod
         specs = m.selected_specs(m.parse_args(["--source", "both", "--boundary", "both", "--all-devices"]))
@@ -112,11 +120,39 @@ class TestExportPartnerCadPackage(unittest.TestCase):
 
     def test_no_zip_for_skips_or_failure(self):
         m = self.mod
-        with patch.object(m, "write_qa_report"), patch.object(m, "build_distribution_zips") as pack:
+        with patch.object(m, "write_qa_report"), patch.object(m, "package_delivery") as pack:
             for passed, complete in ((True, False), (False, False), (False, True)):
                 records = [dict(overall_qa_pass=passed, complete=complete)]
                 self.assertEqual(m.finish_package(None, (), None, records, {}, 0), int(not passed))
             pack.assert_not_called()
+
+    def test_partial_report_uses_actual_dimensions_and_available_readback_only(self):
+        m = self.mod
+        args = m.parse_args(["--scale-mm", "20.5", "--pillar-height-mm", ".82",
+                             "--base-margin-mm", "1.5", "--chamfer-mm", "1", "--skip-step", "--skip-stl"])
+        skipped = dict(skipped=True)
+        dxf = dict(size_mb=1., insunits=4, layers_complete=True, pillar_entities=2500,
+                   shell_entities=618, bg_core_entities=1882,
+                   readback=dict(ok=True, max_profile_error_um=.123, checked_cells=2500,
+                                 h_eff_min_um=41.02, g_min_um=42.5))
+        record = dict(overall_qa_pass=True, complete=False, stem="case", n_pillars_total=2500,
+                      layout_match=True, min_width_all_checks_um=40.9999, min_gap_all_checks_um=42.4544,
+                      strict_floor_required_um=41., n_overlaps_shapely=0, n_self_intersections=0,
+                      chirality_ok=True, chirality_note="OK", core_bbox_inside_domain_ok=True,
+                      provenance=dict(source="paper_design"), layout_sha256="f"*64, files_match=True,
+                      pillar_envelope_mm=[-10, 10, -10, 10], gielis_m3_pillar_count=0,
+                      gielis_m3_y_symmetry_max_err_mm=0., step_pillars_qa=skipped,
+                      step_insert_qa=skipped, stl_qa=skipped, dxf_qa=dxf)
+        with tempfile.TemporaryDirectory() as temp:
+            out = Path(temp)
+            m.write_qa_report(out, [record], args, {})
+            report = json.loads((out / "QA_Verification_Report.json").read_bytes())
+            text = (out / "QA_Verification_Report.md").read_text(encoding="utf8")
+        self.assertFalse(report["all_devices_pass"])
+        self.assertEqual(report["status"], "PARTIAL")
+        for item in ("20.5 mm × 20.5 mm", "23.5 × 23.5", "40.9999 (名义 41)", "42.4544",
+                     "0.123 / SKIP / SKIP / SKIP", "**PARTIAL**"):
+            self.assertIn(item, text)
 
     def test_mixed_shape_roundtrip_and_critical_width(self):
         """Regression for reversed half-circles and overshooting periodic splines."""
