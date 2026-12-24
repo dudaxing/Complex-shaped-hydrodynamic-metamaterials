@@ -8,6 +8,10 @@ Reproducible numerical modeling, reduced-order Stokes interface condensation (**
 
 ---
 
+## Short-pillar gain constraints and matched ablations
+
+The [six-device study](verification/FLOOR_ZH.md) connects the [circular cloak’s nominal and combined-error trade-off](verification/FLOOR_CLOAK_ZH.md) with the [complex concentrator’s gain deficit](verification/FLOOR_GAIN_ZH.md). The [R6 and MF-DCO formulation](verification/FLOOR_METHOD_ZH.md) sets separate short-pillar limits on each grid. Three candidate generators use the same starts, 264 design R6 factorizations and 16 new MAC solves per device and arm. The [audit](verification/FLOOR_AUDIT_ZH.md), [direct candidate sets](verification/data/floor_front.csv), [research layouts](verification/data/floor_winners.npz) and [matched comparisons](verification/data/floor_summary.csv) distinguish candidate generation from final acceptance. Of the 57 scenarios per mesh, 14 use direct in-plane fields including fixed-lid gap calculations and 43 use calibrated R6 predictions. These research designs leave the paper and CAD releases unchanged.
+
 ## Competing tolerances and nominal performance
 
 The [six-device study](verification/BALANCE_ZH.md) investigates [thicker walls and short pillars](verification/BALANCE_COMP_ZH.md) and [nominal losses in two devices](verification/BALANCE_NOM_ZH.md). Its [R6 and MF-DCO formulation](verification/BALANCE_METHOD_ZH.md) enforces functional and nominal requirements, then compares peak and relative losses across competing states. The [direct front](verification/data/balance_front.csv), [six research layouts](verification/data/balance_winners.npz), and [matched results](verification/data/balance_summary.csv) cover two meshes. The 57-state evaluation combines direct planar MAC solutions, fixed-cover gap elimination, and calibrated R6 predictions. The prior paper and CAD releases are unchanged.
