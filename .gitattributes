@@ -9,3 +9,4 @@ verification/data/joint_*.csv text eol=lf
 verification/data/guard_*.csv text eol=lf
 verification/data/balance_*.csv text eol=lf
 verification/data/floor_*.csv text eol=lf
+verification/data/coop_*.csv text eol=lf

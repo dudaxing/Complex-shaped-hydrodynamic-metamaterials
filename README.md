@@ -8,6 +8,10 @@ Reproducible numerical modeling, reduced-order Stokes interface condensation (**
 
 ---
 
+## Pointwise manufacturing constraints and local design
+
+The [six-device study](verification/COOP_ZH.md) examines [gain recovery in the complex concentrator](verification/COOP_GAIN_ZH.md) and [local changes to the circular cloak](verification/COOP_CLOAK_ZH.md). The [derivation](verification/COOP_METHOD_ZH.md) and [independent audit](verification/COOP_AUDIT_ZH.md) cover device-specific R6 proposals, equal-budget MF-DCO ablations, paired comparisons and continuous lid-gap checks. On each mesh, 17 of 57 scenarios have direct in-plane field support, including 10 fixed-depth gap evaluations. The remaining 40 use calibrated R6 predictions. See the [paired observations](verification/data/coop_matched.csv), [Pareto sets](verification/data/coop_revised.csv) and [policy comparisons](verification/data/coop_adjudication.csv). The [loss-constrained](verification/data/coop_revised.npz), [dual-constrained](verification/data/coop_dual.npz) and [17-scenario](verification/data/coop_direct17.npz) layouts are research outputs. The paper designs and CAD remain unchanged.
+
 ## Short-pillar gain constraints and matched ablations
 
 The [six-device study](verification/FLOOR_ZH.md) connects the [circular cloak’s nominal and combined-error trade-off](verification/FLOOR_CLOAK_ZH.md) with the [complex concentrator’s gain deficit](verification/FLOOR_GAIN_ZH.md). The [R6 and MF-DCO formulation](verification/FLOOR_METHOD_ZH.md) sets separate short-pillar limits on each grid. Three candidate generators use the same starts, 264 design R6 factorizations and 16 new MAC solves per device and arm. The [audit](verification/FLOOR_AUDIT_ZH.md), [direct candidate sets](verification/data/floor_front.csv), [research layouts](verification/data/floor_winners.npz) and [matched comparisons](verification/data/floor_summary.csv) distinguish candidate generation from final acceptance. Of the 57 scenarios per mesh, 14 use direct in-plane fields including fixed-lid gap calculations and 43 use calibrated R6 predictions. These research designs leave the paper and CAD releases unchanged.

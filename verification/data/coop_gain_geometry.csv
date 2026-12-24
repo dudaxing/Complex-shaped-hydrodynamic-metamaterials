@@ -1,0 +1,7 @@
+arm,tag,key,label,count,changes_id,changes_angle,inner,middle,outer
+full,trial,ad7b6ec1f0647cbd56d90b91353ceb5dce5fa21bedeeee28e4069e8c60a44aa6,local_01,2,0,2,0,0,2
+full,refine,ed57a100d1b41f1f399223244094ff8394e8b406b8e3c34e1569fd2dafbdbf1f,feedback_08,3,0,3,0,2,1
+free,trial,ad7b6ec1f0647cbd56d90b91353ceb5dce5fa21bedeeee28e4069e8c60a44aa6,local_01,2,0,2,0,0,2
+free,refine,81acb93cc126d54a30006762348a9483755e1855be2513d63ec407c31d0aa56d,feedback_08,3,1,3,0,0,3
+five,trial,ee2fcce0af94d4b575ffbc8f48260270e67188b8f25804f212bebdaa1f312675,local_08,4,2,2,0,1,3
+five,refine,6109c5e1a6819ae61ec0b9fc3ef65989b3788bbdc70d67dbed472437df8bcbd4,feedback_01,1,0,1,0,1,0
