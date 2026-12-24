@@ -1,0 +1,7 @@
+device,chosen,segments,at_zero,at_one,share,winners
+comp_rot,local,2,local,local,1.0,1
+comp_conc,local,13,local,local,1.0,1
+circ_cloak,local,21,local,local,1.0,1
+circ_rot,local,4,local,local,1.0,1
+comp_cloak,local,4,local,local,1.0,1
+circ_conc,local,4,local,local,1.0,1

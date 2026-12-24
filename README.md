@@ -8,6 +8,10 @@ Reproducible numerical modeling, reduced-order Stokes interface condensation (**
 
 ---
 
+## Competing tolerances and nominal performance
+
+The [six-device study](verification/BALANCE_ZH.md) investigates [thicker walls and short pillars](verification/BALANCE_COMP_ZH.md) and [nominal losses in two devices](verification/BALANCE_NOM_ZH.md). Its [R6 and MF-DCO formulation](verification/BALANCE_METHOD_ZH.md) enforces functional and nominal requirements, then compares peak and relative losses across competing states. The [direct front](verification/data/balance_front.csv), [six research layouts](verification/data/balance_winners.npz), and [matched results](verification/data/balance_summary.csv) cover two meshes. The 57-state evaluation combines direct planar MAC solutions, fixed-cover gap elimination, and calibrated R6 predictions. The prior paper and CAD releases are unchanged.
+
 ## Functional constraints under manufacturing variation
 
 The [functional Pareto study](verification/GUARD_ZH.md) traces the [circular rotator’s angle and distortion](verification/GUARD_ROTATION_ZH.md) and the [complex concentrator’s response to thicker pillars](verification/GUARD_GROWTH_ZH.md). It couples a [channel-calibrated R6 search](verification/GUARD_METHOD_ZH.md) with whole-array checks of the functional requirements on both grids. The [six research layouts](verification/data/guard_winners.npz), [direct Pareto comparisons](verification/data/guard_front.csv) and [53-scenario results](verification/data/guard_panel.csv) are archived separately from the paper designs and CAD. The 53-scenario protocol combines direct channels, gap elimination and reduced-order predictions.

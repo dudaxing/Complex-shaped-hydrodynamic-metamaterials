@@ -1,0 +1,7 @@
+device,region,cells,changed,family,orientation,first
+comp_rot,inner,155,5,3,5,5
+comp_rot,middle,197,8,3,8,5
+comp_rot,outer,266,10,5,8,9
+circ_cloak,inner,212,4,0,4,0
+circ_cloak,middle,272,9,4,9,8
+circ_cloak,outer,384,25,14,21,25
