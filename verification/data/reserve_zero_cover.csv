@@ -1,0 +1,15 @@
+device,scenario,covered,covers,solutions,size,required,scheduled
+circ_conc,mix_outer,bridge_refine|plain_refine,1,1,1,1,1
+comp_cloak,expand50,bridge_refine|plain_trial,1,3,2,0,0
+comp_cloak,minus2_gradient,plain_trial,0,3,2,0,0
+comp_cloak,minus2_random0,plain_trial,0,3,2,0,0
+comp_cloak,minus2_random2,plain_trial,0,3,2,0,0
+comp_cloak,mix_minus,bridge_refine,1,3,2,0,0
+comp_cloak,mix_outer,plain_trial,0,3,2,0,0
+comp_cloak,plus2,bridge_refine|plain_trial,1,3,2,0,1
+comp_cloak,plus2_checker,plain_trial,0,3,2,0,0
+comp_cloak,plus2_random1,plain_trial,0,3,2,0,0
+comp_cloak,plus2_random3,bridge_trial|plain_trial,3,3,2,1,1
+comp_cloak,round10,plain_trial,0,3,2,0,0
+comp_cloak,shrink25,plain_trial,0,3,2,0,0
+comp_rot,minus2_gradient,bridge_refine|bridge_trial|plain_refine|plain_trial,1,1,1,1,1

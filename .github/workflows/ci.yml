@@ -33,6 +33,7 @@ jobs:
           python -B -m unittest discover -s verification -t . -p "test_floor_*.py"
           python -B -m unittest discover -s verification -t . -p "test_coop_*.py"
           python -B -m unittest discover -s verification -t . -p "test_bridge_*.py"
+          python -B -m unittest discover -s verification -t . -p "test_reserve_*.py"
 
   verify:
     runs-on: ubuntu-latest
