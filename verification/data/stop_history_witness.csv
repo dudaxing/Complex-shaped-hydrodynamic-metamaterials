@@ -1,0 +1,37 @@
+constraint,device,objective,packets,spent,n30,n40,min_total,min30,cheaper,fewer30,first,missed,front_missed,witness
+free,comp_conc,winner,1,4,4,0,4,4,1,64,lead,1,1,0@30
+free,circ_cloak,winner,0,0,0,0,0,0,0,0,refine,0,0,
+free,comp_cloak,winner,0,0,0,0,0,0,0,0,refine,1,0,
+free,circ_conc,winner,1,4,4,0,4,4,1,4,refine,2,2,0@30
+free,circ_rot,winner,0,0,0,0,0,0,0,0,refine,0,0,
+free,comp_rot,winner,2,8,8,0,8,8,4,8,best,0,0,0@30 1@30
+matched,comp_conc,winner,5,20,4,16,4,4,1,64,lead,1,1,0@30 0@40 1@40 2@40 3@40
+matched,circ_cloak,winner,0,0,0,0,0,0,0,0,refine,0,0,
+matched,comp_cloak,winner,0,0,0,0,0,0,0,0,refine,1,0,
+matched,circ_conc,winner,1,4,4,0,4,4,1,4,refine,2,2,0@30
+matched,circ_rot,winner,0,0,0,0,0,0,0,0,refine,0,0,
+matched,comp_rot,winner,2,8,8,0,8,8,4,8,best,0,0,0@30 1@30
+free,comp_conc,winner_and_front,6,24,4,20,24,4,638,64,lead,0,0,0@30 0@40 1@40 2@40 3@40 4@40
+free,circ_cloak,winner_and_front,0,0,0,0,0,0,0,0,refine,0,0,
+free,comp_cloak,winner_and_front,0,0,0,0,0,0,0,0,refine,1,0,
+free,circ_conc,winner_and_front,4,16,12,4,16,12,31,32,refine,1,1,0@30 1@40 2@30 3@30
+free,circ_rot,winner_and_front,0,0,0,0,0,0,0,0,refine,0,0,
+free,comp_rot,winner_and_front,2,8,8,0,8,8,4,8,best,0,0,0@30 1@30
+matched,comp_conc,winner_and_front,6,24,4,20,24,4,638,64,lead,0,0,0@30 0@40 1@40 2@40 3@40 4@40
+matched,circ_cloak,winner_and_front,0,0,0,0,0,0,0,0,refine,0,0,
+matched,comp_cloak,winner_and_front,0,0,0,0,0,0,0,0,refine,1,0,
+matched,circ_conc,winner_and_front,4,16,12,4,16,12,31,32,refine,1,1,0@30 1@40 2@30 3@30
+matched,circ_rot,winner_and_front,0,0,0,0,0,0,0,0,refine,0,0,
+matched,comp_rot,winner_and_front,2,8,8,0,8,8,4,8,best,0,0,0@30 1@30
+free,comp_conc,all,6,24,4,20,24,4,638,64,lead,0,0,0@30 0@40 1@40 2@40 3@40 4@40
+free,circ_cloak,all,0,0,0,0,0,0,0,0,refine,0,0,
+free,comp_cloak,all,4,16,12,4,16,12,232,704,refine,0,0,0@30 0@40 1@30 2@30
+free,circ_conc,all,4,16,12,4,16,12,31,32,refine,1,1,0@30 1@40 2@30 3@30
+free,circ_rot,all,0,0,0,0,0,0,0,0,refine,0,0,
+free,comp_rot,all,2,8,8,0,8,8,4,8,best,0,0,0@30 1@30
+matched,comp_conc,all,7,28,4,24,24,4,638,64,lead,0,0,0@30 0@40 1@40 2@40 3@40 4@40 5@40
+matched,circ_cloak,all,1,4,0,4,0,0,0,0,refine,0,0,0@40
+matched,comp_cloak,all,4,16,12,4,16,12,232,704,refine,0,0,0@30 0@40 1@30 2@30
+matched,circ_conc,all,4,16,12,4,16,12,31,32,refine,1,1,0@30 1@40 2@30 3@30
+matched,circ_rot,all,0,0,0,0,0,0,0,0,refine,0,0,
+matched,comp_rot,all,2,8,8,0,8,8,4,8,best,0,0,0@30 1@30

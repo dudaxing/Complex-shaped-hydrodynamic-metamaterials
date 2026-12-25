@@ -1,0 +1,33 @@
+{
+  "base": "ac811e71f102f27f63c0762928fbf252bf128923",
+  "seed": 20261225,
+  "trials": 256,
+  "alpha": 0.05,
+  "allocation": 0.001388888888888889,
+  "policies": [
+    "census",
+    "front",
+    "exact",
+    "shuffle",
+    "risk",
+    "relaxed",
+    "raw",
+    "fixed",
+    "peak",
+    "cold"
+  ],
+  "cap": 592,
+  "warmup": 56,
+  "files": {
+    "stop_model.py": "82db8b1dc55c8716cbf90b995dc795faa4e69a808d865276ad8516e11dda70df",
+    "stop_generate.py": "919e5f533d020a7e22e07b71ad1e55b05e902e8b2e95dd848896b12a2b34427f",
+    "stop_batch.py": "571e7876d4524ec2a94d7a52c32853dbfb28b3b70985fd2a35aa460cae56d4f3",
+    "stop_archive.py": "41679e071bed79dc972de7a70706f5228653bfc44d9e6080840dd9b6224aac22",
+    "stop_replay.py": "85ba153cccf53c8abe9f13d595ba78ffcdaee03c0a9be1e61133d394e3122d94",
+    "stop_panel.py": "c1abaf0ef449d9c0c87a4d2ad7dc92b5a5adf7895dc3c182d47e4641bc303cf2",
+    "stop_forecast.py": "ef983781cc13174a0f2fc2b0e6a9b4d53eaa68bc63cbcfcee32314bc5c587ff5",
+    "stop_engine.py": "52792d19568726cf9623472d8ceadf315b1e162bd5ab4286266716f0dd421ac9",
+    "stop_spatial.py": "245e7ea6553cff21585d23835df5c040eac175cb22c63e2c6a81d1d63b6afed9"
+  },
+  "forecast": "0d0c4bd1f6fbee09bf0e69c5d895fd952a068caa608ccc0d45e77231b8399fb6"
+}

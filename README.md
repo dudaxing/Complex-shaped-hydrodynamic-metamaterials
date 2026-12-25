@@ -8,6 +8,10 @@ Reproducible numerical modeling, reduced-order Stokes interface condensation (**
 
 ---
 
+## Risk-limited stopping and spatial manufacturing response
+
+The [six-device study](verification/STOP_ZH.md) compares ten verification policies against [direct MAC observations](verification/data/stop_points.csv) for all 42 layouts, both meshes and 57 manufacturing cases. The [stopping proof](verification/STOP_METHOD_ZH.md) bounds decision error over randomized query orders on that finite panel. It also gives separate deterministic conditions for the winner and the Pareto sets. See the [saturation analysis](verification/STOP_HISTORY_ZH.md), [spatial response model](verification/STOP_SPATIAL_ZH.md), [independent M50 and M60 challenges](verification/STOP_HIGH_ZH.md), [policy costs](verification/data/stop_decisions.csv) and [verified research layouts](verification/data/stop_verified.npz). The probability bound concerns selection on the specified numerical panel. **All seven complex rotator layouts fail the nominal angle comparison against the matched fabrication reference at M50 and M60.** The [signed angle audit](verification/data/stop_rotation.csv) separates this finding from the coarse-grid decision. Manufacturing yield and continuum accuracy remain open. Published paper and CAD layouts are unchanged.
+
 ## Active whole-device verification under uncertainty
 
 The [active verification study](verification/ACTIVE_ZH.md) traces two different [error mechanisms](verification/ACTIVE_MECH_ZH.md) and compares five allocation policies with common MF-DCO proposals and matched mesh budgets. The [derivation and protocol](verification/ACTIVE_METHOD_ZH.md) separate empirical uncertainty from conditional error bounds. See the [masked historical benchmark](verification/ACTIVE_BENCH_ZH.md), [MAC backend](verification/ACTIVE_MAC_ZH.md), [locked decisions](verification/data/active_locked.npz), [evaluation on shared evidence](verification/data/active_comparison.csv) and [post-audit layouts](verification/data/active_updated.npz). Unmeasured conditions in the updated panel still rely on R6 predictions. The published paper and CAD layouts remain unchanged.
