@@ -1,0 +1,169 @@
+strategy,wave,device,mesh,source,buy,cost,kind,weight,debt,before,score
+fixed,0,comp_conc,30,mix_plus,background inc best hedge seek lead guard refine,8,all,0.125,0.07801101403888969,best,2.8867520212987428
+fixed,0,circ_cloak,30,mix_plus,background inc best hedge seek lead guard refine,8,all,0.125,0.026733289180091522,refine,2.8614310370615494
+fixed,0,comp_cloak,30,mix_plus,background inc best hedge seek lead guard refine,8,all,0.125,0.0474938783929091,refine,2.8288030865657543
+fixed,0,circ_conc,30,mix_plus,background inc best hedge seek lead guard refine,8,all,0.125,0.04760118450670189,best,2.8919383551862086
+fixed,0,circ_rot,30,mix_plus,background inc best hedge seek lead guard refine,8,all,0.125,0.09546204064700167,refine,2.766707060331761
+fixed,0,comp_rot,30,mix_plus,background inc best hedge seek lead guard refine,8,all,0.125,0.1393007043155268,seek,2.927898772748909
+fixed,0,comp_conc,40,mix_plus,background inc best hedge seek lead guard refine,8,all,0.125,0.07699226817932675,best,2.8867520212987428
+fixed,0,circ_cloak,40,mix_plus,background inc best hedge seek lead guard refine,8,all,0.125,0.026136130946142803,refine,2.8614310370615494
+fixed,0,comp_cloak,40,mix_plus,background inc best hedge seek lead guard refine,8,all,0.125,0.04663489511019532,refine,2.8288030865657543
+fixed,0,circ_conc,40,mix_plus,background inc best hedge seek lead guard refine,8,all,0.125,0.04231696703165445,best,2.8919383551862086
+fixed,0,circ_rot,40,mix_plus,background inc best hedge seek lead guard refine,8,all,0.125,0.1346324293562129,refine,2.766707060331761
+fixed,0,comp_rot,40,mix_plus,background inc best hedge seek lead guard refine,8,all,0.125,0.10240151807094719,seek,2.927898772748909
+peak,0,comp_conc,30,minus2_background,background inc best hedge seek lead guard refine,8,all,0.013512714990665649,3.3427854500686243,best,2.8867520212987428
+peak,0,circ_cloak,30,mix_minus,background inc best hedge seek lead guard refine,8,all,0.0052411859733114685,0.026733289180091525,refine,2.8614310370615494
+peak,0,comp_cloak,30,minus2_random2,background inc best hedge seek lead guard refine,8,all,0.010292977500169331,0.1374099089379988,refine,2.8288030865657543
+peak,0,circ_conc,30,minus2_background,background inc best hedge seek lead guard refine,8,all,0.011343306371400824,2.7026547667137963,best,2.8919383551862086
+peak,0,circ_rot,30,plus2_random2,background inc best hedge seek lead guard refine,8,all,-0.010344355596868304,0.09546204064700166,refine,2.766707060331761
+peak,0,comp_rot,30,minus2_gradient,background inc best hedge seek lead guard refine,8,all,0.013145201944031275,9.896388985775335,seek,2.927898772748909
+peak,0,comp_conc,40,minus2_background,background inc best hedge seek lead guard refine,8,all,0.013412960189282917,2.3100412150442975,best,2.8867520212987428
+peak,0,circ_cloak,40,mix_minus,background inc best hedge seek lead guard refine,8,all,0.002687190815796825,0.026136130946142797,refine,2.8614310370615494
+peak,0,comp_cloak,40,plus2_random1,background inc best hedge seek lead guard refine,8,all,0.003778951183473378,0.11070986268141275,refine,2.8288030865657543
+peak,0,circ_conc,40,d1580,background inc best hedge seek lead guard refine,8,all,0.01033980535385724,0.8774510745503488,best,2.8919383551862086
+peak,0,circ_rot,40,plus2_random2,background inc best hedge seek lead guard refine,8,all,-0.004188768594398873,0.1346324293562129,refine,2.766707060331761
+peak,0,comp_rot,40,plus2_random3,background inc best hedge seek lead guard refine,8,all,0.008896512479940416,0.10240151807094718,seek,2.927898772748909
+full,0,comp_conc,30,minus2_background,background inc best hedge seek lead guard refine,8,all,0.41784818125857803,3.3427854500686243,best,2.8867520212987428
+full,0,circ_cloak,30,d1620,background inc best hedge seek lead guard refine,8,all,0.006683322295022882,0.05346657836018306,refine,2.8614310370615494
+full,0,comp_cloak,30,minus2_random2,background inc best hedge seek lead guard refine,8,all,0.01717623861724985,0.1374099089379988,refine,2.8288030865657543
+full,0,circ_conc,30,minus2_background,background inc best hedge seek lead guard refine,8,all,0.33783184583922454,2.7026547667137963,best,2.8919383551862086
+full,0,circ_rot,30,d1640,background inc best hedge seek lead guard refine,8,all,0.02386551016175041,0.1909240812940033,refine,2.766707060331761
+full,0,comp_rot,30,minus2_gradient,background inc best hedge seek lead guard refine,8,all,1.2370486232219169,9.896388985775335,seek,2.927898772748909
+full,0,comp_conc,40,minus2_background,background inc best hedge seek lead guard refine,8,all,0.2887551518805372,2.3100412150442975,best,2.8867520212987428
+full,0,circ_cloak,40,d1620,background inc best hedge seek lead guard refine,8,all,0.006534032736535701,0.05227226189228561,refine,2.8614310370615494
+full,0,comp_cloak,40,plus2_random1,background inc best hedge seek lead guard refine,8,all,0.013838732835176594,0.11070986268141275,refine,2.8288030865657543
+full,0,circ_conc,40,d1580,background inc best hedge seek lead guard refine,8,all,0.1096813843187936,0.8774510745503488,best,2.8919383551862086
+full,0,circ_rot,40,d1680,background inc best hedge seek lead guard refine,8,all,0.03365810733905322,0.2692648587124258,refine,2.766707060331761
+full,0,comp_rot,40,d1640,background inc best hedge seek lead guard refine,8,all,0.025600379517736794,0.20480303614189435,seek,2.927898772748909
+balanced,0,comp_conc,30,minus2_background,background inc refine lead,4,anchor,0.834705290916332,3.3427854500686243,best,2.8867520212987428
+balanced,0,circ_cloak,30,d1620,background inc refine guard,4,anchor,0.012336732874744486,0.05346657836018306,refine,2.8614310370615494
+balanced,0,comp_cloak,30,minus2_random2,background inc seek refine,4,anchor,0.03206841688954477,0.1374099089379988,refine,2.8288030865657543
+balanced,0,circ_conc,30,minus2_background,background inc refine lead,4,anchor,0.4672896860098153,2.7026547667137963,best,2.8919383551862086
+balanced,0,circ_rot,30,d1680,background inc refine lead,4,anchor,0.036881380331436904,0.1909240812940033,refine,2.766707060331761
+balanced,0,comp_rot,30,minus2_gradient,background inc refine lead,4,anchor,1.1670892651754985,9.896388985775335,seek,2.927898772748909
+balanced,0,comp_conc,40,minus2_background,background inc refine lead,4,anchor,0.5766994254309014,2.3100412150442975,best,2.8867520212987428
+balanced,0,circ_cloak,40,d1620,background inc refine guard,4,anchor,0.012102139454958563,0.05227226189228561,refine,2.8614310370615494
+balanced,0,comp_cloak,40,plus2_random1,background inc refine lead,4,anchor,0.026866909600744008,0.11070986268141275,refine,2.8288030865657543
+balanced,0,circ_conc,40,d1580,background inc lead guard,4,anchor,0.21428097771769772,0.8774510745503488,best,2.8919383551862086
+balanced,0,circ_rot,40,d1680,background inc refine lead,4,anchor,0.05418609959376709,0.2692648587124258,refine,2.766707060331761
+balanced,0,comp_rot,40,d1640,background inc guard hedge,4,anchor,0.033890862124650124,0.20480303614189435,seek,2.927898772748909
+active,0,comp_conc,30,minus2_background,background inc refine lead,4,anchor,0.834705290916332,3.3427854500686243,best,2.8867520212987428
+active,0,circ_cloak,30,d1620,background inc refine guard,4,anchor,0.012336732874744486,0.05346657836018306,refine,2.8614310370615494
+active,0,comp_cloak,30,minus2_random2,background inc seek refine,4,anchor,0.03206841688954477,0.1374099089379988,refine,2.8288030865657543
+active,0,circ_conc,30,minus2_background,background inc refine lead,4,anchor,0.4672896860098153,2.7026547667137963,best,2.8919383551862086
+active,0,circ_rot,30,d1680,background inc refine lead,4,anchor,0.036881380331436904,0.1909240812940033,refine,2.766707060331761
+active,0,comp_rot,30,minus2_gradient,background inc refine lead,4,anchor,1.1670892651754985,9.896388985775335,seek,2.927898772748909
+active,0,comp_conc,40,minus2_background,background inc refine lead,4,anchor,0.5766994254309014,2.3100412150442975,best,2.8867520212987428
+active,0,circ_cloak,40,d1620,background inc refine guard,4,anchor,0.012102139454958563,0.05227226189228561,refine,2.8614310370615494
+active,0,comp_cloak,40,plus2_random1,background inc refine lead,4,anchor,0.026866909600744008,0.11070986268141275,refine,2.8288030865657543
+active,0,circ_conc,40,d1580,background inc lead guard,4,anchor,0.21428097771769772,0.8774510745503488,best,2.8919383551862086
+active,0,circ_rot,40,d1680,background inc refine lead,4,anchor,0.05418609959376709,0.2692648587124258,refine,2.766707060331761
+active,0,comp_rot,40,d1640,background inc guard hedge,4,anchor,0.033890862124650124,0.20480303614189435,seek,2.927898772748909
+fixed,1,comp_conc,30,minus2_background,background inc best hedge seek lead guard refine,8,all,0.0,3.3427802937194824,best,2.8867517413116155
+fixed,1,circ_cloak,30,minus2_background,background inc best hedge seek lead guard refine,8,all,0.0,0.026733310744996117,refine,2.8614312206657826
+fixed,1,comp_cloak,30,minus2_background,background inc best hedge seek lead guard refine,8,all,0.0,0.04749399779156613,refine,2.828802785741881
+fixed,1,circ_conc,30,minus2_background,background inc best hedge seek lead guard refine,8,all,0.0,2.7026381648578695,best,2.891938048855274
+fixed,1,circ_rot,30,minus2_background,background inc best hedge seek lead guard refine,8,all,0.0,0.09546205755159337,refine,2.766707082172758
+fixed,1,comp_rot,30,minus2_background,background inc best hedge seek lead guard refine,8,all,0.0,0.13929980762214386,seek,2.9278987681553437
+fixed,1,comp_conc,40,minus2_background,background inc best hedge seek lead guard refine,8,all,0.0,2.310040981223318,best,2.8867517413116155
+fixed,1,circ_cloak,40,minus2_background,background inc best hedge seek lead guard refine,8,all,0.0,0.026136161836312753,refine,2.8614312206657826
+fixed,1,comp_cloak,40,minus2_background,background inc best hedge seek lead guard refine,8,all,0.0,0.04663500518581442,refine,2.828802785741881
+fixed,1,circ_conc,40,minus2_background,background inc best hedge seek lead guard refine,8,all,0.0,0.04231672425798255,best,2.891938048855274
+fixed,1,circ_rot,40,minus2_background,background inc best hedge seek lead guard refine,8,all,0.0,0.1346324527923079,refine,2.766707082172758
+fixed,1,comp_rot,40,minus2_background,background inc best hedge seek lead guard refine,8,all,0.0,0.10240083677652129,seek,2.9278987681553437
+peak,1,comp_conc,30,d1720,background inc best hedge seek lead guard refine,8,all,0.012433288844808595,0.03991614552815368,lead,2.8786941346772843
+peak,1,circ_cloak,30,mix_minus_1720,background inc best hedge seek lead guard refine,8,all,0.0046288157141785025,0.026733319738281705,refine,2.8614312486671163
+peak,1,comp_cloak,30,mix_minus,background inc best hedge seek lead guard refine,8,all,0.008483418636760609,0.12858105716230522,refine,2.8288072399393758
+peak,1,circ_conc,30,d1640,background inc best hedge seek lead guard refine,8,all,0.01114911689068468,0.464663475158756,refine,2.88274624661603
+peak,1,circ_rot,30,plus2_random0,background inc best hedge seek lead guard refine,8,all,-0.022841250322756856,0.0954620245458234,refine,2.7667069591478515
+peak,1,comp_rot,30,expand50,background inc best hedge seek lead guard refine,8,all,0.01086208970885455,0.02879473224370945,best,2.906883701093689
+peak,1,comp_conc,40,d1680,background inc best hedge seek lead guard refine,8,all,0.012793322613193244,0.2538470170920918,lead,2.8786941346772843
+peak,1,circ_cloak,40,mix_minus_1720,background inc best hedge seek lead guard refine,8,all,0.002112532260604816,0.026136168827079417,refine,2.8614312486671163
+peak,1,comp_cloak,40,minus2_random2,background inc best hedge seek lead guard refine,8,all,0.0015289717163774474,0.04669795668421629,refine,2.8288072399393758
+peak,1,circ_conc,40,plus2_checker,background inc best hedge seek lead guard refine,8,all,0.010266527468099501,0.4070256197710182,refine,2.88274624661603
+peak,1,circ_rot,40,mix_plus,background inc best hedge seek lead guard refine,8,all,-0.011882923283902613,0.13463240951243946,refine,2.7667069591478515
+peak,1,comp_rot,40,minus2_checker,background inc best hedge seek lead guard refine,8,all,0.008166191484748161,0.013165997283399589,best,2.906883701093689
+full,1,comp_conc,30,d1680,background inc best hedge seek lead guard refine,8,all,0.006842824099921811,0.05474259279937449,lead,2.8786941346772843
+full,1,circ_cloak,30,d1640,background inc best hedge seek lead guard refine,8,all,0.006683342129194515,0.05346673703355612,refine,2.861430145995462
+full,1,comp_cloak,30,mix_minus,background inc best hedge seek lead guard refine,8,all,0.016072632145288153,0.12858105716230522,refine,2.8288072399393758
+full,1,circ_conc,30,d1640,background inc best hedge seek lead guard refine,8,all,0.0580829343948445,0.464663475158756,refine,2.88274624661603
+full,1,circ_rot,30,d1680,background inc best hedge seek lead guard refine,8,all,0.023865487048417688,0.1909238963873415,refine,2.7667069096917554
+full,1,comp_rot,30,d1680,background inc best hedge seek lead guard refine,8,all,0.004424227645846479,0.03539382116677183,best,2.9068872718155263
+full,1,comp_conc,40,d1680,background inc best hedge seek lead guard refine,8,all,0.03173087713651147,0.2538470170920918,lead,2.8786941346772843
+full,1,circ_cloak,40,d1640,background inc best hedge seek lead guard refine,8,all,0.006534059168299117,0.052272473346392935,refine,2.861430145995462
+full,1,comp_cloak,40,d1680,background inc best hedge seek lead guard refine,8,all,0.011674489171054073,0.09339591336843259,refine,2.8288072399393758
+full,1,circ_conc,40,plus2_checker,background inc best hedge seek lead guard refine,8,all,0.050878202471377275,0.4070256197710182,refine,2.88274624661603
+full,1,circ_rot,40,d1620,background inc best hedge seek lead guard refine,8,all,0.03365807581069824,0.2692646064855859,refine,2.7667069096917554
+full,1,comp_rot,40,d1620,background inc best hedge seek lead guard refine,8,all,0.003291880520968306,0.026335044167746447,best,2.9068872718155263
+balanced,1,comp_conc,30,d1640,background inc lead best,4,anchor,0.013008947082422203,0.054741060177597674,lead,2.8786941346772843
+balanced,1,circ_cloak,30,d1640,background inc refine guard,4,anchor,0.01233676692196736,0.05346674598131125,refine,2.861430145995462
+balanced,1,comp_cloak,30,mix_minus,background inc seek refine,4,anchor,0.02985158954163961,0.12856873675700162,refine,2.8288072399393758
+balanced,1,circ_conc,30,d1640,background inc lead refine,4,anchor,0.10976091633545025,0.46466644026806875,refine,2.882746249284004
+balanced,1,circ_rot,30,d1640,background inc refine lead,4,anchor,0.03688137600366459,0.19092434454087123,refine,2.7667068565418713
+balanced,1,comp_rot,30,minus2_gradient,best hedge seek guard,4,complete,1.30707035405555,5.2282814162222,seek,2.9278989153338277
+balanced,1,comp_conc,40,d1680,background inc lead refine,4,anchor,0.06234732189914245,0.25380492212195355,lead,2.8786941346772843
+balanced,1,circ_cloak,40,d1640,background inc refine guard,4,anchor,0.012102187063036082,0.05227248244411028,refine,2.861430145995462
+balanced,1,comp_cloak,40,d1680,background inc refine lead,4,anchor,0.02172050453027631,0.093369734640535,refine,2.8288072399393758
+balanced,1,circ_conc,40,plus2_checker,background inc guard refine,4,anchor,0.09922148733477829,0.40703089262190056,refine,2.882746249284004
+balanced,1,circ_rot,40,d1620,background inc refine lead,4,anchor,0.05418608241058005,0.26926513272347385,refine,2.7667068565418713
+balanced,1,comp_rot,40,d1620,background inc guard hedge,4,anchor,0.025057668914560332,0.12263451104653635,seek,2.9278989153338277
+active,1,comp_conc,30,d1640,background inc lead best,4,anchor,0.013008947082422203,0.054741060177597674,lead,2.8786941346772843
+active,1,circ_cloak,30,d1640,background inc refine guard,4,anchor,0.01233676692196736,0.05346674598131125,refine,2.861430145995462
+active,1,comp_cloak,30,mix_minus,background inc seek refine,4,anchor,0.02985158954163961,0.12856873675700162,refine,2.8288072399393758
+active,1,circ_conc,30,d1640,background inc lead refine,4,anchor,0.10976091633545025,0.46466644026806875,refine,2.882746249284004
+active,1,circ_rot,30,d1640,background inc refine lead,4,anchor,0.03688137600366459,0.19092434454087123,refine,2.7667068565418713
+active,1,comp_rot,30,minus2_gradient,best hedge seek guard,4,complete,1.30707035405555,5.2282814162222,seek,2.9278989153338277
+active,1,comp_conc,40,d1680,background inc lead refine,4,anchor,0.06234732189914245,0.25380492212195355,lead,2.8786941346772843
+active,1,circ_cloak,40,d1640,background inc refine guard,4,anchor,0.012102187063036082,0.05227248244411028,refine,2.861430145995462
+active,1,comp_cloak,40,d1680,background inc refine lead,4,anchor,0.02172050453027631,0.093369734640535,refine,2.8288072399393758
+active,1,circ_conc,40,plus2_checker,background inc guard refine,4,anchor,0.09922148733477829,0.40703089262190056,refine,2.882746249284004
+active,1,circ_rot,40,d1620,background inc refine lead,4,anchor,0.05418608241058005,0.26926513272347385,refine,2.7667068565418713
+active,1,comp_rot,40,d1620,background inc guard hedge,4,anchor,0.025057668914560332,0.12263451104653635,seek,2.9278989153338277
+balanced,2,comp_conc,30,d1680,background inc lead best,4,anchor,0.013008890121622771,0.05474081140987078,lead,2.878694178326088
+balanced,2,circ_cloak,30,d1680,background inc refine guard,4,anchor,0.012336833490471134,0.05346707486059058,refine,2.861428446278628
+balanced,2,comp_cloak,30,mix_minus_1720,background inc seek refine,4,anchor,0.02956823752711756,0.12743608094844802,refine,2.828810051243141
+balanced,2,circ_conc,30,mix_outer,background inc guard refine,4,anchor,0.10175968435172313,0.41907199946709567,refine,2.882749848601258
+balanced,2,circ_rot,30,d1620,background inc refine lead,4,anchor,0.036881373158831894,0.19092443747890925,refine,2.7667067717726113
+balanced,2,comp_rot,30,d1680,background inc best hedge,4,anchor,0.008495788370489412,0.035393916909646085,best,2.9068865083168065
+balanced,2,comp_conc,40,d1720,background inc refine lead,4,anchor,0.055381559240839255,0.22373403733421338,lead,2.878694178326088
+balanced,2,circ_cloak,40,d1680,background inc refine guard,4,anchor,0.012102280060501562,0.052272914192858275,refine,2.861428446278628
+balanced,2,comp_cloak,40,d1620,background inc refine lead,4,anchor,0.02172120972135319,0.09337277168457363,refine,2.828810051243141
+balanced,2,circ_conc,40,d1640,background inc refine guard,4,anchor,0.00588837313190942,0.043845888672501235,refine,2.882749848601258
+balanced,2,circ_rot,40,d1640,background inc refine lead,4,anchor,0.05418607417423493,0.26926522713029755,refine,2.7667067717726113
+balanced,2,comp_rot,40,d1680,background inc hedge best,4,anchor,0.0060644612047020775,0.026335111872523072,best,2.9068865083168065
+active,2,circ_conc,30,mix_outer,background inc guard refine,4,anchor,0.10175968435172313,0.41907199946709567,refine,2.882749848601258
+active,2,circ_rot,30,d1620,background inc refine lead,4,anchor,0.036881373158831894,0.19092443747890925,refine,2.7667067717726113
+active,2,comp_cloak,30,mix_minus_1720,background inc seek refine,4,anchor,0.02956823752711756,0.12743608094844802,refine,2.828810051243141
+active,2,comp_conc,40,d1720,background inc refine lead,4,anchor,0.055381559240839255,0.22373403733421338,lead,2.878694178326088
+active,2,circ_rot,40,d1640,background inc refine lead,4,anchor,0.05418607417423493,0.26926522713029755,refine,2.7667067717726113
+active,2,comp_cloak,40,d1620,background inc refine lead,4,anchor,0.02172120972135319,0.09337277168457363,refine,2.828810051243141
+balanced,3,comp_conc,30,d1620,background inc lead best,4,anchor,0.01300880744663382,0.05474045174377328,lead,2.87869409396412
+balanced,3,circ_cloak,30,d1560,background inc refine guard,4,anchor,0.006168482145047475,0.026733859025494227,refine,2.8614251541186904
+balanced,3,comp_cloak,30,d1620,background inc refine lead,4,anchor,0.020445483875309207,0.09509351845715477,refine,2.8288129358940415
+balanced,3,circ_conc,30,minus2_background,best hedge seek guard,4,complete,0.10014987384832824,0.40059949539331297,refine,2.8827473420071534
+balanced,3,circ_rot,30,d1580,background inc refine lead,4,anchor,0.018440686268402357,0.09546227495704784,refine,2.7667066927900246
+balanced,3,comp_rot,30,d1640,background inc best hedge,4,anchor,0.008495575266477127,0.03539299798978832,best,2.9068815843124276
+balanced,3,comp_conc,40,mix_outer,background inc refine lead,4,anchor,0.054867671832081286,0.22167846285411802,lead,2.87869409396412
+balanced,3,circ_cloak,40,minus2_gradient,background inc refine guard,4,anchor,0.006051230916255733,0.026136877714122236,refine,2.8614251541186904
+balanced,3,comp_cloak,40,d1640,background inc refine lead,4,anchor,0.02172169823659166,0.09337491447777119,refine,2.8288129358940415
+balanced,3,circ_conc,40,d1620,background inc refine guard,4,anchor,0.0058896136814339615,0.043850619820966365,refine,2.8827473420071534
+balanced,3,circ_rot,40,round20,background inc refine lead,4,anchor,0.02709303441935368,0.13463267314095348,refine,2.7667066927900246
+balanced,3,comp_rot,40,mix_minus_1720,background inc hedge best,4,anchor,0.003032162285475092,0.013167171804571522,best,2.9068815843124276
+active,3,circ_conc,30,minus2_background,best hedge seek guard,4,complete,0.10014931083693471,0.40059724334773883,refine,2.8827472539541974
+active,3,comp_cloak,30,d1620,background inc refine lead,4,anchor,0.020445483875309207,0.09509351845715477,refine,2.8288129358940415
+active,3,circ_rot,30,d1580,background inc refine lead,4,anchor,0.018440686268402357,0.09546227495704784,refine,2.7667066927900246
+active,3,comp_conc,40,mix_outer,background inc refine lead,4,anchor,0.054868375147939366,0.22168130131151234,lead,2.878694216228283
+active,3,circ_rot,40,round20,background inc refine lead,4,anchor,0.02709303441935368,0.13463267314095348,refine,2.7667066927900246
+active,3,comp_cloak,40,d1640,background inc refine lead,4,anchor,0.02172169823659166,0.09337491447777119,refine,2.8288129358940415
+active,4,comp_cloak,30,d1640,background inc refine lead,4,anchor,0.02044595753110688,0.09509580856442103,refine,2.82881670280847
+active,4,circ_rot,30,d1720,background inc refine lead,4,anchor,0.018440517941313347,0.09545950580005616,refine,2.766702728506842
+active,4,comp_conc,30,d1680,background inc lead best,4,anchor,0.013008900873238928,0.05474094076323735,lead,2.878695135026455
+active,4,comp_conc,40,expand50,background inc lead best,4,anchor,0.05461811337869954,0.2199224956422468,lead,2.878695135026455
+active,4,circ_rot,40,d1760,background inc refine lead,4,anchor,0.027092851439540974,0.13462940954854302,refine,2.766702728506842
+active,4,circ_cloak,40,d1680,background inc refine guard,4,anchor,0.012102280060501562,0.052272914192858275,refine,2.861428446278628
+active,5,comp_cloak,30,d1680,background inc refine lead,4,anchor,0.020446113083848895,0.09509664190066544,refine,2.8288204193972146
+active,5,circ_rot,30,plus2_random3,background inc refine lead,4,anchor,0.018440516067952356,0.09545961662492507,refine,2.7667025935459475
+active,5,comp_conc,30,d1620,background inc lead best,4,anchor,0.013009263180206168,0.05474244733806424,lead,2.8786954879445292
+active,5,circ_rot,40,minus2_background,background inc refine lead,4,anchor,0.027092843800206542,0.13462952560429994,refine,2.7667025935459475
+active,5,comp_conc,40,d1640,background inc lead best,4,anchor,0.01270830214378259,0.053733386887183224,lead,2.8786954879445292
+active,5,comp_cloak,40,d1520,background inc refine lead,4,anchor,0.010861222024457837,0.046689076561603024,refine,2.8288204193972146

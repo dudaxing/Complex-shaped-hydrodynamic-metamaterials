@@ -1,0 +1,45 @@
+{
+  "actions_sha256": "5e390067a7c1597b7c08a2135fc05737acba79bce948323617797e1deec1aeba",
+  "winners": {
+    "fixed": {
+      "comp_conc": "a225dff0d822a6b44f759db5e3fa790121331e9cf26a6b005fa6deea57149b1e",
+      "circ_cloak": "1194577b26c0af0f9b00b1a8315de9429d6af0a11813045b690d5625fc6594a8",
+      "comp_cloak": "dc31bcc20e024ffa32cd33d2fcfef50264fb3a0cd670635381a285a291b892bb",
+      "circ_conc": "7c529f155cb7c45cc3c4d46cabb60e36bde7fb47e553343a48cd2748c1aa9119",
+      "circ_rot": "d869e51443e29b61fb26778cf33b573c2033c68fa85391c42d0b45dbf95f2092",
+      "comp_rot": "0cd823f11a1d30b6d2226acda9c1e3e153b83d3835d20526637f794c2cb28394"
+    },
+    "peak": {
+      "comp_conc": "a225dff0d822a6b44f759db5e3fa790121331e9cf26a6b005fa6deea57149b1e",
+      "circ_cloak": "1194577b26c0af0f9b00b1a8315de9429d6af0a11813045b690d5625fc6594a8",
+      "comp_cloak": "dc31bcc20e024ffa32cd33d2fcfef50264fb3a0cd670635381a285a291b892bb",
+      "circ_conc": "7c529f155cb7c45cc3c4d46cabb60e36bde7fb47e553343a48cd2748c1aa9119",
+      "circ_rot": "d869e51443e29b61fb26778cf33b573c2033c68fa85391c42d0b45dbf95f2092",
+      "comp_rot": "84dc912e2124258f51fb75a76a317a359f72fa1a2233b59be07dc84c83643921"
+    },
+    "full": {
+      "comp_conc": "a225dff0d822a6b44f759db5e3fa790121331e9cf26a6b005fa6deea57149b1e",
+      "circ_cloak": "1194577b26c0af0f9b00b1a8315de9429d6af0a11813045b690d5625fc6594a8",
+      "comp_cloak": "dc31bcc20e024ffa32cd33d2fcfef50264fb3a0cd670635381a285a291b892bb",
+      "circ_conc": "7c529f155cb7c45cc3c4d46cabb60e36bde7fb47e553343a48cd2748c1aa9119",
+      "circ_rot": "d869e51443e29b61fb26778cf33b573c2033c68fa85391c42d0b45dbf95f2092",
+      "comp_rot": "84dc912e2124258f51fb75a76a317a359f72fa1a2233b59be07dc84c83643921"
+    },
+    "balanced": {
+      "comp_conc": "a225dff0d822a6b44f759db5e3fa790121331e9cf26a6b005fa6deea57149b1e",
+      "circ_cloak": "1194577b26c0af0f9b00b1a8315de9429d6af0a11813045b690d5625fc6594a8",
+      "comp_cloak": "dc31bcc20e024ffa32cd33d2fcfef50264fb3a0cd670635381a285a291b892bb",
+      "circ_conc": "7c529f155cb7c45cc3c4d46cabb60e36bde7fb47e553343a48cd2748c1aa9119",
+      "circ_rot": "d869e51443e29b61fb26778cf33b573c2033c68fa85391c42d0b45dbf95f2092",
+      "comp_rot": "84dc912e2124258f51fb75a76a317a359f72fa1a2233b59be07dc84c83643921"
+    },
+    "active": {
+      "comp_conc": "a225dff0d822a6b44f759db5e3fa790121331e9cf26a6b005fa6deea57149b1e",
+      "circ_cloak": "1194577b26c0af0f9b00b1a8315de9429d6af0a11813045b690d5625fc6594a8",
+      "comp_cloak": "dc31bcc20e024ffa32cd33d2fcfef50264fb3a0cd670635381a285a291b892bb",
+      "circ_conc": "7c529f155cb7c45cc3c4d46cabb60e36bde7fb47e553343a48cd2748c1aa9119",
+      "circ_rot": "d869e51443e29b61fb26778cf33b573c2033c68fa85391c42d0b45dbf95f2092",
+      "comp_rot": "84dc912e2124258f51fb75a76a317a359f72fa1a2233b59be07dc84c83643921"
+    }
+  }
+}
