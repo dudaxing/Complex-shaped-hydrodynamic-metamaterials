@@ -37,6 +37,7 @@ jobs:
           python -B -m unittest discover -s verification -t . -p "test_active_*.py"
           python -B -m unittest discover -s verification -t . -p "test_stop_*.py"
           python -B -m unittest discover -s verification -t . -p "test_restore_*.py"
+          python -B -m unittest discover -s verification -t . -p "test_lid_*.py"
 
   verify:
     runs-on: ubuntu-latest

@@ -8,6 +8,10 @@ Reproducible numerical modeling, reduced-order Stokes interface condensation (**
 
 ---
 
+## Three-dimensional short-pillar checks and joint lid design
+
+The [six-device study](verification/LID_ZH.md) compares three MF-DCO generators under common budget ceilings and tests 14 height and clearance combinations for each promoted cross-section. [Periodic cells](verification/LID_LOCAL_ZH.md) and [open-boundary arrays](verification/LID_FULL_ZH.md) show why fixed-lid exclusion results depend on the assumed gap model. [Independent refinements](verification/LID_LIMIT_ZH.md) find a reversal of the previous rotator's angle test. The [derivation](verification/LID_METHOD_ZH.md), [Pareto summary](verification/data/lid_summary.csv), [costs](verification/data/lid_policy.csv) and [selected research configurations](verification/data/lid_accepted.csv) distinguish discrete feasibility from physical validation. The paper and CAD layouts are unchanged.
+
 ## Signed response and four-grid feasibility recovery
 
 The [six-device comparison](verification/RESTORE_ZH.md) evaluates two MF-DCO generators at equal budget caps. A two-cell edit restores the complex rotator's nominal angle at M50 and M60 and passes the full 146-point check. The [complex concentrator](verification/RESTORE_GAIN_GAP_ZH.md) and [circular concentrator](verification/RESTORE_CIRCULAR_ZH.md) have incompatible M60 constraints under the specified fixed-lid model and design assumptions. See the [derivation and stopping guarantee](verification/RESTORE_METHOD_ZH.md), [signed angle analysis](verification/RESTORE_ANGLE_ZH.md), [gain reversals](verification/RESTORE_GAIN_ZH.md), [R6 checks](verification/RESTORE_OPERATOR_ZH.md), [Pareto results](verification/data/restore_summary.csv), [cost comparisons](verification/data/restore_repeated.csv), and [four research layouts](verification/data/restore_accepted.npz). The study covers 57 cases at each of M30 and M40 and 16 at each of M50 and M60. Paper layouts and CAD remain unchanged.
