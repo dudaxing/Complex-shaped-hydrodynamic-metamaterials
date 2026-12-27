@@ -14,3 +14,4 @@ verification/data/bridge_*.csv text eol=lf
 verification/data/reserve_*.csv text eol=lf
 verification/data/active_*.csv text eol=lf
 verification/data/stop_*.csv text eol=lf
+verification/data/restore_*.csv text eol=lf

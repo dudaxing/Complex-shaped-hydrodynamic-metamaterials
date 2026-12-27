@@ -1,0 +1,11 @@
+variant,count,inner,outer
+inc,103,7,26
+best,110,7,32
+hedge,110,7,31
+seek,105,7,26
+lead,111,7,33
+guard,112,7,32
+refine,113,7,32
+union,124,7,35
+common,95,7,24
+same_tile,85,7,20
