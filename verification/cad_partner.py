@@ -114,9 +114,9 @@ def blueprint_performance(ref_ev):
         fh = p["finite_height_1p6mm"]
         m40 = fh["M40_nominal"]
         m35 = metrics.get(35, {})
-        return (f"2D Stokes M35 L={_loss(m35)} ({_polar(m35)})   |   "
+        return (f"2D M35 L={_loss(m35)} ({_polar(m35)})  |  "
                 f"H=1.6mm M40 L={m40['L']:.4f} ({m40['gain']:.4f}/{m40['angle_deg']:+.2f}°), "
-                f"W57={fh['W_worst_57_L']:.4f} (±5 μm OK)")
+                f"W57={fh['W_worst_57_L']:.4f}")
     cells = [f"M{grid} L={_loss(metrics[grid])}, {_polar(metrics[grid])}"
              if grid in metrics else f"M{grid} N/A" for grid in (20, 35)]
     return f"2D Stokes ({wall}), polar gain / angle   |   " + "   |   ".join(cells)
