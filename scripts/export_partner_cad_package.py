@@ -98,7 +98,7 @@ from reproduction.homogenization import build_or_load_database, design_device_un
 from verification.study_lattice_mfdco import REV, archived_workflow
 from verification.study_v4 import K0_DB_REF_N40_DIMLESS
 from verification.neighbor_fields import geometry_id
-from verification.cad_layout import load_paper_layout
+from verification.cad_layout import load_paper_layout, load_robust_layout
 from verification.cad_manufacturing import audit_manufacturing
 from verification.cad_readback import (
     FLOOR_TOLERANCE_UM, array_layer, audit_dxf, audit_stl, profile_thickness_um,
@@ -1795,8 +1795,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     selection.add_argument("--all-devices", action="store_true", help="All six devices and the rectangle baseline")
     selection.add_argument("--device", choices=sorted({s.device_key for s in DEFAULT_CORE_DEVICES + EXTRA_DEVICES}),
                            help="One optimized device, without the rectangular baseline")
-    p.add_argument("--source", choices=("paper", "v6", "both"), default="paper",
-                   help="Locked MF-DCO paper layouts (default), original V6 controls, or both")
+    p.add_argument("--source", choices=("paper", "robust", "v6", "both"), default="paper",
+                   help="Locked MF-DCO paper layouts (default), 40 mm ±5 um robust 2.5D layouts, V6 controls, or both (paper+v6)")
     p.add_argument("--boundary", choices=("free", "matched", "both"), default="free")
     p.add_argument("--policy", choices=INSPECT_POLICIES, default="common")
     p.add_argument("--layout-npz", type=Path, help="Verify a paper_design NPZ against the named device, boundary and policy")
@@ -1809,8 +1809,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     apply_replay(p, args, argv)
     if args.layout_npz and (not args.device or args.boundary == "both" or args.source != "paper"):
         p.error("--layout-npz requires --device and a single paper boundary")
-    if args.source == "v6" and (args.boundary != "free" or args.policy != "common"):
-        p.error("V6 controls have no selectable paper policy or boundary")
+    if args.source in ("v6", "robust") and (args.boundary != "free" or args.policy != "common"):
+        p.error(f"{args.source} source has no selectable paper policy or boundary")
     if args.jobs < 1 or not all(math.isfinite(x) and x > 0 for x in (
             args.scale_mm, args.pillar_height_mm, args.base_thickness_mm, args.base_margin_mm, args.chamfer_mm)):
         p.error("dimensions and job count must be positive and finite")
@@ -1839,6 +1839,13 @@ def selected_specs(args):
                     title_en=f"{title} — MF-DCO {args.policy} / {boundary}",
                     role_zh=f"论文 MF-DCO · {args.policy} · {boundary}",
                 ))
+        if args.source == "robust":
+            specs.append(replace(
+                sp, mode="robust_locked", boundary="",
+                stem=f"{label}_Robust_2p5D",
+                title_en=f"{title} — Robust 2.5D (±5 μm, H=1.6 mm)",
+                role_zh="40 mm 制造稳健 + 2.5D 深度预补偿（抗 ±5 μm）",
+            ))
         if args.source in ("v6", "both"):
             specs.append(replace(sp, stem=label + "_V6", title_en=title + " — V6 control",
                                  role_zh="V6 Current_Full_CoDesign 对照"))
@@ -1864,6 +1871,8 @@ def prepare_designs(specs, args, td, controls):
         if sp.mode == "paper_locked":
             des, ref = load_paper_layout(sp.device_key, micro, matched=sp.boundary == "matched",
                                          policy=args.policy, layout_path=args.layout_npz)
+        elif sp.mode == "robust_locked":
+            des, ref = load_robust_layout(sp.device_key, micro)
         else:
             des, ref = reconstruct_device_design(sp, micro, macro, cap, db, paper, cap_json)
             baseline = sp.mode == "paper_baseline_rect"
@@ -1901,6 +1910,8 @@ def export_one(task):
                   shell=des["shell_mask"], key=prov["key"])
     if sp.mode == "paper_locked":
         arrays.update(idx=des["idx"], **{k: prov[k] for k in ("arm", "stage", "policy", "limit_method")})
+    elif sp.mode == "robust_locked":
+        arrays.update(source=prov["source"], archive_commit=prov["archive_commit"])
     np.savez_compressed(layout, **arrays)
     with np.load(layout, allow_pickle=False) as frozen:
         if not all(np.array_equal(frozen[k], value) for k, value in arrays.items()):
@@ -1953,10 +1964,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     args._import_sources = IMPORT_SOURCES
     args.run_provenance = capture_provenance(REV, layout_path=args.layout_npz, import_sources=IMPORT_SOURCES,
-                                             include_v6=args.source in ("v6", "both"))
+                                             include_v6=args.source in ("v6", "both"),
+                                             include_robust=args.source == "robust")
     specs = selected_specs(args)
     name = f"CAD_Package_{args.scale_mm:g}mm_{args.source}"
-    if args.source != "v6":
+    if args.source not in ("v6", "robust"):
         name += f"_{args.policy}_{args.boundary}"
     name += "_all" if args.all_devices else "_" + (args.device or "core")
     out = REPO_ROOT / (args.output_dir or Path("output", name))

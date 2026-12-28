@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from reproduction.geometry import device_region_masks, unit_centroids_mm
+from reproduction.geometry import BG_PILLAR_N, device_region_masks, unit_centroids_mm
 from .limit_work import DATA
 from .neighbor_fields import geometry_id
 from .paper_design import inspect_arm
@@ -129,5 +129,80 @@ def load_paper_layout(device, micro, *, matched=False, policy="common", layout_p
         h_eff_min_um=row["thickness"], min_clearance_um=row["clearance"]["min_gap_um"],
         E_worst=m20["E"], J_core_spectral=m20["J"], polar_iso_gain=m20["polar_iso_gain"],
         polar_rot_deg=m20["polar_rot_deg"],
+    )
+    return des, ref
+
+
+def load_robust_layout(device, micro):
+    """Return CAD design and reference data from the locked 40 mm ±5 μm robust archive."""
+    meta_raw = (DATA / "robust_40mm_metrics.json").read_bytes()
+    archive = json.loads(meta_raw)
+    if archive.get("schema") != "robust-40mm-v1" or archive.get("pinned_v6_commit") != REV:
+        raise ValueError("robust 40 mm archive schema or pinned V6 commit mismatch")
+    if device not in archive["devices"]:
+        raise ValueError(f"unknown robust CAD device {device!r}")
+    npz_path = DATA / "robust_40mm_layouts.npz"
+    npz_raw = npz_path.read_bytes()
+    npz_sha = hashlib.sha256(npz_raw).hexdigest()
+    if npz_sha != archive["layouts_npz_sha256"]:
+        raise ValueError("robust_40mm_layouts.npz SHA-256 mismatch")
+
+    entry = archive["devices"][device]
+    expected_shell = device_region_masks(*unit_centroids_mm(), device)[1]
+    bg_w = BG_PILLAR_N / 50.0
+    with np.load(io.BytesIO(npz_raw), allow_pickle=False) as bundle:
+        sid = np.asarray(bundle[f"{device}__sid"])
+        params = np.asarray(bundle[f"{device}__params"])
+        shell = np.asarray(bundle[f"{device}__shell"])
+        key = bundle[f"{device}__key"].item()
+
+    if (sid.dtype.kind not in "iu" or params.dtype.kind != "f" or shell.dtype != bool
+            or not np.array_equal(shell, expected_shell)):
+        raise ValueError(f"robust CAD shell or array dtype invalid for {device}")
+    if (key != entry["key"] or geometry_id(sid, params) != key
+            or not np.isin(sid, np.arange(6)).all() or not np.isfinite(params).all()
+            or np.any(params[..., :2] <= 0)):
+        raise ValueError(f"invalid locked robust CAD geometry for {device}")
+    bg = ~shell
+    if not (np.all(sid[bg] == 0) and np.allclose(params[bg, 0], bg_w, atol=1e-12)
+            and np.allclose(params[bg, 1], bg_w, atol=1e-12)
+            and np.allclose(params[bg, 2:], 0.0, atol=1e-12)):
+        raise ValueError(f"robust CAD modified non-shell background pillars for {device}")
+
+    metrics = entry["metrics_2d"]
+    by_mesh = {int(r["mesh"]): r for r in metrics}
+    if not {20, 35}.issubset(by_mesh) or any(r["key"] != key for r in metrics):
+        raise ValueError(f"archived 2D Stokes metrics mismatch for robust {device}")
+
+    fh = entry["finite_height_1p6mm"]
+    meta = dict(
+        source="robust_40mm",
+        device=device,
+        V6=REV,
+        key=key,
+        archive_branch=archive["archive_branch"],
+        archive_commit=archive["archive_commit"],
+        source_variant=entry["source_variant"],
+        target_height_mm=float(archive["target_height_mm"]),
+        tolerance_um=float(archive["tolerance_um"]),
+        metrics=metrics,
+        finite_height_1p6mm=fh,
+        archive_sha256={
+            "robust_40mm_metrics.json": hashlib.sha256(meta_raw).hexdigest(),
+            "robust_40mm_layouts.npz": npz_sha,
+        },
+    )
+    des = dict(device_key=device, unit_shape_id=sid, unit_params=params,
+               shell_mask=shell, unit_bbox4=_boxes(sid, params), key=key)
+    m20 = by_mesh[20]
+    ref = dict(
+        provenance=meta,
+        shape_counts={micro.SHAPE_NAMES[k]: int(np.sum(sid[shell] == k)) for k in range(6)},
+        h_eff_min_um=float(fh["nominal_h_min_um"]),
+        min_clearance_um=float(fh["nominal_g_min_um"]),
+        E_worst=float(m20["E"]),
+        J_core_spectral=float(m20["J"]),
+        polar_iso_gain=float(m20["polar_iso_gain"]),
+        polar_rot_deg=float(m20["polar_rot_deg"]),
     )
     return des, ref

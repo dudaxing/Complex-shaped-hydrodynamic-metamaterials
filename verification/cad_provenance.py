@@ -22,6 +22,7 @@ EXPORTER = "scripts/export_partner_cad_package.py"
 SCHEMA = "cad-run-v1"
 INPUTS = ("verification/data/cad_controls.json", "verification/data/limit_results.json",
           "verification/data/limit_layouts.npz", "reproduction/data/stokes_database_50x50.npz")
+ROBUST_INPUTS = ("verification/data/robust_40mm_layouts.npz", "verification/data/robust_40mm_metrics.json")
 DEPENDENCIES = ("numpy", "scipy", "shapely", "gmsh", "ezdxf", "mapbox-earcut",
                 "trimesh", "matplotlib", "Pillow")
 
@@ -134,12 +135,14 @@ def _runtime():
                 platform=sys.platform, architecture=platform.machine(), dependencies=versions)
 
 
-def _state(layout_path, include_v6, import_sources):
+def _state(layout_path, include_v6, import_sources, include_robust=False):
     sources = source_snapshot()
     if import_sources is not None and import_sources != sources:
         raise ValueError("CAD source differs from pre-import snapshot")
     _check_loaded(sources)
     inputs = {name: _file(ROOT / name) for name in INPUTS}
+    if include_robust:
+        inputs.update({name: _file(ROOT / name) for name in ROBUST_INPUTS})
     if layout_path is not None:
         inputs["external/layout.npz"] = _file(Path(layout_path))
     if include_v6:
@@ -152,11 +155,13 @@ def _state(layout_path, include_v6, import_sources):
                 git=_git(sources.keys() | inputs.keys()), runtime=_runtime())
 
 
-def capture_provenance(v6, *, layout_path=None, import_sources=None, include_v6=False):
+def capture_provenance(v6, *, layout_path=None, import_sources=None, include_v6=False, include_robust=False):
     started = datetime.now(timezone.utc).isoformat(timespec="microseconds")
-    state = _state(layout_path, include_v6, import_sources)
+    state = _state(layout_path, include_v6, import_sources, include_robust=include_robust)
     record = dict(schema=SCHEMA, started_utc=started, pinned_v6_commit=v6,
                   include_v6=include_v6, **state)
+    if include_robust:
+        record["include_robust"] = True
     return dict(**record, run_sha256=_digest(record))
 
 
@@ -176,6 +181,11 @@ def validate_provenance(snapshot, *, expected_v6, expected_gmsh):
     try:
         inputs, sources = record["inputs"], record["sources"]
         expected = set(INPUTS)
+        include_robust = record.get("include_robust", False)
+        if type(include_robust) is not bool:
+            raise ValueError("Invalid include_robust flag")
+        if include_robust:
+            expected.update(ROBUST_INPUTS)
         if record["include_v6"]:
             expected.update("v6/" + n for n in V6_DATA)
             if any(inputs["v6/" + n] != h for n, h in V6_DATA.items()):
@@ -199,7 +209,8 @@ def validate_provenance(snapshot, *, expected_v6, expected_gmsh):
 
 def check_provenance(snapshot, *, layout_path=None, import_sources=None):
     """Compare this process and checkout with the parent's original record."""
-    state = _state(layout_path, snapshot["include_v6"], import_sources)
+    state = _state(layout_path, snapshot["include_v6"], import_sources,
+                   include_robust=bool(snapshot.get("include_robust", False)))
     validate_provenance(snapshot, expected_v6=snapshot["pinned_v6_commit"],
                         expected_gmsh=state["runtime"]["dependencies"]["gmsh"])
     for name, value in state.items():

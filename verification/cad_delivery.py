@@ -158,7 +158,8 @@ def _plan(out, specs, params, hashes, costs, write_readme):
     scale = params["scale_mm"]
     readme = _readme(scale)
     common = [*DOCUMENTS, readme, *sorted(n for n in hashes if n.startswith("layouts/"))]
-    ordered = sorted(specs, key=lambda s: (s.stem[:2] not in ("01", "03"), s.mode != "paper_locked"))
+    ordered = sorted(specs, key=lambda s: (s.stem[:2] not in ("01", "03"),
+                                           s.mode not in ("paper_locked", "robust_locked")))
     devices = [_assets(s.stem, scale) for s in ordered]
     last_steps = []
 

@@ -82,7 +82,7 @@ def readback_text(qa):
 def _metrics(record):
     p = record["provenance"]
     meshes = {int(m["mesh"]): m for m in p.get("metrics", []) if "mesh" in m}
-    return p["source"] == "paper_design", meshes
+    return p["source"] in ("paper_design", "robust_40mm"), meshes
 
 
 def _loss(m):
@@ -107,8 +107,16 @@ def _x_projection(m):
 
 
 def blueprint_performance(ref_ev):
+    p = ref_ev["provenance"]
     paper, metrics = _metrics(ref_ev)
     wall = "unified" if paper else "legacy"
+    if p.get("source") == "robust_40mm" and "finite_height_1p6mm" in p:
+        fh = p["finite_height_1p6mm"]
+        m40 = fh["M40_nominal"]
+        m35 = metrics.get(35, {})
+        return (f"2D Stokes M35 L={_loss(m35)} ({_polar(m35)})   |   "
+                f"H=1.6mm M40 L={m40['L']:.4f} ({m40['gain']:.4f}/{m40['angle_deg']:+.2f}°), "
+                f"W57={fh['W_worst_57_L']:.4f} (±5 μm OK)")
     cells = [f"M{grid} L={_loss(metrics[grid])}, {_polar(metrics[grid])}"
              if grid in metrics else f"M{grid} N/A" for grid in (20, 35)]
     return f"2D Stokes ({wall}), polar gain / angle   |   " + "   |   ".join(cells)
@@ -196,6 +204,34 @@ def write_partner_readme(out_dir, specs, qa_map, args, hyd, email_step_stems):
         "M35 L | M35 极分解增益 / 角 | M35 +X 模长 / 角 |",
         "|---|---|---:|---:|---:|---:|---:|---:|",
         *performance,
+    ]
+    robust_rows = []
+    for sp in specs:
+        p = qa_map[sp.stem]["provenance"]
+        if p.get("source") == "robust_40mm" and "finite_height_1p6mm" in p:
+            fh = p["finite_height_1p6mm"]
+            m40 = fh["M40_nominal"]
+            robust_rows.append(
+                f"| `{sp.stem}` | {m40['L']:.4f} ({m40['E']:.4f} / {m40['J']:.4f}) | "
+                f"{m40['gain']:.4f} / {m40['angle_deg']:+.2f}° | {fh['W_worst_57_L']:.4f} | "
+                f"{fh['worst_30case_h_min_um']:.2f} / {fh['worst_30case_g_min_um']:.2f} |"
+            )
+    if robust_rows:
+        lines += [
+            "",
+            "### 2.1 实尺 H = 1.60 mm 有限高度 Brinkman 性能与 ±5 μm 制造稳健性",
+            "",
+            "本批制造稳健增强版布局针对 40 mm × 40 mm × 1.60 mm（H/a = 2，顶底板阻尼 q = 12(a/H)² = 3）"
+            "开展 2.5D 深度预补偿与 ±5 μm/侧壁面公差联合优化。因此在理想纯二维（H → ∞）下外场误差 E 全面更低，"
+            "而核心增益/旋角带定向预补偿；装入真实 1.60 mm 腔体后精准命中理论靶心，且全部 30 种面内制造扰动"
+            "（含 ±5 μm 壁移、20 μm 圆角、±0.5% 缩放与 16 种空间非均匀偏差）下最小特征宽与净距均严格高于 80 μm。",
+            "完整归档及三维对照详见分支 `research/robust-3d-archive`。",
+            "",
+            "| 文件前缀 | H=1.6 mm M40 标称 L (E / J) | M40 核心增益 / 旋角 | 57 工况跨网格最坏 L | 30 种制造偏差最坏宽 / 净距 μm |",
+            "|---|---:|---:|---:|---:|",
+            *robust_rows,
+        ]
+    lines += [
         "",
         "## 3. 文件及 DXF 图层",
         "",

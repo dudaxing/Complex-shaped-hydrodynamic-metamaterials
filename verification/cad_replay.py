@@ -37,7 +37,7 @@ def validate_recipe(recipe):
     if not isinstance(s, dict) or s.keys() != set(SELECTORS + OPTIONS):
         raise ValueError("missing or unexpected CAD replay settings")
     if (s["device"] not in (None, *DEVICES) or (s["device"] and s["all_devices"])
-            or s["source"] not in ("paper", "v6", "both")
+            or s["source"] not in ("paper", "robust", "v6", "both")
             or s["boundary"] not in ("free", "matched", "both")
             or s["policy"] not in INSPECT_POLICIES
             or any(type(s[k]) is not bool for k in ("all_devices", "layout_npz", "skip_step", "skip_stl"))

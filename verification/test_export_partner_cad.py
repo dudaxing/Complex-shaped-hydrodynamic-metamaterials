@@ -118,6 +118,41 @@ class TestExportPartnerCadPackage(unittest.TestCase):
             self.assertEqual(sum(s.mode == "ours_codesign" for s in group), 1)
         self.assertEqual(sum(s.mode == "paper_baseline_rect" for s in specs), 1)
 
+    def test_robust_source_cli_loader_and_provenance(self):
+        from ._v6_fixture import micro_fixture
+        from .cad_layout import load_robust_layout
+        from .cad_provenance import capture_provenance, validate_provenance
+        from .cad_replay import SCHEMA, validate_recipe
+        from .neighbor_fields import DEVICES
+        m = self.mod
+        specs = m.selected_specs(m.parse_args(["--source", "robust"]))
+        self.assertEqual(len(specs), 4)
+        self.assertEqual([s.mode for s in specs],
+                         ["robust_locked", "paper_baseline_rect", "robust_locked", "robust_locked"])
+        all_specs = m.selected_specs(m.parse_args(["--source", "robust", "--all-devices"]))
+        self.assertEqual(len(all_specs), 7)
+        self.assertEqual(len({s.stem for s in all_specs}), 7)
+        micro = micro_fixture()
+        for dev in DEVICES:
+            des, ref = load_robust_layout(dev, micro)
+            self.assertEqual(ref["provenance"]["source"], "robust_40mm")
+            self.assertEqual(len(des["key"]), 64)
+            self.assertIn("finite_height_1p6mm", ref["provenance"])
+            self.assertGreaterEqual(ref["provenance"]["finite_height_1p6mm"]["worst_30case_h_min_um"], 80.0)
+            self.assertGreaterEqual(ref["provenance"]["finite_height_1p6mm"]["worst_30case_g_min_um"], 80.0)
+        recipe = dict(
+            schema=SCHEMA,
+            settings=dict(device=None, all_devices=False, source="robust", boundary="free", policy="common",
+                          layout_npz=False, scale_mm=40.0, pillar_height_mm=1.6, base_thickness_mm=2.0,
+                          base_margin_mm=2.0, chamfer_mm=2.0, jobs=1, skip_step=False, skip_stl=False),
+            designs=[dict(stem=s.stem) for s in specs],
+        )
+        validate_recipe(recipe)
+        snap = capture_provenance(m.REV, include_robust=True)
+        validate_provenance(snap, expected_v6=m.REV, expected_gmsh=snap["runtime"]["dependencies"]["gmsh"])
+        self.assertIn("verification/data/robust_40mm_layouts.npz", snap["inputs"])
+        self.assertIn("verification/data/robust_40mm_metrics.json", snap["inputs"])
+
     def test_no_zip_for_skips_or_failure(self):
         m = self.mod
         with patch.object(m, "write_qa_report"), patch.object(m, "package_delivery") as pack:

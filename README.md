@@ -35,6 +35,9 @@ Use a source checkout for the archived layouts. The [CAD guide and six-device ch
 python -m pip install ".[cad]"
 python -B scripts/export_partner_cad_package.py --device circ_cloak --layout-npz circ_cloak_free.npz
 
+# Export the 40 mm fabrication-robust + 2.5D depth-compensated (H = 1.60 mm, ±5 μm tolerant) experimental set
+python -B scripts/export_partner_cad_package.py --source robust --jobs 2
+
 # Compare six devices under both boundary conditions, six V6 controls and the reference rotator
 git fetch origin v6-tomas-supershapes
 python -B scripts/export_partner_cad_package.py --all-devices --source both --boundary both --jobs 4 --output-dir output/cad_all
