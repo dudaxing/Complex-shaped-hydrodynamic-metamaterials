@@ -1,0 +1,6 @@
+label,attempted_order,residual_x,residual_y,peak_mib,solve_seconds,refinements,rejection
+bg_M18_H1600_G160_Z1,native,1.38138785e+15,9.17605937e+14,26810,311.79,8,residual
+circ_conc_cad_M18_H1600_G160_Z1,native,1.87074843e+20,2.22438620e+19,28026,448.86,8,residual
+comp_conc_cad_M18_H1600_G160_Z1,native,356781.11108952,1251494.82777589,27354,452.66,8,residual
+comp_conc_fab_M18_H1600_G160_Z1,reverse,458830.92558638,46826398.46722574,27003,477.34,8,residual
+reduced_circ_conc_cad_M16_H1600_G160_Z1,native,2.26137291e+15,3.21946756e+16,13544,308.8,8,residual

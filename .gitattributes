@@ -7,3 +7,9 @@ verification/data/cad_p0/*.csv text eol=lf
 verification/data/cad_reconfirm.json text eol=lf
 verification/data/conc3d/*.csv text eol=lf
 verification/data/conc3d/*.json text eol=lf
+verification/data/gap2/*.csv text eol=lf
+verification/data/gap2/*.json text eol=lf
+
+# SHA-pinned 01f3a33 solver sources. Its FEM file includes the final empty line.
+verification/lid_limit_fem.py text eol=lf whitespace=-blank-at-eof
+verification/lid_limit_nested.py text eol=lf
