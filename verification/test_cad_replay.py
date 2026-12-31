@@ -10,9 +10,9 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from .cad_layout import load_paper_layout
+from .cad_layout import load_paper_layout, load_robust_layout
 from .cad_delivery import MANIFEST
-from .cad_replay import SCHEMA, apply_replay, write_replay
+from .cad_replay import SCHEMA, apply_replay, validate_recipe, write_replay
 from .limit_work import DATA
 from .paper_design import inspect_arm, save_npz_exclusive
 from .test_export_partner_cad import HAS_CAD_DEPS
@@ -104,6 +104,8 @@ class TestCadReplay(unittest.TestCase):
                 des, ref = load_paper_layout(
                     sp.device_key, SimpleNamespace(SHAPE_NAMES=range(6)), matched=sp.boundary == "matched",
                     policy=args.policy, layout_path=args.layout_npz)
+            elif sp.mode == "robust_locked":
+                des, ref = load_robust_layout(sp.device_key, SimpleNamespace(SHAPE_NAMES=range(6)))
             else:
                 baseline = sp.mode == "paper_baseline_rect"
                 pin = self.controls["baseline"] if baseline else self.controls["v6"][sp.device_key]
@@ -175,6 +177,49 @@ class TestCadReplay(unittest.TestCase):
             self.prepared(args)
         recipe["designs"][0]["stem"] = "../../external"
         self.recipe.write_text(json.dumps(recipe), encoding="utf8")
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            self.cad.parse_args(self.replay)
+
+    def test_robust_matrix_exact_selection_and_dimensions(self):
+        recipe = self.record(["--all-devices", "--source", "robust", "--skip-step"])
+        self.assertEqual(len(recipe["designs"]), 7)
+        self.assertEqual(sum(d["mode"] == "robust_locked" for d in recipe["designs"]), 6)
+        for rows in [recipe["designs"][:-1], recipe["designs"] + recipe["designs"][:1],
+                     [dict(recipe["designs"][0], mode="ours_codesign"), *recipe["designs"][1:]]]:
+            with self.assertRaises(ValueError):
+                validate_recipe(dict(recipe, designs=rows))
+        for k, value in [("scale_mm", 36.), ("pillar_height_mm", 1.2), ("policy", "legacy"),
+                         ("source", "both"), ("boundary", "matched")]:
+            with self.subTest(k=k), self.assertRaises(ValueError):
+                validate_recipe(dict(recipe, settings=recipe["settings"] | {k: value}))
+        for option in ("--scale-mm=36", "--pillar-height-mm=1.2"):
+            with self.subTest(option=option), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                self.cad.parse_args(self.replay + [option])
+        args = self.cad.parse_args(self.replay)
+        write_replay(self.root, args, self.prepared(args))
+        self.assertEqual(recipe, json.loads((self.root / "replay.json").read_bytes()))
+
+    def test_robust_replay_binds_payload_even_if_geometry_matches(self):
+        recipe = self.record(["--device", "circ_cloak", "--source", "robust"])
+        layout = self.package / "layouts" / (recipe["designs"][0]["stem"] + ".npz")
+        layout.parent.mkdir()
+        layout.write_bytes(b"frozen")
+        self.index()
+        args = self.cad.parse_args(self.replay)
+        for field in ("archive_commit", "source_variant", "archive_sha256", "metrics", "high_grid", "M40"):
+            jobs = self.prepared(args)
+            p = jobs[0][2]["provenance"]
+            if field == "M40":
+                p["finite_height_1p6mm"]["M40_nominal"]["L"] += 0.01
+            elif field == "archive_sha256":
+                p[field]["cad_reconfirm.json"] = "0"*64
+            elif field == "metrics":
+                p[field][0]["E"] = 999.
+            else:
+                p[field] = "changed"
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "identity mismatch"):
+                write_replay(self.root, args, jobs)
+        layout.write_bytes(b"changed")
         with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             self.cad.parse_args(self.replay)
 

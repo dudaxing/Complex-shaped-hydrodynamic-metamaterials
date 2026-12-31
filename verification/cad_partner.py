@@ -106,6 +106,17 @@ def _x_projection(m):
     return f"{magnitude:.4f} / {angle}"
 
 
+def review_status(q):
+    """File QA is independent of functional screening and process qualification."""
+    high = q["provenance"].get("high_grid")
+    label = "未作本项功能筛查"
+    if high:
+        label = "四网格筛查通过" if high["strict_pass"] else "**高网格超线，暂缓功能放行**"
+    if q.get("manufacturing", {}).get("requires_geometry_review"):
+        label += "，复查轮廓"
+    return label
+
+
 def blueprint_performance(ref_ev):
     p = ref_ev["provenance"]
     paper, metrics = _metrics(ref_ev)
@@ -114,9 +125,9 @@ def blueprint_performance(ref_ev):
         fh = p["finite_height_1p6mm"]
         m40 = fh["M40_nominal"]
         m35 = metrics.get(35, {})
-        return (f"2D M35 L={_loss(m35)} ({_polar(m35)})  |  "
-                f"H=1.6mm M40 L={m40['L']:.4f} ({m40['gain']:.4f}/{m40['angle_deg']:+.2f}°), "
-                f"W57={fh['W_worst_57_L']:.4f}")
+        status = "screen only" if p["high_grid"]["strict_pass"] else "HOLD: fine grid"
+        return (f"2D M35 L={_loss(m35)}  |  2.5D M40 L={m40['L']:.4f} "
+                f"({m40['gain']:.4f}/{m40['angle_deg']:+.2f}°)  W57={fh['W_worst_57_L']:.4f}  |  {status}")
     cells = [f"M{grid} L={_loss(metrics[grid])}, {_polar(metrics[grid])}"
              if grid in metrics else f"M{grid} N/A" for grid in (20, 35)]
     return f"2D Stokes ({wall}), polar gain / angle   |   " + "   |   ".join(cells)
@@ -149,15 +160,15 @@ def write_partner_readme(out_dir, specs, qa_map, args, hyd, email_step_stems):
         f"下表分别列出各项检查中的最小值。有效厚度按规定截面取样，{tolerance_um:g} μm 的数值容差不能充当制造公差。"
         "建议先做含临界截面和窄缝的试片，核实体积收缩、柱体完整性和沟槽排液。",
         "",
-        "| 文件前缀 | 布局 | 有效厚度 μm | 净距 μm | 布局 SHA-256 前缀 |",
-        "|---|---|---:|---:|---|",
+        "| 文件前缀 | 布局 | 有效厚度 μm | 净距 μm | 布局 SHA-256 前缀 | 复核状态 |",
+        "|---|---|---:|---:|---|---|",
     ]
     performance = []
     for sp in specs:
         q = qa_map[sp.stem]
         key = q["layout_sha256"][:16]
         lines.append(f"| `{sp.stem}` | {sp.role_zh} | {q['min_width_all_checks_um']:.4f} | "
-                     f"{q['min_gap_all_checks_um']:.4f} | `{key}` |")
+                     f"{q['min_gap_all_checks_um']:.4f} | `{key}` | {review_status(q)} |")
         paper, meshes = _metrics(q)
         wall = "统一壁面" if paper else "历史壁面"
         cells = [f"`{sp.stem}`", wall]
@@ -192,7 +203,7 @@ def write_partner_readme(out_dir, specs, qa_map, args, hyd, email_step_stems):
         "## 2. 同一布局的二维 Stokes 归档",
         "",
         "按文件前缀查找性能记录。M20 与 M35 表示每节距的网格分辨率。"
-        "论文布局采用统一壁面，V6 与文献矩形基准沿用历史壁面。只在相同网格、壁面和背景约定下对比。"
+        "论文和制造稳健布局采用统一壁面，V6 与文献矩形基准沿用历史壁面。只在相同网格、壁面和背景约定下对比。"
         "N/A 表示缺少记录或量未定义。变更样件尺寸不会触发新的流场计算。",
         "",
         "损失 L = √(E² + J²)。极分解列给出归档核心响应矩阵 C 的各向同性增益和旋转角。"
@@ -206,9 +217,20 @@ def write_partner_readme(out_dir, specs, qa_map, args, hyd, email_step_stems):
         *performance,
     ]
     robust_rows = []
+    fine_rows = []
     for sp in specs:
         p = qa_map[sp.stem]["provenance"]
-        if p.get("source") == "robust_40mm" and "finite_height_1p6mm" in p:
+        if p.get("source") == "robust_40mm":
+            if (side, height) != (p["target_scale_mm"], p["target_height_mm"]):
+                raise ValueError("Geometry outside robust experiment")
+            high = p["high_grid"]
+            units = {"E": "外场误差", "gain_error": "增益绝对误差",
+                     "angle_error_deg": "角度绝对误差 °"}
+            fields = [f"{high[m]['F']:.7f} / {high[m]['fab_F']:.7f}" for m in ("M50", "M60")]
+            fine_rows.append(f"| `{sp.stem}` | {p['source_variant']} | {units[high['function']]} | "
+                             f"{fields[0]} | {fields[1]} | {review_status(qa_map[sp.stem])} |")
+            study = p["source_study"]
+            commit = p["archive_commit"]
             fh = p["finite_height_1p6mm"]
             m40 = fh["M40_nominal"]
             robust_rows.append(
@@ -219,17 +241,27 @@ def write_partner_readme(out_dir, specs, qa_map, args, hyd, email_step_stems):
     if robust_rows:
         lines += [
             "",
-            "### 2.1 实尺 H = 1.60 mm 有限高度 Brinkman 性能与 ±5 μm 制造稳健性",
+            "### 2.1 制造稳健研究样件的有限高度预测",
             "",
-            "本批制造稳健增强版布局针对 40 mm × 40 mm × 1.60 mm（H/a = 2，顶底板阻尼 q = 12(a/H)² = 3）"
-            "开展 2.5D 深度预补偿与 ±5 μm/侧壁面公差联合优化。因此在理想纯二维（H → ∞）下外场误差 E 全面更低，"
-            "而核心增益/旋角带定向预补偿；装入真实 1.60 mm 腔体后精准命中理论靶心，且全部 30 种面内制造扰动"
-            "（含 ±5 μm 壁移、20 μm 圆角、±0.5% 缩放与 16 种空间非均匀偏差）下最小特征宽与净距均严格高于 80 μm。",
-            "完整归档及三维对照详见分支 `research/robust-3d-archive`。",
+            f"布局来自 `{study}`，研究快照 `{commit}`。40 mm 阵列的标称柱高和板距均为 1.60 mm，"
+            "标称顶隙为零。H/a = 2，q = 12(a/H)² = 3。下表为 2.5D Brinkman 模型预测，尚无逐件实机达标结论。",
+            "W57 取 M30 和 M40 各 57 个离散状态的最大损失。每张网格共享 44 个面内源。"
+            "几何筛查包括标称和 29 种面内偏差，其中有 ±5 μm 均匀壁移和 16 种 ±2 μm 级空间扰动。"
+            "宽与净距分别取规定测线与间距检查的最小值。未覆盖任意逐柱 ±5 μm 组合或实际良率。",
+            "归档器件压差按 1.624 mL/min、3.72 mPa·s 估算。二维外区压力偏差与第 5 节均匀背景压差另行定义。",
             "",
-            "| 文件前缀 | H=1.6 mm M40 标称 L (E / J) | M40 核心增益 / 旋角 | 57 工况跨网格最坏 L | 30 种制造偏差最坏宽 / 净距 μm |",
+            "| 文件前缀 | M40 标称 L (E / J) | M40 核心增益 / 极分解角 | W57 | 30 种几何状态最小宽 / 净距 μm |",
             "|---|---:|---:|---:|---:|",
             *robust_rows,
+            "",
+            "### 2.2 高网格功能复核",
+            "",
+            "四网格严格筛查覆盖每件 146 个状态，M50 和 M60 各 16 个。下表列标称误差与同网格 fab 对照。"
+            "任一高网格误差大于对照即暂缓功能放行。暂缓件仅供研究复核。筛查通过仍需实测，并不保证连续极限或实机性能。",
+            "",
+            "| 文件前缀 | 历史变体 | 功能量 | M50 样件 / fab | M60 样件 / fab | 复核状态 |",
+            "|---|---|---|---:|---:|---|",
+            *fine_rows,
         ]
     lines += [
         "",
@@ -303,7 +335,9 @@ def write_partner_readme(out_dir, specs, qa_map, args, hyd, email_step_stems):
         f'python -B scripts/export_partner_cad_package.py --replay "{folder}/replay.json"',
         "```",
         "",
-        f"调整尺寸时，在上述命令末尾追加 `--scale-mm {side:g} --pillar-height-mm {height:g}` 并替换所需数值。"
+        ("制造稳健归档及其回放固定为 40 mm 阵列、1.60 mm 柱高。"
+         if robust_rows else
+         f"调整尺寸时，在上述命令末尾追加 `--scale-mm {side:g} --pillar-height-mm {height:g}` 并替换所需数值。"),
         "首次复现请保持尺寸不变，核对件数、边界条件、布局哈希和倒角。每次导出均使用新目录。",
         "",
     ]

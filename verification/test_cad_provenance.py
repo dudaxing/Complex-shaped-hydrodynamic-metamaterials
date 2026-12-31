@@ -99,6 +99,26 @@ class TestProvenance(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.validate(second)
 
+    def test_robust_reconfirmation_is_bound_and_line_endings_are_portable(self):
+        for name in cp.ROBUST_INPUTS:
+            (self.root / name).write_bytes(b"{}\r\n")
+        snap = cp.capture_provenance(self.rev, include_robust=True)
+        self.validate(snap)
+        reference = self.root / "verification/data/cad_reconfirm.json"
+        reference.write_bytes(b"{}\n")
+        cp.check_provenance(snap)
+        reference.write_bytes(b'{"changed":true}\n')
+        with self.assertRaisesRegex(ValueError, "inputs"):
+            cp.check_provenance(snap)
+        for name in cp.ROBUST_INPUTS:
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                payload = deepcopy(snap)
+                del payload["inputs"][name], payload["run_sha256"]
+                payload["inputs_sha256"] = cp._digest(payload["inputs"])
+                self.validate(dict(payload, run_sha256=cp._digest(payload)))
+        with self.assertRaises(ValueError):
+            self.validate(cp.capture_provenance(self.rev, include_robust=True, include_v6=True))
+
     def test_manifest_binds_fields_and_nested_digests(self):
         run = cp.capture_provenance(self.rev, include_v6=True)
         self.validate(run)

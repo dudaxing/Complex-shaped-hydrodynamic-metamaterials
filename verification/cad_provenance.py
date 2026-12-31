@@ -22,7 +22,8 @@ EXPORTER = "scripts/export_partner_cad_package.py"
 SCHEMA = "cad-run-v1"
 INPUTS = ("verification/data/cad_controls.json", "verification/data/limit_results.json",
           "verification/data/limit_layouts.npz", "reproduction/data/stokes_database_50x50.npz")
-ROBUST_INPUTS = ("verification/data/robust_40mm_layouts.npz", "verification/data/robust_40mm_metrics.json")
+ROBUST_INPUTS = ("verification/data/robust_40mm_layouts.npz", "verification/data/robust_40mm_metrics.json",
+                 "verification/data/cad_reconfirm.json")
 DEPENDENCIES = ("numpy", "scipy", "shapely", "gmsh", "ezdxf", "mapbox-earcut",
                 "trimesh", "matplotlib", "Pillow")
 
@@ -39,6 +40,7 @@ V6_DATA = {
 
 
 def _file(path):
+    """Git-compatible content digest. JSON/Python use LF, binary assets use raw bytes."""
     raw = path.read_bytes()
     if path.suffix in (".py", ".json"):
         raw = raw.replace(b"\r\n", b"\n")
@@ -185,6 +187,8 @@ def validate_provenance(snapshot, *, expected_v6, expected_gmsh):
         if type(include_robust) is not bool:
             raise ValueError("Invalid include_robust flag")
         if include_robust:
+            if record["include_v6"] or "external/layout.npz" in inputs:
+                raise ValueError("A robust run cannot use V6 control data or an external layout")
             expected.update(ROBUST_INPUTS)
         if record["include_v6"]:
             expected.update("v6/" + n for n in V6_DATA)

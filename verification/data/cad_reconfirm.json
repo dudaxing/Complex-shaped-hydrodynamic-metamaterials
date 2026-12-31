@@ -1,0 +1,205 @@
+{
+  "archive_commit": "01f3a33964ae525ebc73c81ea287bb025a0222b6",
+  "devices": {
+    "circ_cloak": {
+      "M50": {
+        "F": 0.008121766541784531,
+        "fab_F": 0.011733779881971064
+      },
+      "M60": {
+        "F": 0.012040285703262847,
+        "fab_F": 0.01563489824671595
+      },
+      "entry_sha256": "a99eb138ee55479914eadc3b49f07048425f1aef73b7e496c1dfe48480e08f90",
+      "function": "E",
+      "key": "92bdc6bc5c9141bb94bcac6de667b88fd16ad272ebdd43eaf29efebe5de32fe4",
+      "source_variant": "refine",
+      "status": "screen_pass",
+      "strict_pass": true
+    },
+    "circ_conc": {
+      "M50": {
+        "F": 0.004052976718161849,
+        "fab_F": 0.00905491635836686
+      },
+      "M60": {
+        "F": 0.006909550617996141,
+        "fab_F": 0.0056998782313213425
+      },
+      "entry_sha256": "d9d4ea970e98472b856e745fa61393684afc48e689246ebf1423f8598fa24d25",
+      "function": "gain_error",
+      "key": "cbb8ede963d519aaeb5e85b33918e91cbe8c89107affeb4d9e448e5445c0d0c8",
+      "source_variant": "lead",
+      "status": "hold",
+      "strict_pass": false
+    },
+    "circ_rot": {
+      "M50": {
+        "F": 1.8648187895396688,
+        "fab_F": 3.205822000264419
+      },
+      "M60": {
+        "F": 1.7751023929168923,
+        "fab_F": 3.1526343027262556
+      },
+      "entry_sha256": "13066fead2f75cdf371bc142cbdfd8a2907f7e6cff7aa5c1fb4ec40b20ae4f84",
+      "function": "angle_error_deg",
+      "key": "ec838de384b2bbb298dacd748ca5ef7fbb353a5af220f04a72bf3aac401efc46",
+      "source_variant": "refine",
+      "status": "screen_pass",
+      "strict_pass": true
+    },
+    "comp_cloak": {
+      "M50": {
+        "F": 0.0113500514956776,
+        "fab_F": 0.016523984440658987
+      },
+      "M60": {
+        "F": 0.011804040028098862,
+        "fab_F": 0.017998097790484457
+      },
+      "entry_sha256": "159bac3c4fd97013217f34063a35c3c59e48855c650b7f378caac52e3e86edfa",
+      "function": "E",
+      "key": "471b1a7ec8523bc6f2df5c3f331dcd033c88dfe91c5cad6a5b0a947e790c9c3c",
+      "source_variant": "refine",
+      "status": "screen_pass",
+      "strict_pass": true
+    },
+    "comp_conc": {
+      "M50": {
+        "F": 0.0026199754121940533,
+        "fab_F": 0.0068770831304962865
+      },
+      "M60": {
+        "F": 0.006085248526564557,
+        "fab_F": 0.0034842139475361744
+      },
+      "entry_sha256": "c41ee94e1fde6c96748a6c336976020edd9e7497fd6ecd5cd17e9312dd11f6a2",
+      "function": "gain_error",
+      "key": "a225dff0d822a6b44f759db5e3fa790121331e9cf26a6b005fa6deea57149b1e",
+      "source_variant": "best",
+      "status": "hold",
+      "strict_pass": false
+    },
+    "comp_rot": {
+      "M50": {
+        "F": 0.13241932874137774,
+        "fab_F": 0.126089862017011
+      },
+      "M60": {
+        "F": 0.1452057292738118,
+        "fab_F": 0.14209033029951001
+      },
+      "entry_sha256": "5b6b36cebd53b19854fd411a16736f9487d1e823f0e0be480fe18c862d459565",
+      "function": "angle_error_deg",
+      "key": "151d97cee564e8a2b93f14a700f6bd25acaa14eaec15f8108388f618b4851ab7",
+      "source_variant": "guard",
+      "status": "hold",
+      "strict_pass": false
+    }
+  },
+  "evidence": {
+    "adaptive_joint": {
+      "circ_cloak": {
+        "n": 21,
+        "passed": 8
+      },
+      "circ_conc": {
+        "n": 21,
+        "passed": 0
+      },
+      "circ_rot": {
+        "n": 21,
+        "passed": 13
+      },
+      "comp_cloak": {
+        "n": 21,
+        "passed": 8
+      },
+      "comp_conc": {
+        "n": 21,
+        "passed": 0
+      },
+      "comp_rot": {
+        "n": 21,
+        "passed": 0
+      }
+    },
+    "comp_rot": {
+      "keys": {
+        "coupled0": "0aee2dad4de26ad64850b064a4ce9469356fc2582a7ede831b0acaa0f2b6bd8b",
+        "fab": "d39fe944c1880b7d98769cd864a4a18f814c47c1065c7246b5d3b13ec857f357",
+        "guard": "151d97cee564e8a2b93f14a700f6bd25acaa14eaec15f8108388f618b4851ab7"
+      },
+      "nominal_pass": {
+        "M30": {
+          "coupled0": true,
+          "guard": true
+        },
+        "M40": {
+          "coupled0": true,
+          "guard": true
+        },
+        "M50": {
+          "coupled0": true,
+          "guard": false
+        },
+        "M60": {
+          "coupled0": true,
+          "guard": false
+        },
+        "M70": {
+          "coupled0": false,
+          "guard": false
+        },
+        "M80": {
+          "coupled0": true,
+          "guard": false
+        },
+        "P12": {
+          "coupled0": false,
+          "guard": false
+        },
+        "P16": {
+          "coupled0": false,
+          "guard": false
+        },
+        "P20": {
+          "coupled0": false,
+          "guard": false
+        },
+        "P24": {
+          "coupled0": false,
+          "guard": false
+        },
+        "P8": {
+          "coupled0": false,
+          "guard": false
+        },
+        "Pminus16": {
+          "coupled0": false,
+          "guard": false
+        },
+        "Pplus16": {
+          "coupled0": false,
+          "guard": false
+        },
+        "Pwall16": {
+          "coupled0": false,
+          "guard": false
+        }
+      }
+    },
+    "concentrator_3d_ledger_matches": {
+      "circ_conc": 0,
+      "comp_conc": 0
+    },
+    "points_per_grid": {
+      "30": 57,
+      "40": 57,
+      "50": 16,
+      "60": 16
+    }
+  },
+  "schema": "cad-reconfirm-v1"
+}

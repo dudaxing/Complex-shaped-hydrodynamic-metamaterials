@@ -9,8 +9,8 @@ from tempfile import TemporaryDirectory
 from typing import NamedTuple
 from zipfile import ZipFile, ZIP_DEFLATED
 
-from .cad_replay import DIMENSIONS, SELECTORS, validate_recipe
-from .cad_provenance import check_provenance, validate_provenance
+from .cad_replay import DIMENSIONS, SELECTORS, design_identity, validate_recipe
+from .cad_provenance import ROBUST_INPUTS, check_provenance, validate_provenance
 from .study_lattice_coupling import REV
 
 
@@ -67,6 +67,52 @@ def _digest(stream):
     return h.hexdigest()
 
 
+def _robust_row(row, run):
+    """Link the physical references and per-device tables to the run's normalized inputs."""
+    from .cad_layout import validate_robust_metrics
+
+    p = row["provenance"]
+    expected = {Path(k).name: run["inputs"][k] for k in ROBUST_INPUTS}
+    if p.get("archive_sha256") != expected:
+        raise ValueError("Robust archive hashes disagree with recorded inputs")
+    validate_robust_metrics(row["device_key"], row["layout_sha256"], p)
+    fh = p["finite_height_1p6mm"]
+    if (row.get("reference_side_mm") != p["target_scale_mm"]
+            or row.get("h_eff_ref_scaled_um") != round(fh["nominal_h_min_um"], 4)
+            or row.get("g_min_ref_scaled_um") != round(fh["nominal_g_min_um"], 4)):
+        raise ValueError("Incorrect robust 40 mm physical reference dimensions")
+
+
+def _robust_layouts(report, read):
+    """Recheck the embedded arrays and source metadata without CAD or Git access."""
+    if report["source"] != "robust":
+        return
+    import numpy as np
+    from reproduction.geometry import device_region_masks, unit_centroids_mm
+    from .neighbor_fields import geometry_id
+
+    for row in report["devices"]:
+        if row["mode"] != "robust_locked":
+            continue
+        p = row["provenance"]
+        digests = p["archive_sha256"]
+        metadata = {k: p[k] for k in ("source", "key", "archive_commit", "source_variant",
+                                      "target_scale_mm", "target_height_mm", "tolerance_um")}
+        metadata.update(metrics_sha256=digests["robust_40mm_metrics.json"],
+                        reconfirm_sha256=digests["cad_reconfirm.json"])
+        name = f"layouts/{row['stem']}.npz"
+        with np.load(io.BytesIO(read(name)), allow_pickle=False) as data:
+            if (not {"unit_shape_id", "unit_params", "shell"} <= set(data.files)
+                    or not all(k in data and np.array_equal(data[k], v) for k, v in metadata.items())):
+                raise ValueError(f"Incorrect robust layout metadata: {name}")
+            sid, params, shell = data["unit_shape_id"], data["unit_params"], data["shell"]
+            if (sid.dtype.kind not in "iu" or not np.isin(sid, np.arange(6)).all()
+                    or params.dtype.kind != "f" or not np.isfinite(params).all()
+                    or geometry_id(sid, params) != p["key"] or shell.dtype != bool
+                    or not np.array_equal(shell, device_region_masks(*unit_centroids_mm(), p["device"])[1])):
+                raise ValueError(f"Incorrect robust layout geometry: {name}")
+
+
 def _asset_index(report, replay):
     if not (report["complete"] and report["all_devices_pass"] and report["devices"]
             and report["pinned_v6_commit"] == REV):
@@ -79,6 +125,8 @@ def _asset_index(report, replay):
         raise ValueError("Exporter and recorded sources disagree")
     validate_recipe(replay)
     settings = replay["settings"]
+    if (settings["source"] == "robust") != run.get("include_robust", False):
+        raise ValueError("Robust source and run provenance disagree")
     if (settings["source"] != report["source"] or settings["skip_step"] or settings["skip_stl"]
             or any(settings[k] != report["parameters"][k] for k in DIMENSIONS)
             or [(d["stem"], d["key"]) for d in replay["designs"]] !=
@@ -98,16 +146,15 @@ def _asset_index(report, replay):
         p = row["provenance"]
         paper = row["mode"] == "paper_locked"
         boundary = ("matched" if p["matched"] else "free") if paper else ""
-        fields = ("source", "device", "V6", "key")
-        if paper:
-            fields += ("arm", "stage", "policy", "limit_method", "selected", "proposal")
-        identity = dict(stem=stem, mode=row["mode"], boundary=boundary, **{k: p[k] for k in fields})
+        identity = design_identity(stem, row["mode"], boundary, p)
         if (json.dumps(design, sort_keys=True) != json.dumps(identity, sort_keys=True)
                 or p["V6"] != REV or p["device"] != row["device_key"]
                 or settings["device"] not in (None, p["device"])
                 or (paper and (p["policy"] != settings["policy"]
                                or settings["boundary"] not in (boundary, "both")))):
             raise ValueError(f"Replay and QA identity disagree: {stem}")
+        if row["mode"] == "robust_locked":
+            _robust_row(row, run)
         expected = set(_assets(stem, scale))
         if row["sha256"].keys() != expected or expected.intersection(hashes):
             raise ValueError(f"Missing or repeated files for {stem}")
@@ -146,6 +193,7 @@ def _inventory(out):
         if name in hashes and hashes[name] != digest:
             raise ValueError(f"File changed since QA: {name}")
         hashes[name] = digest
+    _robust_layouts(report, lambda name: (out / name).read_bytes())
     return report, hashes
 
 
@@ -333,6 +381,9 @@ def verify_archive(path, expected_sha256=None):
             raise ValueError("Does not match any complete Review part or full CAD archive")
     hashes[MANIFEST] = hashlib.sha256(raw).hexdigest()
     _check_zip(path, root, {name: hashes[name] for name in files}, part is not None)
+    if report["source"] == "robust":
+        with ZipFile(path) as z:
+            _robust_layouts(report, lambda name: z.read(f"{root}/{name}"))
     return dict(kind="CAD" if part is None else "Review", part=part, review_parts=len(parts),
                 members=len(files), bytes=path.stat().st_size, sha256=archive_hash,
                 reference_checked=expected_sha256 is not None, gmsh=report["gmsh_version"],

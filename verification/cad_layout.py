@@ -2,16 +2,93 @@
 import hashlib
 import io
 import json
+import math
 from pathlib import Path
 
 import numpy as np
 
-from reproduction.geometry import BG_PILLAR_N, device_region_masks, unit_centroids_mm
+from reproduction.geometry import BG_PILLAR_N, DOMAIN_SIZE_MM, device_region_masks, unit_centroids_mm
 from .limit_work import DATA
 from .neighbor_fields import geometry_id
 from .paper_design import inspect_arm
 from .port_search import label
 from .study_lattice_mfdco import REV
+
+
+ROBUST_SIDE_MM = 40.0
+ROBUST_HEIGHT_MM = 1.6
+ROBUST_ARCHIVE = "01f3a33964ae525ebc73c81ea287bb025a0222b6"
+# LF-normalized JSON, exact binary NPZ. A new experiment requires an explicit
+# re-lock after checking the historical selection and measured error tables.
+ROBUST_DIGESTS = {
+    "robust_40mm_metrics.json": "987c85a4621691da7acde82da36481ad7062ae695a077798fb4a565411ad5527",
+    "robust_40mm_layouts.npz": "c84351ee5710d0ffca6159cfd23c3926ed45c0cf516d285b87fe1f8cb48c682c",
+    "cad_reconfirm.json": "5c87684b0bb014f539f0b8320a51f902113b658b72e27b6731999abbb8875351",
+}
+
+
+def reference_dimensions(ref, side_mm):
+    """Reference lengths are in micrometres at the *source* array side."""
+    side = ref.get("reference_side_mm", DOMAIN_SIZE_MM)
+    ratio = side_mm / side
+    return dict(reference_side_mm=side,
+                h_eff_ref_scaled_um=round(ref["h_eff_min_um"] * ratio, 4),
+                g_min_ref_scaled_um=round(ref["min_clearance_um"] * ratio, 4))
+
+
+def _checked_json(name):
+    raw = (DATA / name).read_bytes().replace(b"\r\n", b"\n")
+    if hashlib.sha256(raw).hexdigest() != ROBUST_DIGESTS[name]:
+        raise ValueError(f"{name} differs from the locked CAD archive")
+    return json.loads(raw)
+
+
+def validate_robust_metrics(device, key, p):
+    """Validate a self-contained specimen record, including its high-grid decision."""
+    high = p["high_grid"]
+    fh = p["finite_height_1p6mm"]
+    metrics = p["metrics"]
+    if (p["source"] != "robust_40mm" or p["V6"] != REV or p["device"] != device
+            or p["key"] != key or high["key"] != key or high["source_variant"] != p["source_variant"]
+            or p["archive_commit"] != ROBUST_ARCHIVE or p["archive_sha256"] != ROBUST_DIGESTS
+            or p["target_scale_mm"] != ROBUST_SIDE_MM
+            or not p["target_height_mm"] == fh["target_height_mm"] == ROBUST_HEIGHT_MM
+            or not p["tolerance_um"] == fh["tolerance_um"] == 5.
+            or fh["scenarios_evaluated"] != 57):
+        raise ValueError("Robust CAD identity or experimental conditions disagree")
+    if len(metrics) != 2 or {r["mesh"] for r in metrics} != {20, 35}:
+        raise ValueError("Expected exactly one M20 and M35 record")
+
+    def near(x, y):
+        return math.isclose(x, y, rel_tol=1.e-10, abs_tol=1.e-12)
+
+    nominal = [fh["M30_nominal"], fh["M40_nominal"]]
+    for r in [*metrics, *nominal]:
+        if min(r["E"], r["J"]) < 0 or not near(math.hypot(r["E"], r["J"]), r["L"]):
+            raise ValueError("Inconsistent robust loss")
+    for r in metrics:
+        c = np.asarray(r["C"], dtype=float)
+        if (r["key"] != key or c.shape != (2, 2) or not np.isfinite(c).all()
+                or not 0 <= r["rel_res"] < 1e-8 or not np.linalg.det(c) > 0
+                or not near(math.sqrt(np.linalg.det(c)), r["polar_iso_gain"])
+                or not near(math.degrees(math.atan2(c[1, 0]-c[0, 1], np.trace(c))), r["polar_rot_deg"])):
+            raise ValueError("Invalid 2D geometry, polar decomposition or residual")
+    if (not near(max(r["L"] for r in nominal), fh["N_nominal_max_L"])
+            or fh["W_worst_57_L"] < fh["N_nominal_max_L"]
+            or any(not 80 <= fh["worst_30case_" + k] <= fh["nominal_" + k]
+                   for k in ("h_min_um", "g_min_um"))):
+        raise ValueError("Inconsistent 2.5D or manufacturing envelope")
+    entry = dict(key=key, source_variant=p["source_variant"], metrics_2d=metrics, finite_height_1p6mm=fh)
+    raw = json.dumps(entry, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf8")
+    if hashlib.sha256(raw).hexdigest() != high["entry_sha256"]:
+        raise ValueError("Robust metrics do not match the reconfirmed specimen")
+    for mesh in ("M50", "M60"):
+        if not all(math.isfinite(high[mesh][k]) and high[mesh][k] >= 0 for k in ("F", "fab_F")):
+            raise ValueError("Invalid high-grid response")
+    if (type(high["strict_pass"]) is not bool
+            or high["status"] != ("screen_pass" if high["strict_pass"] else "hold")
+            or (high["strict_pass"] and any(high[m]["F"] > high[m]["fab_F"] for m in ("M50", "M60")))):
+        raise ValueError("Inconsistent high-grid disposition")
 
 
 def _decision(meta, device, matched):
@@ -35,7 +112,7 @@ def _decision(meta, device, matched):
     meta.update(
         device=device, matched=matched, selected=selected, proposal=proposal, V6=REV,
         archive_sha256={
-            "limit_results.json": hashlib.sha256(raw).hexdigest(),
+            "limit_results.json": hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest(),
             "limit_layouts.npz": hashlib.sha256((DATA / "limit_layouts.npz").read_bytes()).hexdigest(),
         },
     )
@@ -134,9 +211,11 @@ def load_paper_layout(device, micro, *, matched=False, policy="common", layout_p
 
 
 def load_robust_layout(device, micro):
-    """Return CAD design and reference data from the locked 40 mm ±5 μm robust archive."""
-    meta_raw = (DATA / "robust_40mm_metrics.json").read_bytes()
-    archive = json.loads(meta_raw)
+    """Return a research specimen and its scope, including any high-grid hold."""
+    archive = _checked_json("robust_40mm_metrics.json")
+    audit = _checked_json("cad_reconfirm.json")
+    if audit["schema"] != "cad-reconfirm-v1" or audit["archive_commit"] != ROBUST_ARCHIVE:
+        raise ValueError("Invalid high-grid evidence")
     if archive.get("schema") != "robust-40mm-v1" or archive.get("pinned_v6_commit") != REV:
         raise ValueError("robust 40 mm archive schema or pinned V6 commit mismatch")
     if device not in archive["devices"]:
@@ -144,7 +223,7 @@ def load_robust_layout(device, micro):
     npz_path = DATA / "robust_40mm_layouts.npz"
     npz_raw = npz_path.read_bytes()
     npz_sha = hashlib.sha256(npz_raw).hexdigest()
-    if npz_sha != archive["layouts_npz_sha256"]:
+    if not npz_sha == archive["layouts_npz_sha256"] == ROBUST_DIGESTS[npz_path.name]:
         raise ValueError("robust_40mm_layouts.npz SHA-256 mismatch")
 
     entry = archive["devices"][device]
@@ -156,7 +235,8 @@ def load_robust_layout(device, micro):
         shell = np.asarray(bundle[f"{device}__shell"])
         key = bundle[f"{device}__key"].item()
 
-    if (sid.dtype.kind not in "iu" or params.dtype.kind != "f" or shell.dtype != bool
+    if (sid.shape != expected_shell.shape or params.shape != (*sid.shape, 9)
+            or sid.dtype.kind not in "iu" or params.dtype.kind != "f" or shell.dtype != bool
             or not np.array_equal(shell, expected_shell)):
         raise ValueError(f"robust CAD shell or array dtype invalid for {device}")
     if (key != entry["key"] or geometry_id(sid, params) != key
@@ -170,10 +250,6 @@ def load_robust_layout(device, micro):
         raise ValueError(f"robust CAD modified non-shell background pillars for {device}")
 
     metrics = entry["metrics_2d"]
-    by_mesh = {int(r["mesh"]): r for r in metrics}
-    if not {20, 35}.issubset(by_mesh) or any(r["key"] != key for r in metrics):
-        raise ValueError(f"archived 2D Stokes metrics mismatch for robust {device}")
-
     fh = entry["finite_height_1p6mm"]
     meta = dict(
         source="robust_40mm",
@@ -182,21 +258,23 @@ def load_robust_layout(device, micro):
         key=key,
         archive_branch=archive["archive_branch"],
         archive_commit=archive["archive_commit"],
+        source_study=archive["source_study"],
+        target_scale_mm=archive["target_scale_mm"],
+        high_grid=audit["devices"][device],
         source_variant=entry["source_variant"],
         target_height_mm=float(archive["target_height_mm"]),
         tolerance_um=float(archive["tolerance_um"]),
         metrics=metrics,
         finite_height_1p6mm=fh,
-        archive_sha256={
-            "robust_40mm_metrics.json": hashlib.sha256(meta_raw).hexdigest(),
-            "robust_40mm_layouts.npz": npz_sha,
-        },
+        archive_sha256=ROBUST_DIGESTS.copy(),
     )
+    validate_robust_metrics(device, key, meta)
     des = dict(device_key=device, unit_shape_id=sid, unit_params=params,
                shell_mask=shell, unit_bbox4=_boxes(sid, params), key=key)
-    m20 = by_mesh[20]
+    m20 = next(r for r in metrics if r["mesh"] == 20)
     ref = dict(
         provenance=meta,
+        reference_side_mm=meta["target_scale_mm"],
         shape_counts={micro.SHAPE_NAMES[k]: int(np.sum(sid[shell] == k)) for k in range(6)},
         h_eff_min_um=float(fh["nominal_h_min_um"]),
         min_clearance_um=float(fh["nominal_g_min_um"]),

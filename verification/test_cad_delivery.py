@@ -1,4 +1,5 @@
 """Small synthetic deliveries exercise the actual ZIP planner and independent audit."""
+from copy import deepcopy
 import hashlib
 import json
 from pathlib import Path
@@ -9,7 +10,10 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
 
+import numpy as np
+
 from . import cad_delivery as cad
+from .cad_layout import load_robust_layout, reference_dimensions
 from .cad_replay import SCHEMA
 
 
@@ -150,6 +154,60 @@ class DeliveryTests(unittest.TestCase):
         with patch.object(cad, "REVIEW_LIMIT_BYTES", final_size):
             with self.assertRaisesRegex(ValueError, "too large"):
                 cad.verify_delivery(self.out)
+
+    def test_robust_archives_bind_runs_measurements_and_frozen_geometry(self):
+        self.dims.update(scale_mm=40., pillar_height_mm=1.6)
+        self.args.__dict__.update(self.dims, source="robust", boundary="free")
+        self.doc = self.out / cad._readme(40)
+        self.specs = [SimpleNamespace(stem="01_Circular_Rotator60_Robust_2p5D", mode="robust_locked")]
+        self.fixture()
+        report = json.loads((self.out / cad.REPORT).read_bytes())
+        recipe = json.loads((self.out / "replay.json").read_bytes())
+        report["source"] = "robust"
+        row, = report["devices"]
+        des, ref = load_robust_layout("circ_rot", SimpleNamespace(SHAPE_NAMES=range(6)))
+        p = ref["provenance"]
+        run = report["run_provenance"]
+        run.update(include_robust=True, inputs={"verification/data/" + k: h for k, h in p["archive_sha256"].items()})
+        self.args.run_provenance = run
+        row.update(layout_sha256=p["key"], provenance=p, **reference_dimensions(ref, 40))
+        recipe["designs"] = [cad.design_identity(row["stem"], row["mode"], "", p)]
+        name = f"layouts/{row['stem']}.npz"
+        arrays = {k: p[k] for k in ("source", "key", "archive_commit", "source_variant",
+                                     "target_scale_mm", "target_height_mm", "tolerance_um")}
+        arrays.update(unit_shape_id=des["unit_shape_id"], unit_params=des["unit_params"], shell=des["shell_mask"],
+                      metrics_sha256=p["archive_sha256"]["robust_40mm_metrics.json"],
+                      reconfirm_sha256=p["archive_sha256"]["cad_reconfirm.json"])
+        np.savez_compressed(self.out / name, **arrays)
+        row["sha256"][name] = hashlib.sha256((self.out / name).read_bytes()).hexdigest()
+        (self.out / cad.REPORT).write_text(json.dumps(report), encoding="utf8")
+        (self.out / "replay.json").write_text(json.dumps(recipe), encoding="utf8")
+        info = self.package()
+        for path in [info["print_zip_path"], *info["review_zip_paths"]]:
+            cad.verify_archive(path)
+        for key in ["flag", "run_input", "M40", "disposition", "source", "width", "gap"]:
+            bad = deepcopy(report)
+            q = bad["devices"][0]
+            if key == "flag":
+                del bad["run_provenance"]["include_robust"]
+            elif key == "run_input":
+                bad["run_provenance"]["inputs"][cad.ROBUST_INPUTS[-1]] = "f"*64
+            elif key == "M40":
+                q["provenance"]["finite_height_1p6mm"]["M40_nominal"]["gain"] += .1
+            elif key == "disposition":
+                q["provenance"]["high_grid"]["status"] = "changed"
+            elif key == "source":
+                q["provenance"]["source"] = "paper_design"
+            elif key == "width":
+                q["h_eff_ref_scaled_um"] *= 10
+            else:
+                q["g_min_ref_scaled_um"] *= 10
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                cad._asset_index(bad, recipe)
+        for field, alt in [("archive_commit", "a"*40), ("unit_params", arrays["unit_params"] + .01)]:
+            np.savez_compressed(self.out / name, **(arrays | {field: alt}))
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "robust layout"):
+                cad._robust_layouts(report, lambda path: (self.out / path).read_bytes())
 
     def test_stale_preview_and_missing_layout(self):
         self.fixture()

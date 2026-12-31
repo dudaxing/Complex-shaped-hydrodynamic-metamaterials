@@ -122,7 +122,6 @@ class TestExportPartnerCadPackage(unittest.TestCase):
         from ._v6_fixture import micro_fixture
         from .cad_layout import load_robust_layout
         from .cad_provenance import capture_provenance, validate_provenance
-        from .cad_replay import SCHEMA, validate_recipe
         from .neighbor_fields import DEVICES
         m = self.mod
         specs = m.selected_specs(m.parse_args(["--source", "robust"]))
@@ -140,14 +139,10 @@ class TestExportPartnerCadPackage(unittest.TestCase):
             self.assertIn("finite_height_1p6mm", ref["provenance"])
             self.assertGreaterEqual(ref["provenance"]["finite_height_1p6mm"]["worst_30case_h_min_um"], 80.0)
             self.assertGreaterEqual(ref["provenance"]["finite_height_1p6mm"]["worst_30case_g_min_um"], 80.0)
-        recipe = dict(
-            schema=SCHEMA,
-            settings=dict(device=None, all_devices=False, source="robust", boundary="free", policy="common",
-                          layout_npz=False, scale_mm=40.0, pillar_height_mm=1.6, base_thickness_mm=2.0,
-                          base_margin_mm=2.0, chamfer_mm=2.0, jobs=1, skip_step=False, skip_stl=False),
-            designs=[dict(stem=s.stem) for s in specs],
-        )
-        validate_recipe(recipe)
+        for flag, dim in (("--scale-mm", "36"), ("--pillar-height-mm", "1.2")):
+            with self.assertRaises(SystemExit):
+                m.parse_args(["--source", "robust", flag, dim])
+            self.assertEqual(m.parse_args(["--source", "paper", flag, dim]).source, "paper")
         snap = capture_provenance(m.REV, include_robust=True)
         validate_provenance(snap, expected_v6=m.REV, expected_gmsh=snap["runtime"]["dependencies"]["gmsh"])
         self.assertIn("verification/data/robust_40mm_layouts.npz", snap["inputs"])

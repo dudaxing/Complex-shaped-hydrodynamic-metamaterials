@@ -98,14 +98,17 @@ from reproduction.homogenization import build_or_load_database, design_device_un
 from verification.study_lattice_mfdco import REV, archived_workflow
 from verification.study_v4 import K0_DB_REF_N40_DIMLESS
 from verification.neighbor_fields import geometry_id
-from verification.cad_layout import load_paper_layout, load_robust_layout
+from verification.cad_layout import (
+    ROBUST_HEIGHT_MM, ROBUST_SIDE_MM, load_paper_layout, load_robust_layout, reference_dimensions,
+)
 from verification.cad_manufacturing import audit_manufacturing
 from verification.cad_readback import (
     FLOOR_TOLERANCE_UM, array_layer, audit_dxf, audit_stl, profile_thickness_um,
 )
 from verification.cad_delivery import package_delivery, zip_paths
 from verification.cad_partner import (
-    blueprint_performance, compute_hydraulic_table, readback_text, readback_value, write_partner_readme,
+    blueprint_performance, compute_hydraulic_table, readback_text, readback_value,
+    review_status, write_partner_readme,
 )
 from verification.cad_replay import apply_replay, write_replay
 from verification.cad_step import normalize_step_schema
@@ -1324,11 +1327,10 @@ def run_device_qa(
         "z_range_insert_mm": [-base_thickness_mm, pillar_height_mm],
         "h_eff_min_um": round(min_heff_um, 4),
         "h_eff_min_cell": list(min_heff_cell) if min_heff_cell else None,
-        "h_eff_ref_scaled_um": round(float(ref_ev["h_eff_min_um"]) * scale_factor, 4),
+        **reference_dimensions(ref_ev, scale_mm),
         "h_eff_pass_floor": heff_pass,
         "g_min_shapely_um": round(g_min_shapely_um, 4),
         "g_min_repo_um": round(g_min_repo_um, 4),
-        "g_min_ref_scaled_um": round(float(ref_ev["min_clearance_um"]) * scale_factor, 4),
         "g_min_pair": [list(g_min_pair[0]), list(g_min_pair[1])] if g_min_pair else None,
         "g_min_pass_floor": gmin_pass,
         "n_overlaps_shapely": n_overlaps_shapely,
@@ -1599,9 +1601,11 @@ def render_device_blueprint(
     stl = qa["stl_qa"]
     stl_wt = "SKIP" if stl.get("skipped") else ("PASS" if stl.get("watertight_manifold_ok") else "FAIL")
     ch_tag = "PASS" if qa["chirality_ok"] else "FAIL"
+    process = ("Review profile / process pending" if qa["manufacturing"]["requires_geometry_review"]
+               else "Process qualification pending")
     spec_lines = [
         f"CAD {_qa_status(qa)}   |   Pillars {qa['n_pillars_total']}   |   STL watertight {stl_wt}"
-        f"   |   Orientation {ch_tag}   |   Process qualification pending",
+        f"   |   Orientation {ch_tag}   |   {process}",
         blueprint_performance(ref_ev),
         readback_text(qa),
     ]
@@ -1664,7 +1668,8 @@ def write_qa_report(
     lines = [
         f"# {args.scale_mm:g} mm × {args.scale_mm:g} mm（面内 {args.scale_mm/DOMAIN_SIZE_MM:g}×）流体超构材料 CAD 几何与可制造性质检报告",
         "",
-        f"- 几何与文件验收 `{status}`。工艺能力及成品良率尚未验证。",
+        f"- 几何与文件验收 `{status}`。工艺能力、成品良率和实机水力性能尚未验证。"
+        "标注暂缓的研究样件仅供复核，请勿作为功能达标件放行。",
         f"- 运行摘要 `{args.run_provenance['run_sha256']}`，"
         f"源码摘要 `{args.run_provenance['source_sha256']}`，"
         f"输入摘要 `{args.run_provenance['inputs_sha256']}`。",
@@ -1677,8 +1682,8 @@ def write_qa_report(
         "",
         "## 1. 逐器件几何、制造红线与流形质检汇总",
         "",
-        "| 器件代号 | 微柱总数 | 布局哈希及壳层 | 最小有效厚度 (μm) | 最小流道净距 (μm) | 重叠 / 自交 | DXF / STEP 柱阵 / STEP 插件 / STL 最大回读误差 (μm) | STL 水密流形 (`Euler/Bodies`) | 手性校验 | 总结论 |",
-        "|---|---:|:---:|---:|---:|:---:|---:|:---:|:---:|:---:|",
+        "| 器件代号 | 微柱总数 | 布局哈希及壳层 | 最小有效厚度 (μm) | 最小流道净距 (μm) | 重叠 / 自交 | DXF / STEP 柱阵 / STEP 插件 / STL 最大回读误差 (μm) | STL 水密流形 (`Euler/Bodies`) | 手性校验 | 几何与文件 | 功能筛查与工艺复核 |",
+        "|---|---:|:---:|---:|---:|:---:|---:|:---:|:---:|:---:|---|",
     ]
     for q in qa_list:
         stl_s = (
@@ -1696,7 +1701,7 @@ def write_qa_report(
             f"| {q['n_overlaps_shapely']} / {q['n_self_intersections']} "
             f"| {errors} "
             f"| {stl_s} | {'PASS' if q['chirality_ok'] else 'FAIL'} "
-            f"| **{_qa_status(q)}** |"
+            f"| **{_qa_status(q)}** | {review_status(q)} |"
         )
 
     lines += [
@@ -1796,7 +1801,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     selection.add_argument("--device", choices=sorted({s.device_key for s in DEFAULT_CORE_DEVICES + EXTRA_DEVICES}),
                            help="One optimized device, without the rectangular baseline")
     p.add_argument("--source", choices=("paper", "robust", "v6", "both"), default="paper",
-                   help="Locked MF-DCO paper layouts (default), 40 mm ±5 um robust 2.5D layouts, V6 controls, or both (paper+v6)")
+                   help="Locked paper layouts (default), robust research specimens (40 mm / 1.6 mm only), V6, or both (paper+v6)")
     p.add_argument("--boundary", choices=("free", "matched", "both"), default="free")
     p.add_argument("--policy", choices=INSPECT_POLICIES, default="common")
     p.add_argument("--layout-npz", type=Path, help="Verify a paper_design NPZ against the named device, boundary and policy")
@@ -1807,6 +1812,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--replay", type=Path, help="Restore a delivery from its replay.json in a fresh directory")
     args = p.parse_args(argv)
     apply_replay(p, args, argv)
+    if args.source == "robust" and (args.scale_mm, args.pillar_height_mm) != (ROBUST_SIDE_MM, ROBUST_HEIGHT_MM):
+        p.error("robust archive requires --scale-mm 40 --pillar-height-mm 1.6, including replay")
     if args.layout_npz and (not args.device or args.boundary == "both" or args.source != "paper"):
         p.error("--layout-npz requires --device and a single paper boundary")
     if args.source in ("v6", "robust") and (args.boundary != "free" or args.policy != "common"):
@@ -1843,8 +1850,8 @@ def selected_specs(args):
             specs.append(replace(
                 sp, mode="robust_locked", boundary="",
                 stem=f"{label}_Robust_2p5D",
-                title_en=f"{title} — Robust 2.5D (±5 μm, H=1.6 mm)",
-                role_zh="40 mm 制造稳健 + 2.5D 深度预补偿（抗 ±5 μm）",
+                title_en=f"{title} — Robust 2.5D / Research only",
+                role_zh="40 mm 制造稳健研究样件 · 2.5D 预测",
             ))
         if args.source in ("v6", "both"):
             specs.append(replace(sp, stem=label + "_V6", title_en=title + " — V6 control",
@@ -1911,7 +1918,10 @@ def export_one(task):
     if sp.mode == "paper_locked":
         arrays.update(idx=des["idx"], **{k: prov[k] for k in ("arm", "stage", "policy", "limit_method")})
     elif sp.mode == "robust_locked":
-        arrays.update(source=prov["source"], archive_commit=prov["archive_commit"])
+        arrays.update({k: prov[k] for k in ("source", "archive_commit", "source_variant",
+                                             "target_scale_mm", "target_height_mm", "tolerance_um")})
+        arrays.update(metrics_sha256=prov["archive_sha256"]["robust_40mm_metrics.json"],
+                      reconfirm_sha256=prov["archive_sha256"]["cad_reconfirm.json"])
     np.savez_compressed(layout, **arrays)
     with np.load(layout, allow_pickle=False) as frozen:
         if not all(np.array_equal(frozen[k], value) for k, value in arrays.items()):
