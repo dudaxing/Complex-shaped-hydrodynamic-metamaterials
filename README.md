@@ -52,6 +52,8 @@ The default is the paper's plain/common free-boundary decision. Select `--source
 
 See the [current 25-case regression per Gmsh version](verification/CAD_P0_ZH.md) and the [historical 19-case evidence](verification/data/cad_delivery_regression.json).
 
+**Locked concentrators.** The [3D whole-device study](verification/CONC_3D_ZH.md) compares the circular and complex CAD specimens against their respective `fab` controls with matched backgrounds, including short pillars and raised lids. The study distinguishes direct three-component results from the [2.5D M60 reversal](verification/CONC_REVERSAL_ZH.md). Run `python -B -m verification.conc_study` to check the stored fields and derived tables offline. The fabrication hold remains in place.
+
 ### Tier 2 — Recommended Paper-Mainline Design Pipeline (`verification/paper_design.py`)
 
 For live full-domain ($1000\times 1000$ to $2000\times 2000$, ~2M–8M DOFs) 2D Stokes MAC solves and R6 interface sweeps, install Intel MKL PARDISO (`pip install pypardiso`) and fetch the raw V6 microstructure catalog branch once (`git fetch origin v6-tomas-supershapes`):

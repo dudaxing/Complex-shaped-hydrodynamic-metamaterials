@@ -1,0 +1,137 @@
+{
+  "archive": "01f3a33964ae525ebc73c81ea287bb025a0222b6",
+  "archive_blobs": {
+    "_v6_frozen/study_v6_tomas_micro.py": "374fa122a34779fd7904442fbb9c10ce276efea44b59532a2ec2c4f2c69ffd07",
+    "guard_shortlist.npz": "7401ba2fef624ed5e5381bd515efb6e7a98e0a70a4578dbf29025aa5df47bfcf",
+    "lid_full_costs.csv": "85d752bf39b26baf9ade56bf8794ef877de62e28d05447df968a560c8dc44eb9",
+    "limit_wall.py": "dc2b5b52fa456e0dcbf798577a435074ef97f2ccfec3cc1d003f2a9d0fde7442",
+    "restore_controls.csv": "37152c3cccadc86033f56cf01c3608a8e1260c53f1a0717cb31d974ea0607d4c",
+    "stop_verified.npz": "7c47755d666af91a6274d8c226f80f1acb3726ecc66aca7db3b48b37bdd3bfc2",
+    "tol_geometry.py": "ef7bc24072c4d465e72a4cc6684fa5b804531f0b11833ad708c15b969233025f"
+  },
+  "cases": {
+    "circ_conc__cad": {
+      "changed_from_fab": 376,
+      "key": "cbb8ede963d519aaeb5e85b33918e91cbe8c89107affeb4d9e448e5445c0d0c8",
+      "pillars": 2500,
+      "sdf_probes": 20000,
+      "threshold_um": 1e-07,
+      "vertices": 2250404
+    },
+    "circ_conc__fab": {
+      "key": "0239703db45ec92f66f8e4758834d47bb3b89e0824fc3ebbec3108e870f6ed94",
+      "pillars": 2500,
+      "sdf_probes": 20000,
+      "threshold_um": 1e-07,
+      "vertices": 2310800
+    },
+    "comp_conc__cad": {
+      "changed_from_fab": 173,
+      "key": "a225dff0d822a6b44f759db5e3fa790121331e9cf26a6b005fa6deea57149b1e",
+      "pillars": 2500,
+      "sdf_probes": 20000,
+      "threshold_um": 1e-07,
+      "vertices": 1772988
+    },
+    "comp_conc__fab": {
+      "key": "52d9114978f691f6d0ab9ccb8ba96739e47a6b80590fd706938565d7450842d7",
+      "pillars": 2500,
+      "sdf_probes": 20000,
+      "threshold_um": 1e-07,
+      "vertices": 1770112
+    },
+    "uniform__bg": {
+      "key": "1a352f928eb941a25f1f250bb16a0d7dd7e6bf647686e2c7213b9de0f926333d",
+      "pillars": 2500,
+      "sdf_probes": 20000,
+      "threshold_um": 1e-07,
+      "vertices": 10000
+    }
+  },
+  "deliveries": {
+    "4.15.2": {
+      "devices": {
+        "circ_conc": {
+          "key": "cbb8ede963d519aaeb5e85b33918e91cbe8c89107affeb4d9e448e5445c0d0c8",
+          "member": "layouts/06_Circular_Concentrator_Robust_2p5D.npz",
+          "sha256": "4eaa0dae853476744e402f15e0641388991d8389f4976bc3caefe695ae160fb4",
+          "step": {
+            "insert": {
+              "max_profile_error_um": 0.12418568432533338,
+              "sha256": "42994995d78dddcb9223c1ec39b2f1b5e07f365c71fb2f0545a5b71485ff5ff4"
+            },
+            "pillars": {
+              "max_profile_error_um": 0.12418568432533338,
+              "sha256": "f8927ff4cbc2ba77a6de59a240f36401db8e5ba6a7d6a493b88acf7c3d3c27d2"
+            }
+          }
+        },
+        "comp_conc": {
+          "key": "a225dff0d822a6b44f759db5e3fa790121331e9cf26a6b005fa6deea57149b1e",
+          "member": "layouts/07_Complex_3Lobe_Concentrator_Robust_2p5D.npz",
+          "sha256": "fa50aab4601fa92f2aa84ff498651fc671c99d22b7a957a0f099d0094ebb3751",
+          "step": {
+            "insert": {
+              "max_profile_error_um": 0.22336000463789932,
+              "sha256": "ac5f4ce0880aaeff357fcafef2e9f94210a30fe5b163ec2970c2b4e7e96eaeda"
+            },
+            "pillars": {
+              "max_profile_error_um": 0.22336000463789932,
+              "sha256": "df83d4df9fa670e95a5ba7ea93d9e62012f93460a4126a31f2d596384ed8f602"
+            }
+          }
+        }
+      },
+      "sha256": "723464d2234d77ec359463c6a0616a0ba25201ed1413f9c6a86d46933661aa36",
+      "zip": "rob4_CAD.zip"
+    },
+    "5.0.0": {
+      "devices": {
+        "circ_conc": {
+          "key": "cbb8ede963d519aaeb5e85b33918e91cbe8c89107affeb4d9e448e5445c0d0c8",
+          "member": "layouts/06_Circular_Concentrator_Robust_2p5D.npz",
+          "sha256": "4eaa0dae853476744e402f15e0641388991d8389f4976bc3caefe695ae160fb4",
+          "step": {
+            "insert": {
+              "max_profile_error_um": 0.12418568432533338,
+              "sha256": "49aec6c7b117783da885d8c814269b912eebf21fec2c9409a045078caaf2e29d"
+            },
+            "pillars": {
+              "max_profile_error_um": 0.12418568432533338,
+              "sha256": "6a5a409de87a12be5b12cffd849043d4651fa5efadea1988871c059b58198dee"
+            }
+          }
+        },
+        "comp_conc": {
+          "key": "a225dff0d822a6b44f759db5e3fa790121331e9cf26a6b005fa6deea57149b1e",
+          "member": "layouts/07_Complex_3Lobe_Concentrator_Robust_2p5D.npz",
+          "sha256": "fa50aab4601fa92f2aa84ff498651fc671c99d22b7a957a0f099d0094ebb3751",
+          "step": {
+            "insert": {
+              "max_profile_error_um": 0.22336000463789932,
+              "sha256": "dd0d3f880b2e4cc9ed4b883ab9438679c8ac542aef98670b5aaf3199a0a48eab"
+            },
+            "pillars": {
+              "max_profile_error_um": 0.22336000463789932,
+              "sha256": "6f809ac320999e36b537300dead9f3c671d12a022a40cb580fbf0fc46d827c0b"
+            }
+          }
+        }
+      },
+      "sha256": "82de24998e7efd2b0553bdaf43a044548089dd99b3a00f2203b279133de28e4c",
+      "zip": "rob5_CAD.zip"
+    }
+  },
+  "inputs_sha256": "c03d1a7aada258da233d1f03e77e7e3a53a46749a748ebc4459ddf7947bdf7e8",
+  "parameters": {
+    "base_margin_mm": 2.0,
+    "base_thickness_mm": 2.0,
+    "chamfer_mm": 2.0,
+    "pillar_height_mm": 1.6,
+    "pitch_mm": 0.8,
+    "scale_mm": 40.0
+  },
+  "production": "ef9750fc19e83c0acb20dad20bfea4097cd6a3c6",
+  "receipt_sha256": "66931d1263ca97534edb46b8086290a4d0e0df9319f380992851fb0112ca4907",
+  "schema": "conc3d-inputs-v1"
+}
