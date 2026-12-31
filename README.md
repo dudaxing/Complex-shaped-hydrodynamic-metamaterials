@@ -35,8 +35,8 @@ Use a source checkout for the archived layouts. The [CAD guide and six-device ch
 python -m pip install ".[cad]"
 python -B scripts/export_partner_cad_package.py --device circ_cloak --layout-npz circ_cloak_free.npz
 
-# Export the 40 mm fabrication-robust + 2.5D depth-compensated (H = 1.60 mm, ±5 μm tolerant) experimental set
-python -B scripts/export_partner_cad_package.py --source robust --jobs 2
+# Six manufacturing-robust research specimens and the shared rectangle control
+python -B scripts/export_partner_cad_package.py --source robust --all-devices --jobs 2 --output-dir output/cad_robust
 
 # Compare six devices under both boundary conditions, six V6 controls and the reference rotator
 git fetch origin v6-tomas-supershapes
@@ -46,7 +46,11 @@ python -B scripts/export_partner_cad_package.py --all-devices --source both --bo
 python -B scripts/export_partner_cad_package.py --replay output/cad_all/replay.json
 ```
 
-The default is the paper's plain/common free-boundary decision. Select `--source v6` to reproduce the original controls. All CAD formats must pass readback before the exporter writes distribution archives. Each Review ZIP is strictly below 20,000,000 bytes. The full CAD ZIP includes both STEP variants, STL, DXF, drawings, locked layouts and a file manifest. The [two-writer regression](verification/data/cad_delivery_regression.json) records the distribution checksums and the uniform-background hydraulic estimates.
+The default is the paper's plain/common free-boundary decision. Select `--source v6` to reproduce the original controls. The `both` source includes paper and V6. Without a device selector each source uses the three core devices plus a rectangular control. All CAD formats must pass readback before the exporter writes distribution archives. Each Review ZIP is strictly below 20,000,000 bytes. The full CAD ZIP includes both STEP variants, STL, DXF, drawings, locked layouts and a file manifest.
+
+**Experimental scope.** The separate `robust` source freezes the six STOP layouts at 40 mm, with a 1.60 mm nominal pillar height, 1.60 mm plate spacing and zero nominal lid gap. The 2.5D predictions cover a discrete scenario set including uniform ±5 µm offsets. They do not certify arbitrary spatial tolerances or physical performance. [The four-grid audit](verification/CAD_SELECTION_ZH.md) places both concentrators and the complex rotator on functional hold. All six remain available for research comparisons. Replay checks the grid disposition, archived data and specimen identity. Re-export pre-fix robust packages using the corrected source.
+
+See the [current 25-case regression per Gmsh version](verification/CAD_P0_ZH.md) and the [historical 19-case evidence](verification/data/cad_delivery_regression.json).
 
 ### Tier 2 — Recommended Paper-Mainline Design Pipeline (`verification/paper_design.py`)
 

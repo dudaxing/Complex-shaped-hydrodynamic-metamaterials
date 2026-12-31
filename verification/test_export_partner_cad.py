@@ -119,7 +119,7 @@ class TestExportPartnerCadPackage(unittest.TestCase):
         self.assertEqual(sum(s.mode == "paper_baseline_rect" for s in specs), 1)
 
     def test_robust_source_cli_loader_and_provenance(self):
-        from ._v6_fixture import micro_fixture
+        from types import SimpleNamespace
         from .cad_layout import load_robust_layout
         from .cad_provenance import capture_provenance, validate_provenance
         from .neighbor_fields import DEVICES
@@ -131,7 +131,7 @@ class TestExportPartnerCadPackage(unittest.TestCase):
         all_specs = m.selected_specs(m.parse_args(["--source", "robust", "--all-devices"]))
         self.assertEqual(len(all_specs), 7)
         self.assertEqual(len({s.stem for s in all_specs}), 7)
-        micro = micro_fixture()
+        micro = SimpleNamespace(SHAPE_NAMES=range(6))
         for dev in DEVICES:
             des, ref = load_robust_layout(dev, micro)
             self.assertEqual(ref["provenance"]["source"], "robust_40mm")

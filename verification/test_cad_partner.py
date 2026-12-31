@@ -134,6 +134,49 @@ class TestPartnerGuide(unittest.TestCase):
         incomplete = {"provenance": {"source": "paper_design", "metrics": [{"mesh": 20, "E": 0.}]}}
         self.assertIn("M20 L=N/A, N/A", blueprint_performance(incomplete))
 
+    def test_robust_labels_bind_conditions_and_decisions(self):
+        from .cad_layout import load_robust_layout
+        from .cad_matrix import _check_guide
+        from .neighbor_fields import DEVICES
+        with tempfile.TemporaryDirectory() as temp:
+            out = Path(temp)
+            args = SimpleNamespace(scale_mm=40., pillar_height_mm=1.6,
+                                   base_thickness_mm=2., base_margin_mm=2., chamfer_mm=2.)
+            specs = [SimpleNamespace(stem=d, role_zh=d, mode="robust_locked") for d in DEVICES]
+            qa = {}
+            for d in DEVICES:
+                des, ref = load_robust_layout(d, SimpleNamespace(SHAPE_NAMES=range(6)))
+                qa[d] = dict(ref, layout_sha256=des["key"], min_width_all_checks_um=81.,
+                             min_gap_all_checks_um=90., floor_tolerance_um=.05)
+                line = blueprint_performance(ref)
+                self.assertEqual("HOLD" in line, d in ("circ_conc", "comp_conc", "comp_rot"))
+                self.assertIn("2.5D M40", line)
+            args.run_provenance = {"run_sha256": "a"*64}
+            for d in DEVICES:
+                qa[d].update(stem=d, mode="robust_locked", manufacturing=dict(
+                    requires_geometry_review=d == "comp_rot", bilateral_gap_margin_um=5.,
+                    all_short_cells=[[11, 34]] if d == "comp_rot" else [],
+                    probes=[dict(eroded_empty_count=0, eroded_degenerate_count=0,
+                                 eroded_split_count=0, max_opening_loss_pct=1.)]))
+            hyd = compute_hydraulic_table(40., 1.6, self.track)
+            write_partner_readme(out, specs, qa, args, hyd, [])
+            text = (out / "README_40mm实验样件CAD与水力参数说明.md").read_text(encoding="utf8")
+            for phrase in ("标称和 29 种", "146 个状态", "暂缓功能放行", "复查轮廓", "0.1452057 / 0.1420903",
+                           "1.624 mL/min", "顶隙为零", "2.5D Brinkman"):
+                self.assertIn(phrase, text)
+            for claim in ("精准命中", "全面更低", "抗 ±5", "--scale-mm", "替换所需数值"):
+                self.assertNotIn(claim, text)
+            report = dict(devices=list(qa.values()), source="robust")
+            _check_guide(out, report)
+            for token in ("暂缓功能放行", "0.1452057", "1.624–4.873", "节距 0.8 mm", "2.5D Brinkman"):
+                (out / "README_40mm实验样件CAD与水力参数说明.md").write_text(
+                    text.replace(token, "not measured"), encoding="utf8")
+                with self.subTest(token=token), self.assertRaises(ValueError):
+                    _check_guide(out, report)
+            args.pillar_height_mm = 1.2
+            with self.assertRaisesRegex(ValueError, "outside robust"):
+                write_partner_readme(out, specs, qa, args, compute_hydraulic_table(40., 1.2, self.track), [])
+
     def test_readback_status_does_not_use_fitting_estimates(self):
         qa = dict(stl_qa={"skipped": True}, max_stl_chord_error_um=.1,
                   dxf_qa={"readback": {"ok": True, "max_profile_error_um": .2158}},

@@ -1,4 +1,4 @@
-"""Recheck complete 40 mm common/free + matched + V6 CAD runs and write compact evidence."""
+"""Recheck complete 40 mm CAD runs, optionally paired with the robust deliveries."""
 import argparse
 from collections import Counter
 import csv
@@ -10,7 +10,7 @@ from zipfile import ZipFile
 
 import numpy as np
 
-from .cad_delivery import MANIFEST, REPORT, _digest, verify_archive, verify_delivery, zip_paths
+from .cad_delivery import MANIFEST, REPORT, _digest, _readme, verify_archive, verify_delivery, zip_paths
 from .cad_partner import compute_hydraulic_table
 from .cad_provenance import _file
 from .limit_work import DATA, geometry_id
@@ -22,6 +22,12 @@ STEP_LIMITS = dict(max_section_error_um=1e-4, max_volume_rel_error=1e-6,
                    max_side_area_rel_error=1e-6, max_refinement_rel_error=5e-4)
 STEP_DIAGNOSTICS = ("max_occ_raw_volume_rel_error", "max_occ_cap_vs_refined_rel_error",
                     "max_occ_volume_vs_refined_rel_error")
+RECT = ("circ_rot", "rect")
+
+
+def expected_cases(source):
+    variants = {"both": ("free", "matched", "v6"), "robust": ("robust",)}[source]
+    return {(d, v) for d in DEVICES for v in variants} | {RECT}
 
 
 def _prisms(item):
@@ -161,6 +167,29 @@ def verified_layout(folder, row, controls):
                     or any(not np.array_equal(data[k], v) for k, v in expected.items())):
                 raise ValueError(f"Paper layout mismatch for {arm}")
             pinned, variant = meta["key"], arm.rsplit("_", 1)[1]
+        elif a == "robust_40mm":
+            from types import SimpleNamespace
+            from .cad_layout import load_robust_layout
+
+            # Only the six IDs are needed to count shapes. Do not import the
+            # V6 solver from a temporary directory during an offline file audit.
+            expected, ref = load_robust_layout(device, SimpleNamespace(SHAPE_NAMES=range(6)))
+            pinned, variant = expected["key"], "robust"
+            if row["mode"] != "robust_locked" or p != ref["provenance"]:
+                raise ValueError(f"Robust decision or performance mismatch for {device}")
+            fields = {k: p[k] for k in ("source", "archive_commit", "source_variant",
+                                        "target_scale_mm", "target_height_mm", "tolerance_um")}
+            fields.update(unit_shape_id=expected["unit_shape_id"], unit_params=expected["unit_params"],
+                          shell=expected["shell_mask"],
+                          metrics_sha256=p["archive_sha256"]["robust_40mm_metrics.json"],
+                          reconfirm_sha256=p["archive_sha256"]["cad_reconfirm.json"])
+            if any(k not in data or not np.array_equal(data[k], v) for k, v in fields.items()):
+                raise ValueError(f"Robust frozen layout mismatch for {device}")
+            fh = p["finite_height_1p6mm"]
+            if (row["reference_side_mm"] != 40.
+                    or row["h_eff_ref_scaled_um"] != round(fh["nominal_h_min_um"], 4)
+                    or row["g_min_ref_scaled_um"] != round(fh["nominal_g_min_um"], 4)):
+                raise ValueError(f"Wrong 40 mm reference dimensions for {device}")
         elif a == "Current_Full_CoDesign":
             pinned, variant = controls["v6"][device]["key"], "v6"
         elif a == "Paper_Original" and device == "circ_rot":
@@ -199,13 +228,66 @@ def _check_operating_conditions(actual, controls):
         raise ValueError("Hydraulic table disagrees with the 40 mm background cell")
 
 
-def summarize(folder):
+def _check_guide(folder, report):
+    """Compare rendered partner tables to the audited rows, independent of their file hashes."""
+    text = (folder / _readme(40.)).read_text(encoding="utf8")
+    tables = [line.strip("|").strip().split(" | ") for line in text.splitlines() if line.startswith("| ")]
+    if not all(phrase in text for phrase in ("40 × 40 mm", "节距 0.8 mm", "柱高 1.6 mm",
+                                            "1.624–4.873 mL/min", "11.74–35.21 Pa")):
+        raise ValueError("Experimental dimensions or background window missing")
+    if report["source"] == "robust" and (
+            not all(t in text for t in ("标称顶隙为零", "标称和 29 种", "2.5D Brinkman"))
+            or any(t in text for t in ("精准命中", "全面更低", "抗 ±5", "--scale-mm"))):
+        raise ValueError("Out-of-scope robust performance or resizing claims")
+    for item in report["devices"]:
+        p = item["provenance"]
+        rows = [r for r in tables if r[0] == f"`{item['stem']}`"]
+        robust = item["mode"] == "robust_locked"
+        if len(rows) != (5 if robust else 3):
+            raise ValueError(f"Missing or repeated partner record for {item['stem']}")
+        dimensions, process, response = rows[:3]
+        m = item["manufacturing"]
+        if (dimensions[2:5] != [f"{item['min_width_all_checks_um']:.4f}", f"{item['min_gap_all_checks_um']:.4f}",
+                                f"`{item['layout_sha256'][:16]}`"]
+                or ("复查轮廓" in dimensions[-1]) != m["requires_geometry_review"]
+                or int(process[-1]) != len(m["all_short_cells"])):
+            raise ValueError(f"Guide scale or profile warnings disagree for {item['stem']}")
+        grids = {r["mesh"]: r for r in p["metrics"]}
+        for grid, col in ((20, 2), (35, 5)):
+            r = grids.get(grid)
+            expected = ["N/A"]*3
+            if r is not None:
+                e = r.get("E", r.get("E_worst"))
+                j = r.get("J", r.get("J_core_spectral"))
+                x, y = r["C"][0][0], r["C"][1][0]
+                expected = [f"{math.hypot(e, j):.4f}",
+                            f"{r['polar_iso_gain']:.4f} / {r['polar_rot_deg']:+.2f}°",
+                            f"{math.hypot(x, y):.4f} / {math.degrees(math.atan2(y, x)):+.2f}°"]
+            if response[col:col+3] != expected:
+                raise ValueError(f"Guide M{grid} loss, polar or +X projection differs for {item['stem']}")
+        if robust:
+            depth, fine = rows[3:]
+            fh, high = p["finite_height_1p6mm"], p["high_grid"]
+            r = fh["M40_nominal"]
+            if (p["archive_commit"] not in text or fine[1] != p["source_variant"]
+                    or depth[1:] != [f"{r['L']:.4f} ({r['E']:.4f} / {r['J']:.4f})",
+                                     f"{r['gain']:.4f} / {r['angle_deg']:+.2f}°", f"{fh['W_worst_57_L']:.4f}",
+                                     f"{fh['worst_30case_h_min_um']:.2f} / {fh['worst_30case_g_min_um']:.2f}"]
+                    or fine[3:5] != [f"{high[g]['F']:.7f} / {high[g]['fab_F']:.7f}" for g in ("M50", "M60")]
+                    or fine[-1] != dimensions[-1] or ("暂缓" in fine[-1]) != (high["status"] == "hold")):
+                raise ValueError(f"Guide model result or high-grid hold differs for {item['stem']}")
+
+
+def _delivery_rows(folder, source, paired):
     r = verify_delivery(folder)
-    if r["parameters"] != dict(scale_mm=40., pitch_mm=.8, pillar_height_mm=1.6,
-                               base_margin_mm=2., base_thickness_mm=2., chamfer_mm=2.):
-        raise ValueError("Unexpected test dimensions")
+    if r["source"] != source or r["parameters"] != dict(
+            scale_mm=40., pitch_mm=.8, pillar_height_mm=1.6, base_margin_mm=2.,
+            base_thickness_mm=2., chamfer_mm=2.):
+        raise ValueError("Unexpected test source or dimensions")
     controls = json.loads((DATA / "cad_controls.json").read_bytes())
     _check_operating_conditions(r["hydraulics_reference"], controls)
+    if paired:
+        _check_guide(folder, r)
     rows, layouts = {}, {}
     for item in r["devices"]:
         k, layout = verified_layout(folder, item, controls)
@@ -225,6 +307,22 @@ def summarize(folder):
                        gap_dense_um=item["g_min_shapely_um"], h_min_um=item["min_width_all_checks_um"],
                        gap_min_um=item["min_gap_all_checks_um"], stl_volume_mm3=stl["volume_mm3"],
                        stl_volume_error_pct=stl["volume_rel_err_pct"])
+        if paired:
+            p = item["provenance"]
+            if k[1] != "robust":
+                if k[1] in ("matched", "free"):
+                    h, g = p["thickness_um"], p["clearance"]["min_gap_um"]
+                else:
+                    pin = controls["baseline"] if k == RECT else controls["v6"][k[0]]
+                    h, g = pin["h_eff_min_um"], pin["min_clearance_um"]
+                if (item["reference_side_mm"] != 4. or item["h_eff_ref_scaled_um"] != round(h*10, 4)
+                        or item["g_min_ref_scaled_um"] != round(g*10, 4)):
+                    raise ValueError(f"Incorrect 4 mm prototype reference scaling for {k}")
+            summary.update({key: item[key] for key in ("reference_side_mm", "h_eff_ref_scaled_um",
+                                                       "g_min_ref_scaled_um")})
+            summary.update(source_variant=p.get("source_variant"),
+                           high_grid_status=p.get("high_grid", {}).get("status"),
+                           requires_geometry_review=item["manufacturing"]["requires_geometry_review"])
         for label, f in formats.items():
             if not (f["ok"] and f["checked_cells"] == 2500 and f["overlaps"] == f["profile_failures"] == 0
                     and f["max_profile_error_um"] <= (1 if label == "stl" else .5)):
@@ -241,9 +339,22 @@ def summarize(folder):
                 summary[label + "_" + metric] = f[metric]
         rows[k] = summary
 
-    expected = {(d, v) for d in DEVICES for v in ("free", "matched", "v6")} | {("circ_rot", "rect")}
+    expected = expected_cases(source)
     if set(rows) != expected:
         raise ValueError(f"Unexpected case set: {set(rows) ^ expected}")
+    return rows, layouts
+
+
+def summarize(folder, robust=None):
+    """Validate both controls before counting the shared rectangle only once."""
+    rows, layouts = _delivery_rows(folder, "both", robust is not None)
+    if robust is not None:
+        extra, arrays = _delivery_rows(robust, "robust", True)
+        if extra.pop(RECT) != rows[RECT] or not all(
+                np.array_equal(a, b) for a, b in zip(arrays.pop(RECT), layouts[RECT], strict=True)):
+            raise ValueError("Paired deliveries disagree on the shared rectangle or Gmsh version")
+        rows.update(extra)
+        layouts.update(arrays)
     for (device, variant), out in rows.items():
         ids, params, mask = layouts[device, variant]
         a, b, m = layouts[device, "v6"]
@@ -254,7 +365,7 @@ def summarize(folder):
     return rows
 
 
-def plot_audit(folder, runs, output):
+def plot_audit(folder, runs, output, robust=None):
     """Show changed shell cells and worst measurements across the two CAD writers."""
     import matplotlib
     matplotlib.use("Agg")
@@ -265,9 +376,14 @@ def plot_audit(folder, runs, output):
     controls = json.loads((DATA / "cad_controls.json").read_bytes())
     items = json.loads((folder / "QA_Verification_Report.json").read_bytes())["devices"]
     layouts = dict(verified_layout(folder, q, controls) for q in items)
-    fig = plt.figure(figsize=(13, 8.6), facecolor="white")
-    grid = fig.add_gridspec(3, 6, left=.092, right=.985, top=.826, bottom=.09,
-                             height_ratios=[1, 1, 1.36], hspace=.29, wspace=.18)
+    variants = ["free", "matched"]
+    if robust:
+        items = json.loads((robust / REPORT).read_bytes())["devices"]
+        layouts.update(verified_layout(robust, q, controls) for q in items)
+        variants.append("robust")
+    fig = plt.figure(figsize=(13, 10.8 if robust else 8.6), facecolor="white")
+    grid = fig.add_gridspec(len(variants), 6, left=.092, right=.985, top=.826, bottom=.395,
+                           hspace=.29, wspace=.18)
     ink, gray, blue, rust = "#182E44", "#D8E1E9", "#007E83", "#CE6637"
     fig.text(.03, .944, "40 mm arrays   /   MF-DCO and V6", color=ink, weight="bold", size=19)
     fig.text(.03, .895, "A    Shell changes relative to V6", color=ink, size=12, weight="bold")
@@ -279,7 +395,7 @@ def plot_audit(folder, runs, output):
               "Complex cloak", "Complex concentrator", "Complex rotator"]
     for col, dev in enumerate(DEVICES):
         sid, params, mask = layouts[dev, "v6"]
-        for row, variant in enumerate(("free", "matched")):
+        for row, variant in enumerate(variants):
             ax = fig.add_subplot(grid[row, col])
             a, p, _ = layouts[dev, variant]
             cells = mask.astype(int)
@@ -306,15 +422,15 @@ def plot_audit(folder, runs, output):
     err = fig.add_axes([.66, .079, .301, .220])
     tags = ["Circular cloak", "Circular concentrator", "Circular rotator",
             "Complex cloak", "Complex concentrator", "Complex rotator"]
-    for i, (variant, color) in enumerate(zip(("v6", "free", "matched"), ("#8394A5", blue, rust))):
+    for i, (variant, color) in enumerate(zip(["v6", *variants], ("#8394A5", blue, rust, "#725899"))):
         vals = [min(run[dev, variant]["gap_min_um"] for run in runs) for dev in DEVICES]
-        gap.scatter(vals, np.arange(6) + .2 * (i-1), s=25, color=color,
-                    label={"v6":"V6", "free":"Free", "matched":"Matched"}[variant], zorder=3)
+        gap.scatter(vals, np.arange(6) + .2 * (i-len(variants)/2), s=25, color=color,
+                    label=variant.title(), zorder=3)
     gap.set_yticks(range(6), tags)
     gap.set_xlim(75, 173)
     gap.axvline(80, color=ink, lw=1, ls="--")
-    gap.legend(loc="upper center", ncol=3, bbox_to_anchor=(.48, 1.22), frameon=False,
-               handletextpad=.3, fontsize=9)
+    gap.legend(loc="upper center", ncol=len(variants)+1, bbox_to_anchor=(.48, 1.22), frameon=False,
+               handletextpad=.3, columnspacing=1., fontsize=9)
     labels = ["DXF", "STEP pillars", "STEP insert", "STL"]
     for j, fmt in enumerate(("dxf", "pillars", "insert", "stl")):
         e = max(q[fmt+"_max_profile_error_um"] for run in runs for q in run.values())
@@ -348,6 +464,9 @@ def plot_manufacturing(table, output):
     devices = ("circ_cloak", "circ_conc", "circ_rot", "comp_cloak", "comp_conc", "comp_rot")
     labels = ("Circular cloak", "Circular concentrator", "Circular rotator",
               "Complex cloak", "Complex concentrator", "Complex rotator")
+    variants = ["free", "matched", "v6"]
+    if ("circ_rot", "robust") in records:
+        variants.insert(2, "robust")
     ink, teal, amber, plum = "#19354B", "#066E74", "#AA4721", "#60468F"
     fig = plt.figure(figsize=(12.4, 5.65), facecolor="white")
     fig.text(.033, .91, "40 mm arrays    /    geometric screening", color=ink, weight="bold", size=18)
@@ -357,7 +476,7 @@ def plot_manufacturing(table, output):
               ("short_union", "B    Short chords", amber),
               ("r40_max_opening_loss_pct", "C    Peak area loss (%)", plum)]
     for col, (field, title, color) in enumerate(fields):
-        matrix = np.array([[float(records[d, v][field]) for v in ("free", "matched", "v6")]
+        matrix = np.array([[float(records[d, v][field]) for v in variants]
                            for d in devices])
         ax = fig.add_axes([.193+col*.27, .173, .237, .535])
         if col == 0:
@@ -368,7 +487,7 @@ def plot_manufacturing(table, output):
         cmap = LinearSegmentedColormap.from_list("scale", ["#F0F4F7", color])
         ax.imshow(shaded, vmin=0, cmap=cmap, aspect="auto", interpolation="nearest")
         ax.set_title(title, color=ink, loc="left", pad=13, size=12, weight="bold")
-        ax.set_xticks(range(3), ("Free", "Matched", "V6"))
+        ax.set_xticks(range(len(variants)), [v.title() for v in variants])
         ax.set_yticks(range(6), labels if col == 0 else [""]*6)
         ax.tick_params(length=0, pad=8, colors=ink, labelsize=10.5)
         ax.spines[:].set_visible(False)
@@ -377,7 +496,7 @@ def plot_manufacturing(table, output):
             ax.text(j, i, f"{value:.2f}" if col == 2 else str(int(value)),
                     color="white" if shaded[i, j] > .60*shaded.max() else ink,
                     ha="center", va="center", fontsize=11, weight="bold" if value > 0 else "normal")
-        for x in (.5, 1.5):
+        for x in np.arange(len(variants)-1) + .5:
             ax.axvline(x, color="white", lw=2)
         for y in np.arange(.5, 5., 1.):
             ax.axhline(y, color="white", lw=4 if y == 2.5 else 2)
@@ -457,7 +576,7 @@ def _verify_snapshot(snapshot):
     import hashlib
     import shutil
     import subprocess
-    from .cad_provenance import INPUTS, ROOT
+    from .cad_provenance import INPUTS, ROBUST_INPUTS, ROOT
 
     exe = shutil.which("git")
     if exe is None:
@@ -469,8 +588,9 @@ def _verify_snapshot(snapshot):
              and not Path(p).name.startswith("test_")
              and Path(p).name not in ("cad_regression.py", "cad_matrix.py")}
     if paths != set(snapshot["sources"]) or "external/layout.npz" in snapshot["inputs"]:
-        raise ValueError("Incomplete Git source tree or external input in the 19-case matrix")
-    selected = {**snapshot["sources"], **{p: snapshot["inputs"][p] for p in INPUTS}}
+        raise ValueError("Incomplete Git source tree or external input in the CAD matrix")
+    inputs = INPUTS + (ROBUST_INPUTS if snapshot.get("include_robust") else ())
+    selected = {**snapshot["sources"], **{p: snapshot["inputs"][p] for p in inputs}}
     batch = "".join(f"{head}:{path}\n" for path in selected)
     data = subprocess.check_output([exe, "cat-file", "--batch"], cwd=ROOT, input=batch.encode("utf8"))
     offset = 0
@@ -486,41 +606,81 @@ def _verify_snapshot(snapshot):
             raise ValueError(f"Production snapshot differs from the Git commit at {name}")
 
 
-def dual_evidence(folders, runs, details_dir=None):
+def _cohort_evidence(folder, source, version, controls, identities):
+    """Bind one delivery to its pinned inputs and the other writer's selection."""
+    report = json.loads((folder / REPORT).read_bytes())
+    recipe = json.loads((folder / "replay.json").read_bytes())
+    snapshot = report["run_provenance"]
+    identity = {k: snapshot[k] for k in ("source_sha256", "inputs_sha256", "git", "pinned_v6_commit")}
+    if (report["source"] != source or report["gmsh_version"] != version
+            or snapshot["include_v6"] != (source == "both")
+            or snapshot.get("include_robust", False) != (source == "robust")
+            or not identity["git"]["head"] or identity["git"]["dirty_paths"] != []):
+        raise ValueError("Expected a clean, versioned export of the requested source and Gmsh")
+    identity.update(source_files=len(snapshot["sources"]), input_files=len(snapshot["inputs"]))
+    if source not in identities:
+        _verify_snapshot(snapshot)
+        identities[source] = identity, recipe["designs"]
+    if identities[source] != (identity, recipe["designs"]):
+        raise ValueError("Writer runs disagree on designs, sources or inputs")
+    items, hashes = {}, {}
+    for item in report["devices"]:
+        key, layout = verified_layout(folder, item, controls)
+        if key in items:
+            raise ValueError(f"Duplicate layout {key}")
+        items[key] = item, layout
+        for role, suffix in (("pillars", "pillars_only_compound"), ("insert", "plugin_insert_with_base")):
+            name = f"STEP/{item['stem']}_{suffix}.step"
+            hashes["/".join((*key, role))] = item["sha256"][name]
+    if set(items) != expected_cases(source):
+        raise ValueError(f"Unexpected case set for {source}")
+    single, full, *parts = zip_paths(folder)
+    with (folder / MANIFEST).open("rb") as stream:
+        manifest_digest = _digest(stream)
+    record = dict(
+        generated_utc=report["generated_utc"], runtime=snapshot["runtime"],
+        started_utc=snapshot["started_utc"], run_sha256=snapshot["run_sha256"],
+        manifest_sha256=manifest_digest, step_sha256=hashes,
+        cell_relative_residual=report["hydraulics_reference"]["cell_relative_residual"],
+        full=_archive(full, version, "CAD", identity["source_sha256"]),
+        review=[_archive(p, version, "Review", identity["source_sha256"]) for p in (parts or [single])])
+    return record, report, items
+
+
+def dual_evidence(folders, runs, details_dir=None, robust=None):
     """Record the audited artifacts and reject two copies of one writer."""
     expected = {"4.15.2": "native-ap214", "5.0.0": "recovered-occt8-ap214"}
     versions = [next(iter(r.values()))["gmsh"] for r in runs]
     if len(versions) != 2 or set(versions) != expected.keys():
         raise ValueError("Expected one Gmsh 4.15.2 and one Gmsh 5.0.0 run")
-    evidence, detail, flagged = {}, {}, {}
+    evidence, detail, flagged, identities = {}, {}, {}, {}
     controls = json.loads((DATA / "cad_controls.json").read_bytes())
-    for folder, run, version in zip(folders, runs, versions, strict=True):
-        report = json.loads((folder / REPORT).read_bytes())
-        recipe = json.loads((folder / "replay.json").read_bytes())
-        snapshot = report["run_provenance"]
-        identity = {k: snapshot[k] for k in ("source_sha256", "inputs_sha256", "git", "pinned_v6_commit")}
-        if not snapshot["include_v6"] or not identity["git"]["head"] or identity["git"]["dirty_paths"] != []:
-            raise ValueError("A clean, versioned production snapshot is required for publication evidence")
-        if folder == folders[0]:
-            designs = recipe["designs"]
-            exporter = report["exporter_sha256"]
-            hyd = report["hydraulics_reference"]
-            _verify_snapshot(snapshot)
-            base = dict(identity, source_files=len(snapshot['sources']), input_files=len(snapshot['inputs']))
-        if recipe["designs"] != designs or report["exporter_sha256"] != exporter or any(
-                base[k] != v for k, v in identity.items()):
-            raise ValueError("Writer runs disagree on designs, exporter, sources or inputs")
+    for index, (folder, run, version) in enumerate(zip(folders, runs, versions, strict=True)):
+        primary, report, items = _cohort_evidence(folder, "both", version, controls, identities)
+        base = identities["both"][0]
+        if index == 0:
+            exporter, hyd = report["exporter_sha256"], report["hydraulics_reference"]
+        if robust is not None:
+            companion, other, layouts = _cohort_evidence(
+                robust[index], "robust", version, controls, identities)
+            if (any(base[k] != identities["robust"][0][k] for k in ("source_sha256", "git", "pinned_v6_commit"))
+                    or primary["runtime"] != companion["runtime"] or report["parameters"] != other["parameters"]):
+                raise ValueError("Mismatched production snapshots in paired deliveries")
+            # Both rectangles are audited. Keep the primary copy for unique-case statistics.
+            duplicate, array = layouts.pop(RECT)
+            original, layout = items[RECT]
+            if (_prisms(duplicate) != _prisms(original)
+                    or _screen(duplicate, array, *RECT) != _screen(original, layout, *RECT)):
+                raise ValueError("Shared rectangle STEP or manufacturing results differ")
+            items.update(layouts)
+            primary["robust_delivery"] = companion
+            primary["step_sha256"].update({k: v for k, v in companion["step_sha256"].items()
+                                           if "/robust/" in k})
+        if items.keys() != run.keys() or any(run[k]["key"] != item["layout_sha256"]
+                                             for k, (item, _) in items.items()):
+            raise ValueError("Matrix and delivery layouts disagree")
         if any(r[f + "_schema"] != expected[version] for r in run.values() for f in ("insert", "pillars")):
             raise ValueError(f"Unexpected STEP schema action for {version}")
-        single, full, *parts = zip_paths(folder)
-        items = {}
-        step_hashes = {}
-        for item in report["devices"]:
-            key, layout = verified_layout(folder, item, controls)
-            items[key] = item, layout
-            for f, suffix in (("pillars", "pillars_only_compound"), ("insert", "plugin_insert_with_base")):
-                name = f"STEP/{item['stem']}_{suffix}.step"
-                step_hashes["/".join((*key, f))] = item["sha256"][name]
         rows, cells = [], []
         for key in sorted(run):
             item, layout = items[key]
@@ -531,18 +691,11 @@ def dual_evidence(folders, runs, details_dir=None):
         raw, role, worst = max(((d["step_"+f+"_qa"]["prism_qa"]["max_occ_raw_volume_rel_error"], f, k)
                                 for k, (d, _) in items.items() for f in ("pillars", "insert")))
         witness = items[worst][0]["step_"+role+"_qa"]["prism_qa"]["worst_occ_raw"]
-        with (folder / MANIFEST).open("rb") as stream:
-            manifest_digest = _digest(stream)
         evidence[version] = dict(
-            generated_utc=report["generated_utc"], cases=dict(Counter(r["variant"] for r in run.values())),
-            runtime=snapshot["runtime"], started_utc=snapshot["started_utc"], run_sha256=snapshot["run_sha256"],
-            manifest_sha256=manifest_digest, step_sha256=step_hashes,
+            **primary, cases=dict(Counter(r["variant"] for r in run.values())),
             step=_step_summary(rows), manufacturing=_screen_summary(rows, cells),
             worst_occ_raw=dict(device=worst[0], variant=worst[1], role=role, relative_error=raw, **witness),
-            cell_relative_residual=report["hydraulics_reference"]["cell_relative_residual"],
             serialized_profiles=len(run)*4*2500, step_action=expected[version], step_files=2*len(run),
-            full=_archive(full, version, "CAD", base["source_sha256"]),
-            review=[_archive(p, version, "Review", base["source_sha256"]) for p in (parts or [single])],
         )
     a, b = expected
     screening = [{k: v for k, v in row.items() if not k.startswith(("base_", "insert_", "pillars_"))
@@ -569,11 +722,39 @@ def dual_evidence(folders, runs, details_dir=None):
         for name, records in (("cad_prism_matrix.csv", detail[a]+detail[b]),
                               ("cad_manufacturing_cells.csv", flagged[a])):
             digests[name] = _save_csv(details_dir / name, records)
-    return dict(exporter_sha256=exporter, parameters=report["parameters"], versions=evidence,
+    extra = {} if robust is None else dict(
+        robust_snapshot=identities["robust"][0],
+        cohorts_per_writer={"both": 19, "robust": 7, "shared_rect": 1, "unique": 25})
+    return dict(**extra, exporter_sha256=exporter, parameters=report["parameters"], versions=evidence,
                 snapshot=base, csv_sha256=digests, max_relative_step_writer_difference=diffs,
                 max_chord_writer_difference_um=chord, max_flagged_chord_writer_difference_um=cell_chord,
                 max_abs_writer_difference=changes, max_profile_error_um=maxima,
                 hydraulics_reference=hyd)
+
+
+def _occ_files(evidence, inputs, counts, destination):
+    """Require a matched re-read of every STEP, including zero-flag files and shared controls."""
+    pending = {}
+    for version, record in evidence["versions"].items():
+        for source, delivery in (("both", record), ("robust", record["robust_delivery"])):
+            for device, variant in expected_cases(source):
+                for role in ("pillars", "insert"):
+                    sha = delivery["step_sha256"]["/".join((device, variant, role))]
+                    pending[version, source, device, variant, role] = sha
+    rows = []
+    for path in inputs:
+        with path.with_suffix(".files.csv").open(encoding="utf8") as stream:
+            for row in csv.DictReader(stream):
+                k = tuple(row[name] for name in ("gmsh", "source", "device", "variant", "role"))
+                if (pending.pop(k, None) != row["step_sha256"]
+                        or int(row["solids_checked"]) != 2500 + (row["role"] == "insert")
+                        or int(row["outliers"]) != counts[(k[0], *k[2:])]):
+                    raise ValueError(f"Independent OCC file inventory mismatch at {k}")
+                rows.append(row)
+    if pending:
+        raise ValueError(f"Missing independent OCC files: {sorted(pending)}")
+    name = "cad_occ_files.csv"
+    evidence["csv_sha256"][name] = _save_csv(destination / name, rows)
 
 
 def _occ_recheck(evidence, inputs, destination):
@@ -587,6 +768,8 @@ def _occ_recheck(evidence, inputs, destination):
             counts[k] = int(q[f+"_occ_raw_over_1pct"])
             if counts[k]:
                 expected_maxima[k] = float(q[f+"_max_occ_raw_volume_rel_error"])
+    if "robust_snapshot" in evidence:
+        _occ_files(evidence, inputs, counts, destination)
     lookup, rows = {}, []
     for path in inputs:
         with path.open(encoding="utf8") as stream:
@@ -649,6 +832,7 @@ def _occ_recheck(evidence, inputs, destination):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folders", type=Path, nargs="+")
+    parser.add_argument("--robust", type=Path, nargs="+", help="Paired robust directories in the same writer order")
     parser.add_argument("--output", type=Path, default=DATA / "cad_matrix.csv")
     parser.add_argument("--figure", type=Path, help="Optional comparison PNG")
     parser.add_argument("--evidence", type=Path, help="Require both supported writers and record ZIP digests")
@@ -657,7 +841,10 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if (args.occ or args.screen_figure) and not args.evidence:
         parser.error("--occ and --screen-figure require --evidence")
-    runs = [summarize(f) for f in args.folders]
+    if args.robust and len(args.robust) != len(args.folders):
+        parser.error("Supply one --robust directory per primary delivery")
+    companions = args.robust or [None]*len(args.folders)
+    runs = [summarize(f, r) for f, r in zip(args.folders, companions, strict=True)]
     records = []
     for run in runs:
         for k in sorted(run):
@@ -667,13 +854,13 @@ def main(argv=None):
     if not args.evidence:
         _save_csv(args.output, records)
         if args.figure:
-            plot_audit(args.folders[0], runs, args.figure)
+            plot_audit(args.folders[0], runs, args.figure, companions[0])
     else:
         # Keep an existing published bundle intact if a later check rejects the inputs.
         folder = args.evidence.parent
         with TemporaryDirectory(dir=folder) as temp:
             stage = Path(temp)
-            evidence = dual_evidence(args.folders, runs, stage)
+            evidence = dual_evidence(args.folders, runs, stage, args.robust)
             if args.occ:
                 _occ_recheck(evidence, args.occ, stage)
             targets = {stage / name: folder / name for name in evidence["csv_sha256"]}
@@ -691,7 +878,7 @@ def main(argv=None):
                 plot_manufacturing(stage / "cad_prism_matrix.csv", stage / "screen.png")
                 targets[stage / "screen.png"] = args.screen_figure
             if args.figure:
-                plot_audit(args.folders[0], runs, stage / "geometry.png")
+                plot_audit(args.folders[0], runs, stage / "geometry.png", companions[0])
                 targets[stage / "geometry.png"] = args.figure
             proof = stage / "evidence.json"
             proof.write_text(json.dumps(evidence, ensure_ascii=False, indent=2, allow_nan=False) + "\n",

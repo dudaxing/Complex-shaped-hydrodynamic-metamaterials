@@ -1,6 +1,6 @@
 # 40 mm 样件的布局、几何与制造核验
 
-[三维验收与双版本回归](CAD_PRISM_ZH.md) · [STEP 直挤出证明和反例](CAD_STEP_ZH.md) · [微柱制造判据与数值实验](CAD_PROCESS_ZH.md)
+[最新四类方案双版本回归](CAD_P0_ZH.md) · [稳健样件选型与功能复核](CAD_SELECTION_ZH.md) · [原 19 件三维验收](CAD_PRISM_ZH.md) · [STEP 直挤出证明和反例](CAD_STEP_ZH.md) · [微柱制造判据与数值实验](CAD_PROCESS_ZH.md)
 
 ## 1. 先指定要验证的设计
 
@@ -20,10 +20,13 @@ python -B scripts/export_partner_cad_package.py --device comp_cloak --boundary m
 
 - `--source paper` 使用已存储的布局。无需另行获取 V6 分支，无需完整 PDE 求解。几何函数来自仓库内的冻结代码。边界可选 `free`、`matched`、`both`。策略可选 `common`、`screen`、`certified`、`legacy`。这些名字指定选中的几何，不能视为加工认证。
 - `--source v6` 按固定提交 `38a13bf` 的 Current_Full_CoDesign 重新匹配，保留原方案。`--source both` 添加同款 V6 对照，每款只添加一次。[控制记录](data/cad_controls.json) 保存旧导出路径的几何 SHA-256、原始二维 M20 摘要以及 Track A 的 160 μm 背景数据。矩形基准单独采用文献 N50 数据库。新旧设计共用同一套修正后的文件写入与读回程序。
+- `--source robust --all-devices` 单独导出 6 款制造稳健研究样件和矩形基准。默认只取三款和基准。六款均保持 STOP 布局，锁定 40 mm 边长、1.60 mm 柱高，按 1.60 mm 板距、零标称顶隙报告模型结果。两个聚流器和复杂旋转器暂缓功能放行。原始公差为离散状态定义，不能外推为实物良率。
 - `--device` 只选一款优化器件，不附带文献基准。传入单一 `--layout-npz` 时须指定器件、单一边界和对应策略。其他研究阶段的布局不能冒用这一标签。
 - `--jobs` 指定独立进程数，默认串行。输出到新目录，避免将上次运行的文件带入本次交付。跳过 STEP 或 STL 只做局部检查。缺少格式、源布局不匹配、任一完整检查失败都不会生成新的交付 ZIP。
 
 ### 从交付包重导
+
+下方改尺寸示例用于论文方案。稳健方案的直接导出与回放均拒绝修改阵列边长或柱高。早期稳健配方缺少复核身份，需从当前锁定来源重新生成。
 
 在仓库根目录将完整包或任一审阅卷解压到 `output`。下例假定解压后的目录名为 `single_cloak`。
 
@@ -119,7 +122,7 @@ $$
 
 早先的尺寸变体验证另取锁定的 `comp_cloak_matched` 外部 NPZ，按表中第二行的尺寸、单边压边 1.5 mm、倒角 1 mm 和底板厚度 2 mm 重导。两版均得到 23.5 mm 底板，两种文件回读环境的最小有效厚度均为 40.999879 μm，最小净距 42.454430 μm，带底板 STEP 的最大双向采样偏差 0.228521 μm。小数尺寸保留在预览图文件名、图纸和交付说明中。该例独立于下文 40 mm 回归统计。
 
-## 5. 重复本次六款验证
+## 5. 复现论文与 V6 两组的 19 件对照
 
 先获取 V6 原始数据，再在各自安装了 CAD 依赖的环境执行。以下流程使用已提交的探针和切线子实验数据，重建全部子实验见[复现说明](CAD_PRISM_ZH.md)。复查工具按原始文件及 ZIP 内成员分别重算摘要，再对照论文归档和 V6 控制记录。二进制 CAD 含时间戳等元数据，跨环境比较使用几何键与测量值。`--evidence` 要求两种不同的指定版本、相同的导出器与设计身份，并复算背景水力表。对同一方案和格式分别比较两版的最大轮廓偏差、最小厚度和最小净距，沿用回归测试的 0.01 μm 跨版本差值阈值，单个文件的验收标准保持不变。
 
@@ -134,7 +137,7 @@ python -B -m verification.cad_regression --occ-run output/gmsh5 --jobs 4 --outpu
 python -B -m verification.cad_matrix output/gmsh4 output/gmsh5 --occ output/occ4.csv output/occ5.csv --figure verification/figures/cad_matrix.png --screen-figure verification/figures/cad_manufacturing.png --evidence verification/data/cad_delivery_regression.json
 ```
 
-## 6. 实际结果
+## 6. 原 19 件对照结果
 
 Windows、Python 3.14.3，Gmsh 4.15.2 和 5.0.0 独立生成，各 19 套。12 套论文布局逐格与 `plain/common` 归档一致，6 套 V6 和 1 套文献基准均匹配锁定控制键。共 38 次样件检查、76 个 STEP 和 380,000 次单柱轮廓对照。全部通过，未发现重叠、自交、错位或镜像。所有 STL 均为单连通水密壳，Euler 数为 2。
 

@@ -2,7 +2,8 @@
 
 Run python -B -m verification.cad_regression from the repository root.
 The locked shapes are read with inspect_arm and the vendored V6 micro model.
-For STEP use --occ-run <delivery> --jobs 5 --output <csv> with the same Gmsh.
+For STEP use --occ-run <delivery> [--robust <delivery>] --jobs 5 --output <csv>
+with the same Gmsh. Paired runs emit a .files.csv inventory including both rectangles.
 """
 import argparse
 from concurrent.futures import ProcessPoolExecutor
@@ -194,44 +195,68 @@ def _occ_file(task):
     return rows
 
 
-def _occ_tasks(root):
-    devices = ("circ_rot", "circ_conc", "circ_cloak", "comp_rot", "comp_conc", "comp_cloak")
-    required = {(d, v) for d in devices for v in ("free", "matched", "v6")} | {("circ_rot", "rect")}
-    tasks, runs = [], set()
+def _occ_tasks(root, source=None):
+    from .cad_delivery import REPORT
+    from .cad_matrix import expected_cases, verified_layout
+
+    report = json.loads((root / REPORT).read_bytes())
+    source = source or report["source"]
+    if (source not in ("both", "robust") or source != report["source"]
+            or not (report["complete"] and report["all_devices_pass"])):
+        raise ValueError(f"Unexpected source or incomplete CAD export at {root}")
+    controls = json.loads((DATA / "cad_controls.json").read_bytes())
+    required = expected_cases(source)
+    checks = {item["stem"]: item for item in report["devices"]}
+    if len(checks) != len(report["devices"]):
+        raise ValueError(f"Duplicate design in {root}")
+    tasks = []
     for check in sorted((root / "checks").glob("*.json")):
         q = json.loads(check.read_bytes())
         if "stem" not in q:
             continue
-        if (q["stem"] != check.stem or not q["complete"]
+        if (q != checks.pop(check.stem, None) or q["run_sha256"] != report["run_provenance"]["run_sha256"]
+                or not q["complete"] or not q["overall_qa_pass"]
                 or q["core_array_domain_mm"] != [-20, 20, -20, 20] or q["n_pillars_total"] != 2500):
             raise ValueError(f"Expected a complete 40 mm array at {check}")
-        runs.add(q["run_sha256"])
-        device = q["device_key"]
-        if q["mode"] == "paper_locked":
-            variant = "matched" if q["provenance"]["matched"] else "free"
-        else:
-            variant = {"ours_codesign": "v6", "paper_baseline_rect": "rect"}[q["mode"]]
+        (device, variant), _ = verified_layout(root, q, controls)
         if (device, variant) not in required:
             raise ValueError(f"Unexpected or duplicate check {check}")
         required.remove((device, variant))
         for role, suffix in (("pillars", "pillars_only_compound"), ("insert", "plugin_insert_with_base")):
             name = f"STEP/{check.stem}_{suffix}.step"
             tasks.append((root / name, q["sha256"][name], device, variant, role, q[f"step_{role}_qa"]))
-    if required or len(runs) != 1:
-        raise ValueError(f"Expected one complete run of 19 designs, missing {sorted(required)}")
+    if required or checks:
+        raise ValueError(f"Expected one complete {source} run, missing {sorted(required)}")
     return tasks
+
+
+def _occ_inventory(tasks, batches, primary_count):
+    """Account for every successfully re-read file, even when it had no outlier."""
+    rows = []
+    for i, (task, batch) in enumerate(zip(tasks, batches, strict=True)):
+        _, sha, device, variant, role, step = task
+        rows.append(dict(gmsh=step["gmsh_version"], source="both" if i < primary_count else "robust",
+                         device=device, variant=variant, role=role, step_sha256=sha,
+                         solids_checked=step["prism_qa"]["solids_checked"], outliers=len(batch)))
+    return rows
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--occ-run", type=Path, help="Root directory of a complete 19-design delivery")
+    parser.add_argument("--robust", type=Path, help="Also re-read the paired 7-design robust delivery")
     parser.add_argument("--jobs", type=int, default=1, help="Concurrent STEP workers")
     args = parser.parse_args(argv)
+    if args.robust and not args.occ_run:
+        parser.error("--robust requires --occ-run")
     if args.occ_run is not None:
         if args.output is None or args.jobs < 1:
             parser.error("--occ-run requires --output and a positive --jobs")
-        tasks = _occ_tasks(args.occ_run)
+        tasks = _occ_tasks(args.occ_run, "both")
+        primary_count = len(tasks)
+        if args.robust:
+            tasks.extend(_occ_tasks(args.robust, "robust"))
         if args.jobs == 1:
             batches = list(map(_occ_file, tasks))
         else:
@@ -240,6 +265,9 @@ def main(argv=None):
         rows = [r for batch in batches for r in batch]
         if not rows:
             raise ValueError("No OCC mass discrepancies above 1% to integrate")
+        if args.robust:
+            from .cad_matrix import _save_csv
+            _save_csv(args.output.with_suffix(".files.csv"), _occ_inventory(tasks, batches, primary_count))
         study = f"OCC records across {len(tasks)} STEP files"
     else:
         args.output = args.output or DATA / "cad_probe_convergence.csv"
